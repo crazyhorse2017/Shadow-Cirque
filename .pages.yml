@@ -116,6 +116,8 @@ content:
               The site uses bg, surface, border, primary-text, muted-text, accent, accent-text, danger,
               spotlight, notfound-heading and notfound-glow: renaming or deleting those breaks the styling.
               Add as many new ones as you like, then use them in code.
+              The contact form doesn't follow these: if you change bg, primary-text, accent or accent-text,
+              set the same colours in the form's design settings in Tally.
             list:
               collapsible:
                 collapsed: true
