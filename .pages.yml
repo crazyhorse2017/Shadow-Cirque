@@ -471,6 +471,20 @@ content:
             label: Text
             type: rich-text
             options: { format: markdown, media: false }
+          - name: tallyFormId
+            label: Tally form ID
+            type: string
+            description: >-
+              The form shown under the text. It's the code at the end of your form's share link: for
+              https://tally.so/r/PREPoQ it's PREPoQ. Leave empty to hide the form. Its questions, colours and
+              fonts are set in Tally.
+            pattern:
+              regex: '^[A-Za-z0-9]*$'
+              message: Only the letters and numbers at the end of the Tally link.
+          - name: formTitle
+            label: Form name (read aloud)
+            type: string
+            description: Not shown; screen readers announce it when they reach the form.
 
       - name: pageNotFound
         label: "Page: Not found"
