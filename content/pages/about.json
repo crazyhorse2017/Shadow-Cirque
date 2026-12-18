@@ -6,17 +6,12 @@
   "members": [
     {
       "name": "Haleigh",
-      "role": "The psychopath",
+      "role": "Director of Operations",
       "photo": ""
     },
     {
-      "name": "Consectetur Adipiscing",
-      "role": "Sed do eiusmod",
-      "photo": ""
-    },
-    {
-      "name": "Tempor Incididunt",
-      "role": "Ut labore et dolore",
+      "name": "Tasha",
+      "role": "Creative Director",
       "photo": ""
     }
   ]
