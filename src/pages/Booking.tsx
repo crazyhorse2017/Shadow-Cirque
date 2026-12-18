@@ -1,102 +1,145 @@
 import { useState, type FormEvent, type InputHTMLAttributes } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { booking, formatShowDate, upcomingShows, useSeo } from '../content'
+import { booking, useSeo } from '../content'
+import Markdown from '../Markdown'
+import DatePicker from '../components/DatePicker'
+import Select from '../components/Select'
+import Stepper from '../components/Stepper'
 
-const MAX_TICKETS = 10
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const SETTINGS = ['indoor', 'outdoor', 'unsure'] as const
 
-type FieldName = 'name' | 'email'
+// Start times every 30 minutes from 8:00 to 23:30, shown in the visitor's own clock format.
+const START_TIMES = Array.from({ length: 32 }, (_, i) => {
+  const h = 8 + Math.floor(i / 2), m = i % 2 ? 30 : 0
+  return {
+    value: `${String(h).padStart(2, '0')}:${m ? '30' : '00'}`,
+    label: new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }),
+  }
+})
 
-// No native browser UI: the show picker is a styled radio list, tickets use our own stepper,
-// and validation messages are ours (the form has noValidate, so no browser pop-ups).
+type Required = 'service' | 'date' | 'startTime' | 'location' | 'name' | 'email'
+
+// A booking *request*: the group approves it before anything is confirmed or paid.
+// No native browser UI: our own dropdowns, calendar, steppers and error messages (the form has noValidate).
 export default function Booking() {
   useSeo('booking')
-  const [params] = useSearchParams()
-  const bookable = upcomingShows().filter((s) => s.status === 'onSale')
-  const [tickets, setTickets] = useState('1')
-  const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({})
-  const [sent, setSent] = useState(false)
   const { labels } = booking
-  const initial = bookable.some((s) => s.slug === params.get('show')) ? params.get('show') : bookable[0]?.slug
+  const [service, setService] = useState('')
+  const [date, setDate] = useState('')
+  const [startTime, setStartTime] = useState('')
+  const [hours, setHours] = useState(2)
+  const [guests, setGuests] = useState(50)
+  const [errors, setErrors] = useState<Partial<Record<Required, string>>>({})
+  const [sent, setSent] = useState(false)
 
-  const ticketCount = Math.min(MAX_TICKETS, Math.max(1, parseInt(tickets, 10) || 1))
+  const clear = (name: Required) => errors[name] && setErrors(({ [name]: _, ...rest }) => rest)
+  const errorProps = (name: Required) => ({
+    invalid: !!errors[name],
+    describedBy: errors[name] ? `${name}-error` : undefined,
+  })
+  const errorText = (name: Required) => errors[name] && <p id={`${name}-error`} className="field-error">{errors[name]}</p>
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const form = e.currentTarget
-    const data = new FormData(form)
-    const name = String(data.get('name') ?? '').trim()
-    const email = String(data.get('email') ?? '').trim()
+    const data = new FormData(e.currentTarget)
+    const text = (k: string) => String(data.get(k) ?? '').trim()
     const next: typeof errors = {}
-    if (!name) next.name = booking.errors.required
-    if (!email) next.email = booking.errors.required
-    else if (!EMAIL.test(email)) next.email = booking.errors.email
+    for (const k of ['service', 'date', 'startTime', 'location', 'name', 'email'] as const) {
+      if (!text(k)) next[k] = booking.errors.required
+    }
+    if (!next.email && !EMAIL.test(text('email'))) next.email = booking.errors.email
     setErrors(next)
     const first = Object.keys(next)[0]
-    if (first) return (form.elements.namedItem(first) as HTMLElement).focus()
-    // shortcut: the form is not connected to any booking service yet; send `data` somewhere when one is chosen.
+    if (first) {
+      const el = document.getElementById(first)
+      ;(el?.querySelector<HTMLElement>('[tabindex="0"]') ?? el)?.focus()
+      return
+    }
+    // shortcut: requests aren't delivered anywhere yet; send `data` to the group's inbox once a delivery route is chosen.
     setSent(true)
   }
 
-  const field = (name: FieldName, label: string, props: InputHTMLAttributes<HTMLInputElement>) => (
-    <div className="field">
-      <label htmlFor={name}>{label}</label>
-      <input
-        id={name}
-        name={name}
-        aria-invalid={!!errors[name]}
-        aria-describedby={errors[name] ? `${name}-error` : undefined}
-        onInput={() => errors[name] && setErrors(({ [name]: _, ...rest }) => rest)}
-        {...props}
-      />
-      {errors[name] && <p id={`${name}-error`} className="field-error">{errors[name]}</p>}
-    </div>
-  )
+  const input = (name: Required | 'phone', label: string, props: InputHTMLAttributes<HTMLInputElement> = {}) => {
+    const err = name !== 'phone' ? name : undefined
+    return (
+      <div className="field">
+        <label htmlFor={name}>{label}</label>
+        <input id={name} name={name} aria-invalid={err && errors[err] ? true : undefined}
+          aria-describedby={err && errors[err] ? `${name}-error` : undefined}
+          onInput={() => err && clear(err)} {...props} />
+        {err && errorText(err)}
+      </div>
+    )
+  }
 
   return (
     <section className="prose">
       <h1>{booking.heading}</h1>
-      <p className="muted">{booking.intro}</p>
-      {bookable.length === 0 ? (
-        <p>{booking.noShowsText}</p>
-      ) : (
-        <form className="form" noValidate onSubmit={submit}>
-          <fieldset className="field">
-            <legend>{labels.show}</legend>
-            <div className="choices">
-              {bookable.map((s) => (
-                <label key={s.slug} className="choice">
-                  <input type="radio" name="show" value={s.slug} defaultChecked={s.slug === initial} />
-                  <span>
-                    <strong>{s.title}</strong>
-                    <span className="muted">{formatShowDate(s.date)}, {s.venue}</span>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          {field('name', labels.name, { autoComplete: 'name' })}
-          {field('email', labels.email, { type: 'email', autoComplete: 'email' })}
+      <Markdown>{booking.intro}</Markdown>
+      <p className="muted">{booking.approvalNote}</p>
+      <form className="form" noValidate onSubmit={submit}>
+        <div className="field">
+          <span id="service-label" className="field-label" onClick={() => document.getElementById('service')?.focus()}>{labels.service}</span>
+          <Select id="service" name="service" labelId="service-label" value={service} placeholder={labels.choose}
+            options={booking.services.map((s) => ({ value: s, label: s }))}
+            onChange={(v) => { setService(v); clear('service') }} {...errorProps('service')} />
+          {errorText('service')}
+        </div>
+
+        <div className="field">
+          <span id="date-label" className="field-label">{labels.date}</span>
+          <DatePicker id="date" name="date" labelId="date-label" value={date}
+            previousLabel={labels.previousMonth} nextLabel={labels.nextMonth}
+            onChange={(v) => { setDate(v); clear('date') }} {...errorProps('date')} />
+          {errorText('date')}
+        </div>
+
+        <div className="field-row">
           <div className="field">
-            <label htmlFor="tickets">{labels.tickets}</label>
-            <div className="stepper">
-              <button type="button" aria-label={labels.fewerTickets} disabled={ticketCount <= 1}
-                onClick={() => setTickets(String(ticketCount - 1))}>−</button>
-              <input id="tickets" name="tickets" inputMode="numeric" value={tickets}
-                onChange={(e) => setTickets(e.target.value.replace(/\D/g, '').slice(0, 2))}
-                onBlur={() => setTickets(String(ticketCount))} />
-              <button type="button" aria-label={labels.moreTickets} disabled={ticketCount >= MAX_TICKETS}
-                onClick={() => setTickets(String(ticketCount + 1))}>+</button>
-            </div>
+            <span id="startTime-label" className="field-label" onClick={() => document.getElementById('startTime')?.focus()}>{labels.startTime}</span>
+            <Select id="startTime" name="startTime" labelId="startTime-label" value={startTime} placeholder={labels.choose}
+              options={START_TIMES} onChange={(v) => { setStartTime(v); clear('startTime') }} {...errorProps('startTime')} />
+            {errorText('startTime')}
           </div>
           <div className="field">
-            <label htmlFor="notes">{labels.notes}</label>
-            <textarea id="notes" name="notes" rows={4} />
+            <label htmlFor="hours">{labels.duration}</label>
+            <Stepper id="hours" name="hours" value={hours} onChange={setHours} min={1} max={12}
+              decreaseLabel={labels.shorter} increaseLabel={labels.longer} />
           </div>
-          <button type="submit">{labels.submit}</button>
-          {sent && <p role="status" className="form-status">{booking.notConnectedText}</p>}
-        </form>
-      )}
+        </div>
+
+        <div className="field">
+          <label htmlFor="guests">{labels.headcount}</label>
+          <Stepper id="guests" name="guests" value={guests} onChange={setGuests} min={1} max={5000}
+            decreaseLabel={labels.fewerGuests} increaseLabel={labels.moreGuests} />
+        </div>
+
+        {input('location', labels.location, { autoComplete: 'street-address' })}
+
+        <fieldset className="field">
+          <legend>{labels.setting}</legend>
+          <div className="pills">
+            {SETTINGS.map((s) => (
+              <label key={s} className="pill">
+                <input type="radio" name="setting" value={s} defaultChecked={s === 'unsure'} />
+                {booking.settingOptions[s]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        {input('name', labels.name, { autoComplete: 'name' })}
+        {input('email', labels.email, { type: 'email', autoComplete: 'email' })}
+        {input('phone', labels.phone, { type: 'tel', autoComplete: 'tel' })}
+
+        <div className="field">
+          <label htmlFor="notes">{labels.notes}</label>
+          <textarea id="notes" name="notes" rows={4} />
+        </div>
+
+        <button type="submit">{labels.submit}</button>
+        {sent && <p role="status" className="form-status">{booking.notConnectedText}</p>}
+      </form>
     </section>
   )
 }

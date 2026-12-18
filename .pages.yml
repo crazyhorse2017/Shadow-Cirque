@@ -49,13 +49,22 @@ content:
       - name: status
         label: Ticket status
         type: select
-        description: Only "On sale" shows get a book button and appear in the booking form; the others are stamped "sold out" or "cancelled".
+        description: Only "On sale" shows get a "Buy tickets" button (when they have a ticket link); the others are stamped "sold out" or "cancelled".
         default: onSale
         options:
           values:
             - { value: onSale, label: On sale }
             - { value: soldOut, label: Sold out }
             - { value: cancelled, label: Cancelled }
+      - name: ticketUrl
+        label: Ticket link
+        type: string
+        description: >-
+          Where "Buy tickets" goes, e.g. the show's Zeffy event page. Full address starting with https://.
+          Leave empty to hide the button. Only shown while the ticket status is "On sale".
+        pattern:
+          regex: '^$|^https://\S+$'
+          message: Use a full address starting with https://
       - name: image
         label: Image
         type: image
@@ -372,7 +381,7 @@ content:
           - name: bookLabel
             label: Book button text
             type: string
-            description: In the list of shows and on each show's page, only for shows on sale.
+            description: In the list of shows and on each show's page, for shows on sale that have a ticket link.
           - name: backLabel
             label: "\"Back to shows\" link text"
             type: string
@@ -392,6 +401,10 @@ content:
         operations: false
         fields:
           - { name: heading, label: Heading, type: string }
+          - name: mission
+            label: Mission statement
+            type: text
+            description: Shown large under the heading. Leave empty to hide it.
           - name: image
             label: Image
             type: image
@@ -426,41 +439,64 @@ content:
         operations: false
         fields:
           - { name: heading, label: Heading, type: string }
-          - { name: intro, label: Text under the heading, type: text }
+          - name: intro
+            label: Text under the heading
+            type: rich-text
+            options: { format: markdown, media: false }
+          - name: approvalNote
+            label: Request note
+            type: text
+            description: Shown above the form. Explains that a booking is a request the group approves first.
           - name: labels
             label: Form field labels
             type: object
-            description: Which fields the form has, and the 10-ticket limit, are set in code.
+            description: Which questions the form asks, start times (every 30 minutes, 8:00–23:30) and limits are set in code.
             fields:
-              - { name: show, label: Performance list heading, type: string }
+              - { name: service, label: Type of entertainment, type: string }
+              - name: choose
+                label: Empty dropdown text
+                type: string
+                description: Shown in a dropdown before anything is picked.
+              - { name: date, label: Event date, type: string }
+              - { name: previousMonth, label: "Calendar ‹ button (read aloud)", type: string }
+              - { name: nextMonth, label: "Calendar › button (read aloud)", type: string }
+              - { name: startTime, label: Start time, type: string }
+              - { name: duration, label: Length of the event, type: string }
+              - { name: shorter, label: "Length − button (read aloud)", type: string }
+              - { name: longer, label: "Length + button (read aloud)", type: string }
+              - { name: headcount, label: Number of guests, type: string }
+              - { name: fewerGuests, label: "Guests − button (read aloud)", type: string }
+              - { name: moreGuests, label: "Guests + button (read aloud)", type: string }
+              - { name: location, label: Event address, type: string }
+              - { name: setting, label: Indoors or outdoors question, type: string }
               - { name: name, label: Name, type: string }
               - { name: email, label: Email, type: string }
-              - { name: tickets, label: Number of tickets, type: string }
-              - name: fewerTickets
-                label: "\"−\" button (read aloud)"
-                type: string
-                description: Not shown; screen readers read it out for the button that lowers the ticket count.
-              - name: moreTickets
-                label: "\"+\" button (read aloud)"
-                type: string
-                description: Not shown; screen readers read it out for the button that raises the ticket count.
+              - { name: phone, label: Phone, type: string }
               - { name: notes, label: Notes, type: string }
               - { name: submit, label: Send button, type: string }
+          - name: settingOptions
+            label: Indoors or outdoors answers
+            type: object
+            fields:
+              - { name: indoor, label: Indoors, type: string }
+              - { name: outdoor, label: Outdoors, type: string }
+              - { name: unsure, label: Not sure, type: string }
+          - name: services
+            label: Types of entertainment
+            type: string
+            list: true
+            description: The choices in the "type of entertainment" dropdown, in this order. Add, remove or reorder freely.
           - name: errors
             label: Form error messages
             type: object
             description: Shown in red under a field when the form is sent with it missing or wrong.
             fields:
-              - { name: required, label: Field left empty, type: string }
+              - { name: required, label: Question left unanswered, type: string }
               - { name: email, label: Email address looks wrong, type: string }
-          - name: noShowsText
-            label: Text when no shows are on sale
-            type: text
-            description: Replaces the form when nothing can be booked.
           - name: notConnectedText
             label: Message after sending
             type: text
-            description: Shown after the form is sent. Bookings aren't connected to a booking service yet.
+            description: Shown after the form is sent. Requests aren't delivered to anyone yet.
 
       - name: pageContact
         label: "Page: Contact"

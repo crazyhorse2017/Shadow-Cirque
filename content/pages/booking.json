@@ -1,20 +1,42 @@
 {
   "heading": "See It in Person",
   "intro": "Some things are better experienced live than read about on a screen. Grab a seat for an upcoming performance, or step behind the curtain with one of our hands-on workshops.\n\nPick a date below before spots disappear.",
+  "approvalNote": "This is a request, not a confirmed booking. We check performer availability first and reply by email. Once we confirm, a deposit holds your date and the rest is paid at the event.",
   "labels": {
-    "show": "Performance",
+    "service": "Type of entertainment",
+    "choose": "Choose one",
+    "date": "Event date",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "startTime": "Start time",
+    "duration": "How long (hours)",
+    "shorter": "One hour shorter",
+    "longer": "One hour longer",
+    "headcount": "Estimated number of guests",
+    "fewerGuests": "One fewer guest",
+    "moreGuests": "One more guest",
+    "location": "Event address",
+    "setting": "Indoors or outdoors?",
     "name": "Your name",
     "email": "Email",
-    "tickets": "Tickets",
-    "fewerTickets": "One fewer ticket",
-    "moreTickets": "One more ticket",
-    "notes": "Anything we should know? (optional)",
-    "submit": "Request seats"
+    "phone": "Phone (optional)",
+    "notes": "Anything else we should know? (optional)",
+    "submit": "Send booking request"
   },
+  "settingOptions": {
+    "indoor": "Indoors",
+    "outdoor": "Outdoors",
+    "unsure": "Not sure yet"
+  },
+  "services": [
+    "Lorem ipsum",
+    "Dolor sit amet",
+    "Consectetur adipiscing",
+    "Sed do eiusmod"
+  ],
   "errors": {
     "required": "Please fill this in.",
     "email": "Enter an email address like name@example.com."
   },
-  "noShowsText": "No performances are on sale right now.",
   "notConnectedText": "Online booking isn't open yet, so this request wasn't sent."
 }

@@ -29,6 +29,7 @@ export type Show = {
   venue: string
   city: string
   status: ShowStatus
+  ticketUrl: string
   image: string
   description: string
   published: boolean

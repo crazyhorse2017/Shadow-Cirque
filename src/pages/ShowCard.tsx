@@ -15,11 +15,11 @@ export default function ShowCard({ show }: { show: Show }) {
         <p className="muted">{show.venue}, {show.city}</p>
         <p className="muted">{weekdayTime}</p>
       </div>
-      {show.status === 'onSale' ? (
-        <Link className="button" to={`/book?show=${show.slug}`}>{showsPage.bookLabel}</Link>
-      ) : (
+      {show.status !== 'onSale' ? (
         <span className="stamp">{showsPage.statusLabels[show.status]}</span>
-      )}
+      ) : show.ticketUrl ? (
+        <a className="button" href={show.ticketUrl}>{showsPage.bookLabel}</a>
+      ) : null}
     </li>
   )
 }

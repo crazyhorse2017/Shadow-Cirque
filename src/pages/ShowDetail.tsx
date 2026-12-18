@@ -17,11 +17,11 @@ export default function ShowDetail() {
       <h1>{show.title}</h1>
       <p className="muted">{formatShowDate(show.date)} · {show.venue}, {show.city}</p>
       <Markdown>{show.description}</Markdown>
-      {show.status === 'onSale' ? (
-        <Link className="button" to={`/book?show=${show.slug}`}>{showsPage.bookLabel}</Link>
-      ) : (
+      {show.status !== 'onSale' ? (
         <span className="stamp">{showsPage.statusLabels[show.status]}</span>
-      )}
+      ) : show.ticketUrl ? (
+        <a className="button" href={show.ticketUrl}>{showsPage.bookLabel}</a>
+      ) : null}
     </article>
   )
 }

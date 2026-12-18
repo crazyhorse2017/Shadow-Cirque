@@ -2,7 +2,7 @@
   "heading": "Lorem ipsum",
   "intro": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
   "emptyText": "No performances are scheduled right now.",
-  "bookLabel": "Book seats",
+  "bookLabel": "Buy tickets",
   "backLabel": "All shows",
   "statusLabels": {
     "soldOut": "Sold out",

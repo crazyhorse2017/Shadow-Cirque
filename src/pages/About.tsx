@@ -6,6 +6,7 @@ export default function About() {
   return (
     <section className="prose">
       <h1>{about.heading}</h1>
+      {about.mission && <p className="mission">{about.mission}</p>}
       {about.image && <img className="wide" src={about.image} alt="" />}
       <Markdown>{about.body}</Markdown>
       {about.members.length > 0 && (
