@@ -2,13 +2,19 @@
   "heading": "Lorem ipsum",
   "intro": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
   "labels": {
-    "show": "Lorem",
-    "name": "Ipsum",
-    "email": "Dolor",
-    "tickets": "Sit amet",
-    "notes": "Consectetur",
-    "submit": "Adipiscing elit"
+    "show": "Performance",
+    "name": "Your name",
+    "email": "Email",
+    "tickets": "Tickets",
+    "fewerTickets": "One fewer ticket",
+    "moreTickets": "One more ticket",
+    "notes": "Anything we should know? (optional)",
+    "submit": "Request seats"
   },
-  "noShowsText": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
-  "notConnectedText": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore."
+  "errors": {
+    "required": "Please fill this in.",
+    "email": "Enter an email address like name@example.com."
+  },
+  "noShowsText": "No performances are on sale right now.",
+  "notConnectedText": "Online booking isn't open yet, so this request wasn't sent."
 }

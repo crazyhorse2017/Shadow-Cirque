@@ -1,7 +1,17 @@
 /* Colours and fonts come from content/site/theme.json (edited in Pages CMS) as var(--name) and var(--font-name).
    Concept: the site reads like the programme you're handed at the door of a darkened theatre. */
 * { box-sizing: border-box; }
-html { color-scheme: dark; }
+html {
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+  /* Our own scrollbars, never the browser default (Firefox/Chrome via scrollbar-color, Safari via ::-webkit-scrollbar). */
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted-text) 45%, transparent) var(--bg);
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--muted-text) 45%, transparent); border: 2px solid var(--bg); border-radius: 999px; }
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--primary-text); }
 body {
   margin: 0;
   font-family: var(--font-body), Georgia, serif;
@@ -103,14 +113,50 @@ p { text-wrap: pretty; }
 .button:hover, button:hover { background: color-mix(in srgb, var(--accent) 85%, white); }
 .button:active, button:active { transform: scale(0.97); }
 
-/* Booking form */
-.form { display: grid; gap: 1.25rem; max-width: 32rem; }
-.form label { display: grid; gap: 0.4rem; font-weight: 600; }
-.form button { justify-self: start; }
+/* Booking form: every control is ours, nothing drawn by the browser */
+.form { display: grid; gap: 1.5rem; max-width: 34rem; }
+.form > button { justify-self: start; }
+.field { display: grid; gap: 0.4rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.field > label, .field > legend { padding: 0; font-weight: 600; }
+.field > legend { margin-bottom: 0.4rem; }
 input, select, textarea {
+  appearance: none; margin: 0; box-shadow: none;
   font: inherit; font-weight: 400; padding: 0.65rem 0.8rem; border-radius: 4px;
   background: var(--surface); color: var(--primary-text); border: 1px solid var(--border);
+  caret-color: var(--accent);
 }
+textarea { resize: none; }
+::placeholder { color: var(--muted-text); opacity: 1; }
+input:-webkit-autofill, textarea:-webkit-autofill {
+  -webkit-text-fill-color: var(--primary-text);
+  box-shadow: 0 0 0 100px var(--surface) inset;
+  transition: background-color 99999s;
+}
+input[aria-invalid="true"] { border-color: var(--danger); }
+.field-error { margin: 0; color: var(--danger); font-size: 0.95rem; }
+.form-status { margin: 0; color: var(--accent); }
+
+/* Performance picker: a short bill to choose from, with our own radio marks */
+.choices { border-top: 1px solid var(--border); }
+.choice { display: flex; gap: 0.9rem; align-items: center; padding: 0.85rem 0.25rem; border-bottom: 1px solid var(--border); cursor: pointer; }
+.choice strong { display: block; font: 500 1.2rem var(--font-display), Georgia, serif; }
+.choice .muted { font-size: 0.95rem; }
+.choice:has(:checked) strong { color: var(--accent); }
+input[type="radio"] {
+  flex: none; width: 1.15rem; height: 1.15rem; padding: 0; border: 2px solid var(--muted-text); border-radius: 50%;
+  background: transparent; display: grid; place-content: center; cursor: pointer;
+}
+input[type="radio"]::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--accent); transform: scale(0); transition: transform 150ms ease; }
+input[type="radio"]:checked { border-color: var(--accent); }
+input[type="radio"]:checked::before { transform: scale(1); }
+
+/* Ticket stepper */
+.stepper { display: inline-flex; width: max-content; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); overflow: hidden; }
+.stepper button { padding: 0 1rem; border-radius: 0; background: transparent; color: var(--primary-text); font-size: 1.25rem; }
+.stepper button:hover { background: color-mix(in srgb, var(--primary-text) 8%, transparent); }
+.stepper button:active { transform: none; }
+.stepper button:disabled { color: var(--muted-text); opacity: 0.5; cursor: default; background: transparent; }
+.stepper input { width: 3.5rem; text-align: center; border: 0; border-inline: 1px solid var(--border); border-radius: 0; font-variant-numeric: tabular-nums; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Footer */

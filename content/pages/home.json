@@ -3,9 +3,9 @@
     "heading": "Shadow Cirque Foundation",
     "subheading": "Consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
     "image": "",
-    "buttonLabel": "Lorem ipsum"
+    "buttonLabel": "See upcoming shows"
   },
   "intro": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.\n\nDuis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
-  "upcomingHeading": "Lorem ipsum",
-  "viewAllLabel": "Dolor sit amet"
+  "upcomingHeading": "Upcoming shows",
+  "viewAllLabel": "All shows"
 }

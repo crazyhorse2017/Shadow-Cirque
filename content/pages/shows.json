@@ -1,11 +1,11 @@
 {
   "heading": "Lorem ipsum",
   "intro": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-  "emptyText": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
-  "bookLabel": "Lorem",
-  "backLabel": "Dolor sit amet",
+  "emptyText": "No performances are scheduled right now.",
+  "bookLabel": "Book seats",
+  "backLabel": "All shows",
   "statusLabels": {
-    "soldOut": "Ipsum",
-    "cancelled": "Dolor"
+    "soldOut": "Sold out",
+    "cancelled": "Cancelled"
   }
 }
