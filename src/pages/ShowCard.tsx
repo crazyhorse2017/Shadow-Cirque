@@ -1,22 +1,25 @@
 import { Link } from 'react-router-dom'
-import { formatShowDate, showsPage, type Show } from '../content'
+import { showDateParts, showsPage, type Show } from '../content'
 
+// One line of the bill, like a performance listed in a printed programme.
 export default function ShowCard({ show }: { show: Show }) {
+  const { day, month, weekdayTime } = showDateParts(show.date)
   return (
-    <article className="card show-card">
-      {show.image && <img src={show.image} alt="" />}
-      <div>
-        <h3>{show.title}</h3>
-        <p className="muted">{formatShowDate(show.date)}</p>
+    <li className="bill-row">
+      <time className="bill-date" dateTime={show.date}>
+        <span className="bill-day">{day}</span>
+        <span className="bill-month">{month}</span>
+      </time>
+      <div className="bill-what">
+        <h3><Link to={`/shows/${show.slug}`}>{show.title}</Link></h3>
         <p className="muted">{show.venue}, {show.city}</p>
-        <span className={`badge ${show.status}`}>{showsPage.statusLabels[show.status]}</span>
+        <p className="muted">{weekdayTime}</p>
       </div>
-      <div className="actions">
-        <Link to={`/shows/${show.slug}`}>{showsPage.detailsLabel}</Link>
-        {show.status === 'onSale' && (
-          <Link className="button" to={`/book?show=${show.slug}`}>{showsPage.bookLabel}</Link>
-        )}
-      </div>
-    </article>
+      {show.status === 'onSale' ? (
+        <Link className="button" to={`/book?show=${show.slug}`}>{showsPage.bookLabel}</Link>
+      ) : (
+        <span className="stamp">{showsPage.statusLabels[show.status]}</span>
+      )}
+    </li>
   )
 }

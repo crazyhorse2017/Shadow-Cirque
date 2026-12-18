@@ -11,12 +11,16 @@ export default function About() {
       {about.members.length > 0 && (
         <>
           <h2>{about.membersHeading}</h2>
-          <ul className="members">
+          {/* Set like the cast list in a theatre programme: role, leader dots, name. */}
+          <ul className="cast">
             {about.members.map((m) => (
-              <li key={m.name} className="card">
-                {m.photo && <img src={m.photo} alt={m.name} />}
-                <strong>{m.name}</strong>
-                <span className="muted">{m.role}</span>
+              <li key={m.name}>
+                <span className="cast-role">{m.role}</span>
+                <span className="leader" aria-hidden="true" />
+                <span className="cast-name">
+                  {m.photo && <img src={m.photo} alt="" />}
+                  {m.name}
+                </span>
               </li>
             ))}
           </ul>

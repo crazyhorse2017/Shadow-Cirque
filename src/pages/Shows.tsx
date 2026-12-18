@@ -9,9 +9,9 @@ export default function Shows() {
       <h1>{showsPage.heading}</h1>
       <p className="muted">{showsPage.intro}</p>
       {upcoming.length ? (
-        <div className="show-list">
+        <ol className="bill">
           {upcoming.map((s) => <ShowCard key={s.slug} show={s} />)}
-        </div>
+        </ol>
       ) : (
         <p>{showsPage.emptyText}</p>
       )}

@@ -19,7 +19,7 @@ export default function Booking() {
         <p>{booking.noShowsText}</p>
       ) : (
         // shortcut: the form is not connected to any booking service yet; wire up onSubmit when one is chosen.
-        <form className="card form" onSubmit={(e) => { e.preventDefault(); setSent(true) }}>
+        <form className="form" onSubmit={(e) => { e.preventDefault(); setSent(true) }}>
           <label>
             {labels.show}
             <select name="show" defaultValue={params.get('show') ?? bookable[0].slug} required>

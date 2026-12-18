@@ -49,7 +49,7 @@ content:
       - name: status
         label: Ticket status
         type: select
-        description: Only "On sale" shows get a booking button and appear in the booking form.
+        description: Only "On sale" shows get a book button and appear in the booking form; the others are stamped "sold out" or "cancelled".
         default: onSale
         options:
           values:
@@ -59,7 +59,7 @@ content:
       - name: image
         label: Image
         type: image
-        description: Optional. Shown on the show card and the show's page. WebP under 2 MB is best.
+        description: Optional. Shown on the show's own page. WebP under 2 MB is best.
         options:
           media: images
       - name: description
@@ -114,7 +114,7 @@ content:
             description: >-
               Each colour becomes a CSS variable named after it, so "accent" is var(--accent) in the code.
               The site uses bg, surface, border, primary-text, muted-text, accent, accent-text, danger,
-              notfound-heading and notfound-glow: renaming or deleting those breaks the styling.
+              spotlight, notfound-heading and notfound-glow: renaming or deleting those breaks the styling.
               Add as many new ones as you like, then use them in code.
             list:
               collapsible:
@@ -146,7 +146,7 @@ content:
             type: object
             description: >-
               Loaded from Google Fonts (https://fonts.google.com). Each font becomes var(--font-<name>) in the code.
-              The site uses "display" (logo, headings, buttons) and "body" (everything else): renaming or deleting
+              The site uses "display" (logo, headings, show titles, cast names) and "body" (everything else): renaming or deleting
               those falls back to plain system fonts. Add more and use them in code.
             list:
               collapsible:
@@ -367,23 +367,19 @@ content:
           - name: emptyText
             label: Text when no shows are listed
             type: text
-          - name: detailsLabel
-            label: Show details link text
-            type: string
-            description: On every show card; opens the show's own page.
           - name: bookLabel
             label: Book button text
             type: string
-            description: On show cards and show pages, only for shows on sale.
+            description: In the list of shows and on each show's page, only for shows on sale.
           - name: backLabel
             label: "\"Back to shows\" link text"
             type: string
             description: At the top of each show's own page.
           - name: statusLabels
-            label: Ticket status badges
+            label: Ticket status stamps
             type: object
+            description: Stamped in place of the book button when a show can't be booked.
             fields:
-              - { name: onSale, label: On sale, type: string }
               - { name: soldOut, label: Sold out, type: string }
               - { name: cancelled, label: Cancelled, type: string }
 
@@ -409,7 +405,7 @@ content:
           - name: members
             label: Members
             type: object
-            description: Shown as cards in this order. Remove them all to hide the section.
+            description: Shown as a cast list, like a theatre programme, in this order. Remove them all to hide the section.
             list:
               collapsible:
                 summary: '{fields.name}'

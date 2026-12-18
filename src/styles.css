@@ -1,9 +1,11 @@
-/* Colours and fonts come from content/site/theme.json (edited in Pages CMS) as var(--name) and var(--font-name). */
+/* Colours and fonts come from content/site/theme.json (edited in Pages CMS) as var(--name) and var(--font-name).
+   Concept: the site reads like the programme you're handed at the door of a darkened theatre. */
 * { box-sizing: border-box; }
 html { color-scheme: dark; }
 body {
   margin: 0;
-  font-family: var(--font-body), system-ui, sans-serif;
+  font-family: var(--font-body), Georgia, serif;
+  font-size: 1.0625rem;
   line-height: 1.65;
   background: var(--bg);
   color: var(--primary-text);
@@ -12,96 +14,102 @@ body {
 /* Footer stays at the bottom on short pages. */
 #root { min-height: 100dvh; display: flex; flex-direction: column; }
 main { flex: 1; width: 100%; max-width: 68rem; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
-main > * + * { margin-top: 3.5rem; }
+main > * + * { margin-top: 4rem; }
 
 a { color: var(--accent); text-underline-offset: 0.2em; }
-a:hover { text-decoration-thickness: 2px; }
 img { max-width: 100%; display: block; }
-h1, h2, h3 { font-family: var(--font-display), Georgia, serif; font-weight: 700; line-height: 1.15; letter-spacing: 0.02em; }
-h1 { font-size: clamp(2rem, 4.5vw, 3rem); margin: 0 0 1rem; }
-h2 { font-size: 1.6rem; margin: 0 0 1.25rem; }
-h2::after { content: ''; display: block; width: 3rem; height: 2px; margin-top: 0.6rem; background: var(--accent); }
+h1, h2, h3 { font-family: var(--font-display), Georgia, serif; font-weight: 500; line-height: 1.15; text-wrap: balance; }
+h1 { font-size: clamp(2.25rem, 5vw, 3.25rem); margin: 0 0 1rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.75rem; margin: 0 0 1.25rem; }
+p { text-wrap: pretty; }
 .muted { color: var(--muted-text); }
 .prose { max-width: 44rem; }
-.wide { width: 100%; border-radius: 0.75rem; margin: 1.5rem 0; }
+.wide { width: 100%; border-radius: 0.5rem; margin: 1.5rem 0; }
 
 /* Header */
 .site-header {
   position: sticky; top: 0; z-index: 10;
-  display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between;
-  padding: 0.9rem 1.5rem;
-  background: color-mix(in srgb, var(--surface) 85%, transparent);
-  backdrop-filter: blur(10px);
+  display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; align-items: center; justify-content: space-between;
+  padding: 1rem 1.5rem;
+  background: var(--bg);
   border-bottom: 1px solid var(--border);
 }
 .brand {
-  font-family: var(--font-display), Georgia, serif; font-weight: 700; font-size: 1.7rem;
-  letter-spacing: 0.22em; color: var(--accent); text-decoration: none;
-  text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent);
+  font-family: var(--font-display), Georgia, serif; font-weight: 700; font-size: 1.75rem; line-height: 1;
+  letter-spacing: 0.12em; color: var(--accent); text-decoration: none;
 }
 .brand img { height: 2.5rem; }
-.site-header nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
-.site-header nav a { position: relative; padding: 0.25rem 0; color: var(--muted-text); text-decoration: none; font-weight: 600; transition: color 0.2s; }
-.site-header nav a::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px;
-  background: var(--accent); transform: scaleX(0); transition: transform 0.2s;
+.site-header nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; }
+.site-header nav a { color: var(--muted-text); text-decoration: none; transition: color 150ms ease; }
+.site-header nav a:hover, .site-header nav a.active { color: var(--primary-text); }
+.site-header nav a.active { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.45em; }
+
+/* Stage light: a beam from above and the pool it leaves on the floor. Used on the home banner and the 404. */
+.stage { position: relative; isolation: isolate; overflow: hidden; --light: var(--spotlight); }
+.stage::before, .stage::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.stage::before {
+  background: conic-gradient(at 50% -20%,
+    transparent 167deg, color-mix(in srgb, var(--light) 16%, transparent) 180deg, transparent 193deg);
+  filter: blur(8px);
+  mask-image: linear-gradient(to bottom, transparent, black 20%, black 55%, transparent 95%);
 }
-.site-header nav a:hover { color: var(--primary-text); }
-.site-header nav a.active { color: var(--primary-text); }
-.site-header nav a.active::after, .site-header nav a:hover::after { transform: scaleX(1); }
+.stage::after {
+  background: radial-gradient(ellipse 30% 8% at 50% 91%, color-mix(in srgb, var(--light) 24%, transparent), transparent 72%);
+}
 
 /* Home banner */
-.hero {
-  padding: clamp(4rem, 10vw, 7rem) 1.5rem; text-align: center; border-radius: 1rem;
-  border: 1px solid var(--border);
-  background:
-    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 65%),
-    var(--surface);
-  background-size: cover; background-position: center;
-}
-.hero h1 { font-size: clamp(2.4rem, 7vw, 4.25rem); margin-bottom: 1rem; }
-.hero p { max-width: 36rem; margin: 0 auto 2rem; color: var(--muted-text); font-size: 1.1rem; }
+.hero { padding: clamp(5rem, 11vw, 8rem) 1.5rem clamp(6rem, 12vw, 9rem); text-align: center; border-radius: 0.5rem; background-size: cover; background-position: center; }
+.hero h1 { font-size: clamp(2.6rem, 7vw, 4.5rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.022em; }
+.hero p { max-width: 34rem; margin: 0 auto 2rem; color: var(--muted-text); font-size: 1.2rem; }
 
-/* Cards and shows */
-.card {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 0.9rem; padding: 1.5rem;
-  transition: border-color 0.2s, transform 0.2s;
+/* The bill: upcoming shows listed like performances in a programme */
+.bill { list-style: none; padding: 0; margin: 1.5rem 0 2rem; border-top: 1px solid var(--border); }
+.bill-row {
+  display: grid; grid-template-columns: 4.5rem 1fr auto; gap: 0.25rem 1.5rem; align-items: center;
+  padding: 1.5rem 0; border-bottom: 1px solid var(--border);
 }
-.show-list { display: grid; gap: 1rem; margin: 1.25rem 0 1.5rem; }
-.show-card { display: grid; grid-template-columns: 1fr auto; gap: 1rem 1.5rem; align-items: center; }
-.show-card:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); transform: translateY(-2px); }
-.show-card > img { grid-column: 1 / -1; border-radius: 0.6rem; }
-.show-card h3 { font-size: 1.3rem; margin: 0 0 0.35rem; }
-.show-card p { margin: 0 0 0.2rem; }
-.actions { display: flex; flex-direction: column; gap: 0.75rem; align-items: flex-end; }
+.bill-date { display: grid; justify-items: center; line-height: 1; color: var(--accent); }
+.bill-day { font: 500 2.75rem var(--font-display), Georgia, serif; font-variant-numeric: lining-nums tabular-nums; }
+.bill-month { margin-top: 0.35rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.bill-what h3 { font-size: 1.5rem; margin: 0 0 0.35rem; }
+.bill-what h3 a { color: var(--primary-text); text-decoration: none; }
+.bill-what h3 a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+.bill-what p { margin: 0; }
 
+/* Rubber stamp in place of the book button */
+.stamp {
+  display: inline-block; justify-self: end; padding: 0.25rem 0.6rem;
+  border: 2px solid var(--danger); border-radius: 3px; color: var(--danger);
+  font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+  transform: rotate(-4deg);
+}
+
+/* Cast list, set like a theatre programme: role, leader dots, name */
+.cast { list-style: none; padding: 0; margin: 0; max-width: 38rem; }
+.cast li { display: flex; align-items: baseline; gap: 0.75rem; padding: 0.5rem 0; }
+.cast-role { color: var(--muted-text); font-style: italic; }
+.leader { flex: 1; min-width: 2rem; border-bottom: 2px dotted color-mix(in srgb, var(--muted-text) 55%, transparent); transform: translateY(-0.3em); }
+.cast-name { display: inline-flex; align-items: center; gap: 0.75rem; font: 500 1.4rem var(--font-display), Georgia, serif; }
+.cast-name img { width: 2.5rem; height: 2.5rem; border-radius: 50%; object-fit: cover; align-self: center; }
+
+/* Buttons: plain like a ticket, the one solid gold thing on a screen */
 .button, button {
-  display: inline-block; padding: 0.7rem 1.5rem; border: 0; border-radius: 999px;
+  display: inline-block; padding: 0.7rem 1.25rem; border: 0; border-radius: 4px;
   background: var(--accent); color: var(--accent-text);
-  font: 700 0.9rem var(--font-display), Georgia, serif; letter-spacing: 0.08em;
+  font: 600 1rem var(--font-body), Georgia, serif; line-height: 1.2;
   text-decoration: none; cursor: pointer;
-  transition: transform 0.15s, box-shadow 0.2s;
+  transition: background-color 150ms ease, transform 150ms cubic-bezier(0.32, 0.72, 0, 1);
 }
-.button:hover, button:hover { transform: translateY(-1px); box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 35%, transparent); text-decoration: none; }
-.badge {
-  display: inline-block; margin-top: 0.4rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
-  padding: 0.15rem 0.7rem; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent);
-}
-.badge.soldOut, .badge.cancelled { border-color: var(--danger); color: var(--danger); }
-
-/* About */
-.members { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1rem; }
-.members li { display: flex; flex-direction: column; gap: 0.2rem; }
-.members strong { font-family: var(--font-display), Georgia, serif; font-size: 1.1rem; }
-.members img { border-radius: 0.6rem; margin-bottom: 0.75rem; }
+.button:hover, button:hover { background: color-mix(in srgb, var(--accent) 85%, white); }
+.button:active, button:active { transform: scale(0.97); }
 
 /* Booking form */
-.form { display: grid; gap: 1.1rem; }
+.form { display: grid; gap: 1.25rem; max-width: 32rem; }
 .form label { display: grid; gap: 0.4rem; font-weight: 600; }
 .form button { justify-self: start; }
 input, select, textarea {
-  font: inherit; font-weight: 400; padding: 0.65rem 0.8rem; border-radius: 0.6rem;
-  background: var(--bg); color: var(--primary-text); border: 1px solid var(--border);
+  font: inherit; font-weight: 400; padding: 0.65rem 0.8rem; border-radius: 4px;
+  background: var(--surface); color: var(--primary-text); border: 1px solid var(--border);
 }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -110,22 +118,21 @@ input, select, textarea {
 .site-footer p { margin: 0.5rem auto; max-width: 40rem; }
 .socials { list-style: none; padding: 0; margin: 1rem 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem; }
 
-/* Page not found (404): colours notfound-heading and notfound-glow in the palette */
+/* Page not found: the light falls on an empty stage. Colours notfound-heading and notfound-glow. */
 .not-found {
-  min-height: 55vh; display: grid; place-content: center; justify-items: center; text-align: center;
-  padding: 3rem 1.5rem; border-radius: 1rem;
-  background: radial-gradient(ellipse at 50% 35%, var(--notfound-glow), transparent 70%);
+  --light: var(--notfound-glow);
+  min-height: 60vh; display: grid; place-content: center; justify-items: center; text-align: center;
+  padding: 3rem 1.5rem 7rem;
 }
-.not-found h1 {
-  font-size: clamp(2.2rem, 6vw, 3.75rem); color: var(--notfound-heading);
-  text-shadow: 0 0 28px color-mix(in srgb, var(--notfound-heading) 40%, transparent);
-}
-.not-found p { max-width: 34rem; margin: 0 0 1rem; color: var(--muted-text); font-size: 1.1rem; }
+.not-found h1 { font-size: clamp(2.2rem, 6vw, 3.75rem); color: var(--notfound-heading); }
+.not-found p { max-width: 34rem; margin: 0 0 1rem; color: var(--muted-text); font-size: 1.15rem; }
 .not-found .button { margin-top: 1.25rem; }
 
 @media (max-width: 40rem) {
-  .show-card { grid-template-columns: 1fr; }
-  .actions { flex-direction: row; align-items: center; justify-content: space-between; }
+  .bill-row { grid-template-columns: 3.5rem 1fr; }
+  .bill-row > .button, .bill-row > .stamp { grid-column: 2; justify-self: start; margin-top: 0.75rem; }
+  .cast li { flex-direction: column; gap: 0; }
+  .leader { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }

@@ -5,7 +5,7 @@ import Markdown from '../Markdown'
 export default function NotFound() {
   useSeo('notFound')
   return (
-    <section className="not-found">
+    <section className="not-found stage">
       <h1>{notFound.heading}</h1>
       <Markdown>{notFound.body}</Markdown>
       <Link className="button" to="/">{notFound.backLabel}</Link>

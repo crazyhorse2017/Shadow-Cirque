@@ -1,18 +1,19 @@
 {
   "colors": [
-    { "name": "bg", "value": "#0e0d12", "description": "Page background" },
-    { "name": "surface", "value": "#1a1822", "description": "Cards, header, footer and form fields" },
-    { "name": "border", "value": "#2c2936", "description": "Lines around cards and fields" },
-    { "name": "primary-text", "value": "#f2eff7", "description": "Main text and headings" },
-    { "name": "muted-text", "value": "#9a94a8", "description": "Secondary text: dates, venues, captions" },
-    { "name": "accent", "value": "#c9a227", "description": "Buttons, links and highlights" },
-    { "name": "accent-text", "value": "#0e0d12", "description": "Text on top of accent-coloured buttons" },
-    { "name": "danger", "value": "#d0574e", "description": "Cancelled and sold-out badges" },
+    { "name": "bg", "value": "#161310", "description": "Page background" },
+    { "name": "surface", "value": "#1c1915", "description": "Header, footer and form fields" },
+    { "name": "border", "value": "#2e2a25", "description": "Thin lines between shows, around fields, under the header" },
+    { "name": "primary-text", "value": "#f1eae1", "description": "Main text and headings" },
+    { "name": "muted-text", "value": "#aaa49b", "description": "Secondary text: venues, roles, captions" },
+    { "name": "accent", "value": "#c9a227", "description": "Book buttons, links, the logo and show dates" },
+    { "name": "accent-text", "value": "#161310", "description": "Text on top of accent-coloured buttons" },
+    { "name": "danger", "value": "#e07a66", "description": "Sold-out and cancelled stamps" },
+    { "name": "spotlight", "value": "#f3dca0", "description": "Stage light falling on the home page banner" },
     { "name": "notfound-heading", "value": "#e8c45a", "description": "Heading on the page-not-found (404) page" },
-    { "name": "notfound-glow", "value": "#3b2f5c", "description": "Spotlight glow behind the page-not-found (404) page" }
+    { "name": "notfound-glow", "value": "#f3dca0", "description": "Stage light falling on the empty stage of the page-not-found (404) page" }
   ],
   "fonts": [
-    { "name": "display", "family": "Cinzel", "weights": "500;700", "description": "Logo, headings and buttons" },
-    { "name": "body", "family": "Inter", "weights": "400;600", "description": "All other text" }
+    { "name": "display", "family": "Bodoni Moda", "weights": "500;700", "description": "Logo, headings, show titles and cast names" },
+    { "name": "body", "family": "Source Serif 4", "weights": "400;600", "description": "All other text" }
   ]
 }

@@ -47,9 +47,22 @@ export const upcomingShows = () => {
   return shows.filter((s) => s.date.slice(0, 10) >= today)
 }
 
-export const formatShowDate = (date: string) => {
+const parseShowDate = (date: string) => {
   const [y, m, d, h = 0, min = 0] = date.split(/[-T:]/).map(Number)
-  return new Date(y, m - 1, d, h, min).toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'short' })
+  return new Date(y, m - 1, d, h, min)
+}
+
+export const formatShowDate = (date: string) =>
+  parseShowDate(date).toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'short' })
+
+// Pieces for the programme-style date column: "14", "Mar", "Sunday, 8:00 PM".
+export const showDateParts = (date: string) => {
+  const d = parseShowDate(date)
+  return {
+    day: d.getDate(),
+    month: d.toLocaleString(undefined, { month: 'short' }),
+    weekdayTime: d.toLocaleString(undefined, { weekday: 'long', hour: 'numeric', minute: '2-digit' }),
+  }
 }
 
 // Fills {placeholders} the code knows (e.g. {year}); unknown ones are left as typed.
