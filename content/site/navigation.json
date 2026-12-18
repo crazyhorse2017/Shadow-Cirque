@@ -1,9 +1,24 @@
 {
   "links": [
-    { "label": "Lorem", "page": "home" },
-    { "label": "Ipsum", "page": "shows" },
-    { "label": "Dolor", "page": "about" },
-    { "label": "Sit amet", "page": "booking" },
-    { "label": "Consectetur", "page": "contact" }
+    {
+      "label": "Home",
+      "page": "home"
+    },
+    {
+      "label": "Shows",
+      "page": "shows"
+    },
+    {
+      "label": "About",
+      "page": "about"
+    },
+    {
+      "label": "Booking",
+      "page": "booking"
+    },
+    {
+      "label": "Contact",
+      "page": "contact"
+    }
   ]
 }
