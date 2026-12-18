@@ -1,0 +1,51 @@
+import { Link, NavLink, Route, Routes } from 'react-router-dom'
+import { footer, fillTokens, navigation, pagePaths, settings } from './content'
+import Home from './pages/Home'
+import Shows from './pages/Shows'
+import ShowDetail from './pages/ShowDetail'
+import About from './pages/About'
+import Booking from './pages/Booking'
+import Contact from './pages/Contact'
+import NotFound from './pages/NotFound'
+import Markdown from './Markdown'
+
+export default function App() {
+  return (
+    <>
+      <header className="site-header">
+        <Link to="/" className="brand">
+          {settings.logo ? <img src={settings.logo} alt={settings.siteName} /> : settings.siteName}
+        </Link>
+        <nav aria-label="Main">
+          {navigation.links.map((l) => (
+            <NavLink key={l.page} to={pagePaths[l.page] ?? '/'} end>
+              {l.label}
+            </NavLink>
+          ))}
+        </nav>
+      </header>
+      <main>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/shows" element={<Shows />} />
+          <Route path="/shows/:slug" element={<ShowDetail />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/book" element={<Booking />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </main>
+      <footer className="site-footer">
+        <Markdown>{footer.text}</Markdown>
+        <ul className="socials">
+          {footer.socials.map((s) => (
+            <li key={s.url + s.label}>
+              <a href={s.url} rel="noopener">{s.label}</a>
+            </li>
+          ))}
+        </ul>
+        <p className="muted">{fillTokens(footer.copyright, { year: new Date().getFullYear(), siteName: settings.siteName })}</p>
+      </footer>
+    </>
+  )
+}

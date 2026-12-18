@@ -1,0 +1,14 @@
+{
+  "heading": "Lorem ipsum",
+  "intro": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+  "labels": {
+    "show": "Lorem",
+    "name": "Ipsum",
+    "email": "Dolor",
+    "tickets": "Sit amet",
+    "notes": "Consectetur",
+    "submit": "Adipiscing elit"
+  },
+  "noShowsText": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+  "notConnectedText": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore."
+}

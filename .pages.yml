@@ -1,0 +1,435 @@
+# Pages CMS config for the Shadow Cirque site (https://pagescms.org/docs/configuration/).
+# All visitor-facing wording, show listings and the colour palette are edited here.
+# Layout, page addresses, the booking form's fields and the 10-ticket limit stay in code.
+# Edits go live after the site rebuilds from the main branch.
+
+media:
+  - name: images
+    label: Images
+    input: public/media
+    output: /media
+    categories: [image]
+    rename: safe
+    maxsize: 2MB
+
+content:
+  - name: shows
+    label: Shows
+    type: collection
+    path: content/shows
+    format: json
+    filename: '{primary}.json'
+    view:
+      fields: [title, date, city, status, published]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: asc
+    fields:
+      - name: title
+        label: Show title
+        type: string
+        required: true
+        description: Shown on the show card and as the heading of the show's own page.
+      - name: date
+        label: Date and time
+        type: date
+        required: true
+        description: Local time at the venue. Shows disappear from the site the day after this date.
+        options:
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm"
+      - name: venue
+        label: Venue
+        type: string
+      - name: city
+        label: City
+        type: string
+      - name: status
+        label: Ticket status
+        type: select
+        description: Only "On sale" shows get a booking button and appear in the booking form.
+        default: onSale
+        options:
+          values:
+            - { value: onSale, label: On sale }
+            - { value: soldOut, label: Sold out }
+            - { value: cancelled, label: Cancelled }
+      - name: image
+        label: Image
+        type: image
+        description: Optional. Shown on the show card and the show's page. WebP under 2 MB is best.
+        options:
+          media: images
+      - name: description
+        label: Description
+        type: rich-text
+        description: Shown on the show's own page.
+        options: { format: markdown, media: false }
+      - name: published
+        label: Published
+        type: boolean
+        default: true
+        description: Untick to hide the show from the site without deleting it.
+
+  - name: website
+    label: Website content
+    type: group
+    items:
+      - name: settings
+        label: Site settings
+        type: file
+        path: content/site/settings.json
+        operations: false
+        fields:
+          - name: siteName
+            label: Site name
+            type: string
+            description: Shown top-left when there's no logo, in the footer, and in show page tab titles.
+          - name: tagline
+            label: Tagline
+            type: string
+            description: A short line about the group. Not shown anywhere yet; use it when you add it to a page.
+          - name: logo
+            label: Logo
+            type: image
+            description: Optional. Replaces the site name in the top-left corner.
+            options:
+              media: images
+
+      - name: theme
+        label: Colour palette
+        type: file
+        path: content/site/theme.json
+        operations: false
+        fields:
+          - name: colors
+            label: Colours
+            type: object
+            description: >-
+              Each colour becomes a CSS variable named after it, so "accent" is var(--accent) in the code.
+              The site uses bg, surface, border, primary-text, muted-text, accent, accent-text and danger:
+              renaming or deleting those breaks the styling. Add as many new ones as you like, then use them in code.
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{fields.name}: {fields.value}'
+            fields:
+              - name: name
+                label: Name (what it's for)
+                type: string
+                required: true
+                description: Lower-case letters, numbers and dashes, e.g. "hero-bg". Becomes var(--hero-bg).
+                pattern:
+                  regex: '^[a-z][a-z0-9-]*$'
+                  message: Use lower-case letters, numbers and dashes, starting with a letter.
+              - name: value
+                label: Colour
+                type: string
+                required: true
+                description: A hex colour, e.g. #c9a227.
+                pattern:
+                  regex: '^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$'
+                  message: Use a hex colour like #c9a227.
+              - name: description
+                label: Where it's used
+                type: string
+                description: A note for yourself. Not shown on the site.
+
+      - name: navigation
+        label: Menu
+        type: file
+        path: content/site/navigation.json
+        operations: false
+        fields:
+          - name: links
+            label: Menu links
+            type: object
+            description: The links across the top of every page, in this order.
+            list:
+              collapsible:
+                summary: '{fields.label}'
+            fields:
+              - name: label
+                label: Link text
+                type: string
+                required: true
+              - name: page
+                label: Goes to
+                type: select
+                required: true
+                options:
+                  values:
+                    - { value: home, label: Home }
+                    - { value: shows, label: Shows }
+                    - { value: about, label: About }
+                    - { value: booking, label: Booking }
+                    - { value: contact, label: Contact }
+
+      - name: footer
+        label: Footer
+        type: file
+        path: content/site/footer.json
+        operations: false
+        fields:
+          - name: text
+            label: Footer text
+            type: rich-text
+            description: Shown at the bottom of every page.
+            options: { format: markdown, media: false }
+          - name: socials
+            label: Social links
+            type: object
+            description: Links shown under the footer text.
+            list:
+              collapsible:
+                summary: '{fields.label}'
+            fields:
+              - name: label
+                label: Link text
+                type: string
+                required: true
+              - name: url
+                label: Address
+                type: string
+                required: true
+                description: Full address starting with https://
+          - name: copyright
+            label: Copyright line
+            type: string
+            description: "The last line of the footer. {year} becomes the current year and {siteName} the site name."
+
+      - name: seo
+        label: Search engines and tab titles
+        type: file
+        path: content/site/seo.json
+        operations: false
+        fields:
+          - name: home
+            label: Home page
+            type: object
+            fields:
+              - name: title
+                label: Tab and search result title
+                type: string
+                description: About 60 characters at most.
+              - name: description
+                label: Search result description
+                type: text
+                description: Shown under the title in search results. About 110–160 characters.
+          - name: shows
+            label: Shows page
+            type: object
+            fields:
+              - name: title
+                label: Tab and search result title
+                type: string
+                description: About 60 characters at most.
+              - name: description
+                label: Search result description
+                type: text
+                description: Shown under the title in search results. About 110–160 characters.
+          - name: about
+            label: About page
+            type: object
+            fields:
+              - name: title
+                label: Tab and search result title
+                type: string
+                description: About 60 characters at most.
+              - name: description
+                label: Search result description
+                type: text
+                description: Shown under the title in search results. About 110–160 characters.
+          - name: booking
+            label: Booking page
+            type: object
+            fields:
+              - name: title
+                label: Tab and search result title
+                type: string
+                description: About 60 characters at most.
+              - name: description
+                label: Search result description
+                type: text
+                description: Shown under the title in search results. About 110–160 characters.
+          - name: contact
+            label: Contact page
+            type: object
+            fields:
+              - name: title
+                label: Tab and search result title
+                type: string
+                description: About 60 characters at most.
+              - name: description
+                label: Search result description
+                type: text
+                description: Shown under the title in search results. About 110–160 characters.
+          - name: notFound
+            label: Page not found
+            type: object
+            fields:
+              - name: title
+                label: Tab and search result title
+                type: string
+                description: About 60 characters at most.
+              - name: description
+                label: Search result description
+                type: text
+                description: Shown under the title in search results. About 110–160 characters.
+
+      - name: pageHome
+        label: "Page: Home"
+        type: file
+        path: content/pages/home.json
+        operations: false
+        fields:
+          - name: hero
+            label: Top banner
+            type: object
+            fields:
+              - { name: heading, label: Heading, type: string }
+              - { name: subheading, label: Text under the heading, type: text }
+              - name: image
+                label: Background image
+                type: image
+                description: Optional. Fills the banner behind the heading.
+                options: { media: images }
+              - name: buttonLabel
+                label: Button text
+                type: string
+                description: The button goes to the Shows page.
+          - name: intro
+            label: Introduction
+            type: rich-text
+            description: Shown under the top banner.
+            options: { format: markdown, media: false }
+          - name: upcomingHeading
+            label: Upcoming shows heading
+            type: string
+            description: Above the next three shows. The section is hidden when there are no upcoming shows.
+          - name: viewAllLabel
+            label: "\"All shows\" link text"
+            type: string
+
+      - name: pageShows
+        label: "Page: Shows"
+        type: file
+        path: content/pages/shows.json
+        operations: false
+        fields:
+          - { name: heading, label: Heading, type: string }
+          - { name: intro, label: Text under the heading, type: text }
+          - name: emptyText
+            label: Text when no shows are listed
+            type: text
+          - name: detailsLabel
+            label: Show details link text
+            type: string
+            description: On every show card; opens the show's own page.
+          - name: bookLabel
+            label: Book button text
+            type: string
+            description: On show cards and show pages, only for shows on sale.
+          - name: backLabel
+            label: "\"Back to shows\" link text"
+            type: string
+            description: At the top of each show's own page.
+          - name: statusLabels
+            label: Ticket status badges
+            type: object
+            fields:
+              - { name: onSale, label: On sale, type: string }
+              - { name: soldOut, label: Sold out, type: string }
+              - { name: cancelled, label: Cancelled, type: string }
+
+      - name: pageAbout
+        label: "Page: About"
+        type: file
+        path: content/pages/about.json
+        operations: false
+        fields:
+          - { name: heading, label: Heading, type: string }
+          - name: image
+            label: Image
+            type: image
+            description: Optional. Shown under the heading.
+            options: { media: images }
+          - name: body
+            label: Text
+            type: rich-text
+            options: { format: markdown, media: false }
+          - name: membersHeading
+            label: Members heading
+            type: string
+          - name: members
+            label: Members
+            type: object
+            description: Shown as cards in this order. Remove them all to hide the section.
+            list:
+              collapsible:
+                summary: '{fields.name}'
+            fields:
+              - { name: name, label: Name, type: string, required: true }
+              - { name: role, label: Role, type: string }
+              - name: photo
+                label: Photo
+                type: image
+                options: { media: images }
+
+      - name: pageBooking
+        label: "Page: Booking"
+        type: file
+        path: content/pages/booking.json
+        operations: false
+        fields:
+          - { name: heading, label: Heading, type: string }
+          - { name: intro, label: Text under the heading, type: text }
+          - name: labels
+            label: Form field labels
+            type: object
+            description: Which fields the form has, and the 10-ticket limit, are set in code.
+            fields:
+              - { name: show, label: Show picker, type: string }
+              - { name: name, label: Name, type: string }
+              - { name: email, label: Email, type: string }
+              - { name: tickets, label: Number of tickets, type: string }
+              - { name: notes, label: Notes, type: string }
+              - { name: submit, label: Send button, type: string }
+          - name: noShowsText
+            label: Text when no shows are on sale
+            type: text
+            description: Replaces the form when nothing can be booked.
+          - name: notConnectedText
+            label: Message after sending
+            type: text
+            description: Shown after the form is sent. Bookings aren't connected to a booking service yet.
+
+      - name: pageContact
+        label: "Page: Contact"
+        type: file
+        path: content/pages/contact.json
+        operations: false
+        fields:
+          - { name: heading, label: Heading, type: string }
+          - name: body
+            label: Text
+            type: rich-text
+            options: { format: markdown, media: false }
+
+      - name: pageNotFound
+        label: "Page: Not found"
+        type: file
+        path: content/pages/notFound.json
+        operations: false
+        fields:
+          - { name: heading, label: Heading, type: string }
+          - { name: body, label: Text, type: rich-text, options: { format: markdown, media: false } }
+          - name: backLabel
+            label: "\"Back home\" link text"
+            type: string
+
+settings:
+  content:
+    merge: true

@@ -1,0 +1,13 @@
+{
+  "heading": "Lorem ipsum",
+  "intro": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+  "emptyText": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+  "bookLabel": "Lorem",
+  "detailsLabel": "Ipsum",
+  "backLabel": "Dolor sit amet",
+  "statusLabels": {
+    "onSale": "Lorem",
+    "soldOut": "Ipsum",
+    "cancelled": "Dolor"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "colors": [
+    { "name": "bg", "value": "#0e0d12", "description": "Page background" },
+    { "name": "surface", "value": "#1a1822", "description": "Cards, header, footer and form fields" },
+    { "name": "border", "value": "#2c2936", "description": "Lines around cards and fields" },
+    { "name": "primary-text", "value": "#f2eff7", "description": "Main text and headings" },
+    { "name": "muted-text", "value": "#9a94a8", "description": "Secondary text: dates, venues, captions" },
+    { "name": "accent", "value": "#c9a227", "description": "Buttons, links and highlights" },
+    { "name": "accent-text", "value": "#0e0d12", "description": "Text on top of accent-coloured buttons" },
+    { "name": "danger", "value": "#d0574e", "description": "Cancelled and sold-out badges" }
+  ]
+}
