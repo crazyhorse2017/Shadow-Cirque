@@ -13,8 +13,8 @@ export default function App() {
   return (
     <>
       <header className="site-header">
-        <Link to="/" className="brand">
-          {settings.logo ? <img src={settings.logo} alt={settings.siteName} /> : settings.siteName}
+        <Link to="/" className="brand" aria-label={`${settings.siteName} home`}>
+          {settings.logo ? <img src={settings.logo} alt="" /> : settings.brandText || settings.siteName}
         </Link>
         <nav aria-label="Main">
           {navigation.links.map((l) => (

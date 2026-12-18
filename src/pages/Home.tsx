@@ -8,7 +8,7 @@ export default function Home() {
   const upcoming = upcomingShows().slice(0, 3)
   return (
     <>
-      <section className="hero" style={home.hero.image ? { backgroundImage: `url(${home.hero.image})` } : undefined}>
+      <section className="hero" style={home.hero.image ? { backgroundImage: `linear-gradient(color-mix(in srgb, var(--bg) 60%, transparent), color-mix(in srgb, var(--bg) 60%, transparent)), url(${home.hero.image})` } : undefined}>
         <h1>{home.hero.heading}</h1>
         <p>{home.hero.subheading}</p>
         <Link className="button" to="/shows">{home.hero.buttonLabel}</Link>

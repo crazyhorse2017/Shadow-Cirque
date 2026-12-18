@@ -7,6 +7,12 @@
     { "name": "muted-text", "value": "#9a94a8", "description": "Secondary text: dates, venues, captions" },
     { "name": "accent", "value": "#c9a227", "description": "Buttons, links and highlights" },
     { "name": "accent-text", "value": "#0e0d12", "description": "Text on top of accent-coloured buttons" },
-    { "name": "danger", "value": "#d0574e", "description": "Cancelled and sold-out badges" }
+    { "name": "danger", "value": "#d0574e", "description": "Cancelled and sold-out badges" },
+    { "name": "notfound-heading", "value": "#e8c45a", "description": "Heading on the page-not-found (404) page" },
+    { "name": "notfound-glow", "value": "#3b2f5c", "description": "Spotlight glow behind the page-not-found (404) page" }
+  ],
+  "fonts": [
+    { "name": "display", "family": "Cinzel", "weights": "500;700", "description": "Logo, headings and buttons" },
+    { "name": "body", "family": "Inter", "weights": "400;600", "description": "All other text" }
   ]
 }

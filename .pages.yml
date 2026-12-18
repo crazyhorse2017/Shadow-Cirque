@@ -86,7 +86,11 @@ content:
           - name: siteName
             label: Site name
             type: string
-            description: Shown top-left when there's no logo, in the footer, and in show page tab titles.
+            description: Used in show page tab titles and read aloud by screen readers for the top-left logo.
+          - name: brandText
+            label: Logo text
+            type: string
+            description: The short name shown top-left on every page (e.g. "SCF") when there's no logo image. Its font is the "display" font in the colour palette.
           - name: tagline
             label: Tagline
             type: string
@@ -109,8 +113,9 @@ content:
             type: object
             description: >-
               Each colour becomes a CSS variable named after it, so "accent" is var(--accent) in the code.
-              The site uses bg, surface, border, primary-text, muted-text, accent, accent-text and danger:
-              renaming or deleting those breaks the styling. Add as many new ones as you like, then use them in code.
+              The site uses bg, surface, border, primary-text, muted-text, accent, accent-text, danger,
+              notfound-heading and notfound-glow: renaming or deleting those breaks the styling.
+              Add as many new ones as you like, then use them in code.
             list:
               collapsible:
                 collapsed: true
@@ -132,6 +137,44 @@ content:
                 pattern:
                   regex: '^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$'
                   message: Use a hex colour like #c9a227.
+              - name: description
+                label: Where it's used
+                type: string
+                description: A note for yourself. Not shown on the site.
+          - name: fonts
+            label: Fonts
+            type: object
+            description: >-
+              Loaded from Google Fonts (https://fonts.google.com). Each font becomes var(--font-<name>) in the code.
+              The site uses "display" (logo, headings, buttons) and "body" (everything else): renaming or deleting
+              those falls back to plain system fonts. Add more and use them in code.
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{fields.name}: {fields.family}'
+            fields:
+              - name: name
+                label: Name (what it's for)
+                type: string
+                required: true
+                description: Lower-case letters, numbers and dashes, e.g. "display". Becomes var(--font-display).
+                pattern:
+                  regex: '^[a-z][a-z0-9-]*$'
+                  message: Use lower-case letters, numbers and dashes, starting with a letter.
+              - name: family
+                label: Google Fonts name
+                type: string
+                required: true
+                description: Exactly as written on Google Fonts, e.g. "Cinzel" or "Playfair Display".
+              - name: weights
+                label: Weights
+                type: string
+                description: >-
+                  Thicknesses to load, smallest first, separated by semicolons, e.g. "400;700". Headings and buttons use 700.
+                  Leave empty for the font's regular weight only. A weight the font doesn't have stops it loading.
+                pattern:
+                  regex: '^$|^\d{3}(;\d{3})*$'
+                  message: Use three-digit weights separated by semicolons, e.g. 400;700.
               - name: description
                 label: Where it's used
                 type: string
@@ -424,7 +467,12 @@ content:
         path: content/pages/notFound.json
         operations: false
         fields:
-          - { name: heading, label: Heading, type: string }
+          - name: heading
+            label: Heading
+            type: string
+            description: >-
+              Shown on any address that doesn't exist. Its colour is "notfound-heading" and the glow behind
+              the page is "notfound-glow" in Website content → Colour palette; its font is the "display" font there.
           - { name: body, label: Text, type: rich-text, options: { format: markdown, media: false } }
           - name: backLabel
             label: "\"Back home\" link text"
