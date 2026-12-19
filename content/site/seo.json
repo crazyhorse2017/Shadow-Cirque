@@ -1,9 +1,30 @@
 {
-  "home": { "title": "Lorem ipsum — Shadow Cirque", "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua." },
-  "events": { "title": "Ipsum — Shadow Cirque", "description": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat." },
-  "gallery": { "title": "Gallery — Shadow Cirque", "description": "Explore the Shadow Cirque gallery." },
-  "about": { "title": "Dolor — Shadow Cirque", "description": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur." },
-  "booking": { "title": "Sit amet — Shadow Cirque", "description": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum." },
-  "contact": { "title": "Consectetur — Shadow Cirque", "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua." },
-  "notFound": { "title": "Lorem ipsum — Shadow Cirque", "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit." }
+  "home": {
+    "title": "Home | Shadow Cirque",
+    "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+  },
+  "events": {
+    "title": "Events | Shadow Cirque",
+    "description": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."
+  },
+  "gallery": {
+    "title": "Gallery | Shadow Cirque",
+    "description": "Explore the Shadow Cirque gallery."
+  },
+  "about": {
+    "title": "About | Shadow Cirque",
+    "description": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur."
+  },
+  "booking": {
+    "title": "Booking | Shadow Cirque",
+    "description": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."
+  },
+  "contact": {
+    "title": "Contact | Shadow Cirque",
+    "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+  },
+  "notFound": {
+    "title": "Error 404 | Shadow Cirque",
+    "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit."
+  }
 }
