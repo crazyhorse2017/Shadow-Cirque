@@ -1,0 +1,230 @@
+.scf-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+  background-color: var(--color-surface, #222224);
+  border-bottom: 1px solid var(--color-border, #2e2e30);
+}
+
+.scf-nav-inner {
+  max-width: var(--scf-nav-max-width, 1280px);
+  margin: 0 auto;
+  padding: 0 2rem;
+  height: var(--scf-nav-height, 76px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+/* Brand Lockup */
+.scf-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  text-decoration: none;
+  padding: 0.4rem 0;
+}
+
+.scf-monogram {
+  font-family: "Cinzel", serif;
+  font-weight: 700;
+  font-size: 1.7rem;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  background: linear-gradient(
+    115deg,
+    var(--color-accent, #b88020) 0%,
+    var(--color-spotlight, #f5e3b3) 45%,
+    var(--color-notfound-heading, #d4a03a) 55%,
+    var(--color-accent, #b88020) 100%
+  );
+  background-size: 220% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: background-position 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scf-brand:hover .scf-monogram {
+  background-position: 0% 0;
+}
+
+.scf-brand-divider {
+  width: 1px;
+  height: 28px;
+  background-color: var(--color-border, #2e2e30);
+  transition: background-color 0.35s ease;
+}
+
+.scf-brand:hover .scf-brand-divider {
+  background-color: var(--color-accent, #b88020);
+}
+
+.scf-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.scf-brand-title {
+  font-family: "Cinzel", serif;
+  font-weight: 500;
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-primary-text, #fffdf0);
+  transition: color 0.3s ease;
+}
+
+.scf-brand-sub {
+  font-family: "Marcellus", serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--color-muted-text, #aba89c);
+  transition: color 0.3s ease;
+}
+
+.scf-brand:hover .scf-brand-title {
+  color: var(--color-spotlight, #f5e3b3);
+}
+
+.scf-brand:hover .scf-brand-sub {
+  color: var(--color-notfound-heading, #d4a03a);
+}
+
+/* Navigation & Links */
+.scf-nav-list {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 0.35rem;
+}
+
+.scf-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--scf-link-py, 0.65rem) var(--scf-link-px, 1.05rem);
+  text-decoration: none;
+  font-family: "Marcellus", serif;
+  font-weight: 400;
+  font-size: 0.94rem;
+  letter-spacing: 0.08em;
+  color: var(--color-muted-text, #aba89c);
+  overflow: hidden;
+  transition: color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scf-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    80% 70% at 50% 100%,
+    rgba(245, 227, 179, 0.14) 0%,
+    transparent 75%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.scf-link::after {
+  content: "";
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 0.35rem;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-accent, #b88020) 20%,
+    var(--color-spotlight, #f5e3b3) 50%,
+    var(--color-accent, #b88020) 80%,
+    transparent
+  );
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scf-link:hover,
+.scf-link.is-active {
+  color: var(--color-primary-text, #fffdf0);
+}
+
+.scf-link:hover::before {
+  opacity: 1;
+}
+
+.scf-link:hover::after,
+.scf-link.is-active::after {
+  transform: scaleX(1);
+}
+
+.scf-link.is-active .scf-link-label {
+  color: var(--color-spotlight, #f5e3b3);
+}
+
+/* Fancy Box CTA (controlled by "style": "cta" in Pages CMS) */
+.scf-booking-item {
+  margin: 0 0.4rem;
+}
+
+.scf-booking-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.58rem 1.3rem;
+  border: 1px solid var(--color-accent, #b88020);
+  text-decoration: none;
+  font-family: "Cinzel", serif;
+  font-weight: 500;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-spotlight, #f5e3b3);
+  overflow: hidden;
+  transition: color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.38s ease;
+}
+
+.scf-booking-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    var(--color-accent, #b88020),
+    var(--color-notfound-heading, #d4a03a)
+  );
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+}
+
+.scf-booking-label {
+  position: relative;
+  z-index: 1;
+}
+
+.scf-booking-btn:hover,
+.scf-booking-btn.is-active {
+  color: var(--color-accent-text, #19191a);
+  border-color: var(--color-spotlight, #f5e3b3);
+}
+
+.scf-booking-btn:hover::before,
+.scf-booking-btn.is-active::before {
+  transform: scaleY(1);
+}
