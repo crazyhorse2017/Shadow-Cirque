@@ -140,6 +140,12 @@ content:
             description: Optional. Replaces the site name in the top-left corner.
             options:
               media: images
+          - name: favicon
+            label: Favicon
+            type: image
+            description: Shown in the browser tab and bookmarks.
+            options:
+              media: images
 
       - name: theme
         label: Colour palette

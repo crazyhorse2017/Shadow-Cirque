@@ -1,9 +1,16 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import { theme } from './content'
+import { settings, theme } from './content'
 import App from './App'
 import './styles.css'
+
+if (settings.favicon) {
+  const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]') ?? document.createElement('link')
+  favicon.rel = 'icon'
+  favicon.href = settings.favicon
+  document.head.append(favicon)
+}
 
 // Every colour in content/site/theme.json becomes a CSS variable: { name: "accent" } -> var(--accent).
 for (const c of theme.colors) document.documentElement.style.setProperty(`--${c.name}`, c.value)

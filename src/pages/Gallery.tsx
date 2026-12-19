@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import galleryData from '../data/gallery.json';
+import { useSeo } from '../content'
 
 export interface GalleryItem {
   title: string;
@@ -45,6 +46,7 @@ export default function Gallery({
   hudText = galleryData.hudText,
   theme = {},
 }: Partial<GalleryProps>) {
+  useSeo('gallery')
   const stageRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
   const backdropRef = useRef<HTMLDivElement | null>(null);
