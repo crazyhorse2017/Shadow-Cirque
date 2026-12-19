@@ -9,6 +9,10 @@
       "page": "events"
     },
     {
+      "label": "Gallery",
+      "page": "gallery"
+    },
+    {
       "label": "About",
       "page": "about"
     },
