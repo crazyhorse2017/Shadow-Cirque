@@ -29,9 +29,11 @@ export interface GalleryProps {
 
 // Base desktop geometry (automatically scaled for tablet/mobile so 5 cards stay visible)
 const VISIBLE_SLOTS = 13;
-const BASE_CARD_WIDTH = 260;
 const BASE_CARD_HEIGHT = 360;
-const BASE_CARD_SPACING = 260;
+const BASE_MAX_CARD_WIDTH = 440;
+const BASE_CARD_PAD = 15; // 15px frame padding on all 4 sides around the image
+const BASE_CARD_GAP = 32; // Edge-to-edge gap between adjacent cards
+const BASE_CARD_SPACING = 225; // Reference slot step used for scroll/snap normalization
 const BASE_HYPERBOLA_A = 620;
 const BASE_HYPERBOLA_B = 500;
 const CURVE_STRENGTH = 1.45;
@@ -59,12 +61,34 @@ function getLayoutMetrics(stageWidth: number) {
 
   return {
     scale,
-    cardWidth: Math.round(BASE_CARD_WIDTH * scale),
     cardHeight: Math.round(BASE_CARD_HEIGHT * scale),
+    maxCardWidth: Math.round(BASE_MAX_CARD_WIDTH * scale),
+    cardPad: Math.round(BASE_CARD_PAD * Math.max(0.55, scale)),
+    cardGap: Math.round(BASE_CARD_GAP * Math.max(0.55, scale)),
     cardSpacing: BASE_CARD_SPACING * scale,
     hyperbolaA: BASE_HYPERBOLA_A * scale,
     hyperbolaB: BASE_HYPERBOLA_B * scale,
     perspective: Math.round(BASE_PERSPECTIVE * Math.max(0.55, scale)),
+  };
+}
+
+// Computes exact card outer dimensions from an image's natural aspect ratio + 15px padding on all sides
+function getCardSize(ratio: number, m: ReturnType<typeof getLayoutMetrics>) {
+  const safeRatio = Number.isFinite(ratio) && ratio > 0 ? ratio : 1;
+  const maxInnerW = Math.max(60, m.maxCardWidth - m.cardPad * 2);
+  const maxInnerH = Math.max(60, m.cardHeight - m.cardPad * 2);
+
+  let innerW = maxInnerH * safeRatio;
+  let innerH = maxInnerH;
+
+  if (innerW > maxInnerW) {
+    innerW = maxInnerW;
+    innerH = innerW / safeRatio;
+  }
+
+  return {
+    w: Math.round(innerW + m.cardPad * 2),
+    h: Math.round(innerH + m.cardPad * 2),
   };
 }
 
@@ -103,9 +127,20 @@ export default function Gallery({
 
     let metrics = getLayoutMetrics(stage.clientWidth || window.innerWidth);
     stage.style.perspective = `${metrics.perspective}px`;
-    stage.style.setProperty('--card-w', `${metrics.cardWidth}px`);
-    stage.style.setProperty('--card-h', `${metrics.cardHeight}px`);
+    stage.style.setProperty('--card-pad', `${metrics.cardPad}px`);
     stage.style.setProperty('--card-scale', String(metrics.scale));
+
+    // Cache natural aspect ratios (width / height) per item index as images load
+    const aspectRatios = items.map(() => 1);
+    items.forEach((item, idx) => {
+      const probe = new Image();
+      probe.onload = () => {
+        if (probe.naturalWidth > 0 && probe.naturalHeight > 0) {
+          aspectRatios[idx] = probe.naturalWidth / probe.naturalHeight;
+        }
+      };
+      probe.src = item.img;
+    });
 
     let scrollOffset = 0;
     let velocity = 0;
@@ -147,8 +182,7 @@ export default function Gallery({
       }
 
       stage.style.perspective = `${metrics.perspective}px`;
-      stage.style.setProperty('--card-w', `${metrics.cardWidth}px`);
-      stage.style.setProperty('--card-h', `${metrics.cardHeight}px`);
+      stage.style.setProperty('--card-pad', `${metrics.cardPad}px`);
       stage.style.setProperty('--card-scale', String(metrics.scale));
     });
     resizeObserver.observe(stage);
@@ -197,6 +231,16 @@ export default function Gallery({
 
       const centerSlot = Math.floor(scrollOffset / cardSpacing);
       const halfSlots = Math.floor(VISIBLE_SLOTS / 2);
+      const frac = scrollOffset / cardSpacing - centerSlot; // 0..1 progress between centerSlot and centerSlot + 1
+
+      // First bind data & compute exact frame dimensions for every visible slot
+      const visibleSlots: {
+        slotIndex: number;
+        poolItem: { el: HTMLDivElement; currentDataIndex: number };
+        w: number;
+        h: number;
+        x: number;
+      }[] = [];
 
       for (let i = 0; i < VISIBLE_SLOTS; i++) {
         const slotIndex = centerSlot - halfSlots + i;
@@ -212,11 +256,46 @@ export default function Gallery({
           const titleEl = poolItem.el.querySelector('.card-title');
           const subEl = poolItem.el.querySelector('.card-sub');
           if (titleEl) titleEl.textContent = item.title;
-          if (subEl) subEl.textContent = item.sub;
+          if (subEl) subEl.textContent = item.sub || '';
           poolItem.el.dataset.index = String(dataIndex);
         }
 
-        const x = slotIndex * cardSpacing - scrollOffset;
+        const size = getCardSize(aspectRatios[dataIndex], metrics);
+        visibleSlots.push({ slotIndex, poolItem, w: size.w, h: size.h, x: 0 });
+      }
+
+      // Accumulate edge-to-edge X positions outward from the active center slot
+      const centerIdx = halfSlots;
+      const nextIdx = Math.min(VISIBLE_SLOTS - 1, halfSlots + 1);
+      const stepToNext =
+        visibleSlots[centerIdx].w / 2 + metrics.cardGap + visibleSlots[nextIdx].w / 2;
+
+      visibleSlots[centerIdx].x = -frac * stepToNext;
+
+      for (let i = centerIdx + 1; i < VISIBLE_SLOTS; i++) {
+        visibleSlots[i].x =
+          visibleSlots[i - 1].x +
+          visibleSlots[i - 1].w / 2 +
+          metrics.cardGap +
+          visibleSlots[i].w / 2;
+      }
+
+      for (let i = centerIdx - 1; i >= 0; i--) {
+        visibleSlots[i].x =
+          visibleSlots[i + 1].x -
+          visibleSlots[i + 1].w / 2 -
+          metrics.cardGap -
+          visibleSlots[i].w / 2;
+      }
+
+      // Apply size, centering offsets, hyperbolic Z curve, angleY, and opacity
+      for (let i = 0; i < VISIBLE_SLOTS; i++) {
+        const { poolItem, w, h, x } = visibleSlots[i];
+
+        poolItem.el.style.width = `${w}px`;
+        poolItem.el.style.height = `${h}px`;
+        poolItem.el.style.left = `${-w / 2}px`;
+        poolItem.el.style.top = `${-h / 2}px`;
 
         const hyperbolaZ =
           (hyperbolaA * Math.sqrt(1 + Math.pow(x / hyperbolaB, 2)) - hyperbolaA) *
@@ -229,7 +308,7 @@ export default function Gallery({
 
         const angleY = -Math.atan(dzdx) * (180 / Math.PI) * 1.15;
 
-        const maxDist = halfSlots * cardSpacing;
+        const maxDist = halfSlots * cardSpacing * 1.15;
         const normDist = Math.min(Math.abs(x) / maxDist, 1);
         const opacity = 1 - Math.pow(normDist, 2.6);
 
@@ -312,7 +391,7 @@ export default function Gallery({
         <img src="${item.img}" alt="${item.title}" />
         <div class="lightbox-details">
           <h2>${item.title}</h2>
-          <p>${item.desc}</p>
+          ${item.desc ? `<p>${item.desc}</p>` : ''}
         </div>
       `;
       document.body.appendChild(clone);
@@ -540,8 +619,7 @@ export default function Gallery({
         }
 
         .stage {
-          --card-w: 260px;
-          --card-h: 360px;
+          --card-pad: 15px;
           --card-scale: 1;
           position: relative;
           width: 100%;
@@ -577,18 +655,19 @@ export default function Gallery({
 
         .card {
           position: absolute;
-          width: var(--card-w);
-          height: var(--card-h);
-          left: calc(var(--card-w) / -2);
-          top: calc(var(--card-h) / -2);
+          padding: var(--card-pad, 15px);
           border-radius: calc(14px * max(0.55, var(--card-scale)));
           overflow: hidden;
           background: var(--color-surface);
           box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
           border: 1px solid var(--color-border);
-          will-change: transform, opacity;
+          backface-visibility: hidden;
+          -webkit-backface-visibility: hidden;
           cursor: pointer;
           transition: border-color 0.25s ease;
+          display: flex;
+          align-items: center;
+          justify-content: center;
         }
 
         .card:hover {
@@ -598,7 +677,12 @@ export default function Gallery({
         .card img {
           width: 100%;
           height: 100%;
-          object-fit: cover;
+          object-fit: contain;
+          object-position: center;
+          background: transparent;
+          image-rendering: -webkit-optimize-contrast;
+          backface-visibility: hidden;
+          -webkit-backface-visibility: hidden;
           pointer-events: none;
           display: block;
         }
@@ -668,19 +752,27 @@ export default function Gallery({
           z-index: 101;
           border-radius: 14px;
           overflow: hidden;
-          background: var(--color-surface);
+          background: var(--color-bg);
           box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
           border: 1px solid var(--color-border);
           transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
           display: flex;
           flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          backface-visibility: hidden;
+          -webkit-backface-visibility: hidden;
         }
 
         .lightbox-clone img {
           width: 100%;
           height: 100%;
-          object-fit: cover;
-          flex: 1;
+          max-width: 100%;
+          max-height: 100%;
+          object-fit: contain;
+          object-position: center;
+          image-rendering: -webkit-optimize-contrast;
+          display: block;
         }
 
         .lightbox-details {
