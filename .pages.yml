@@ -242,6 +242,40 @@ content:
                 label: Where it's used
                 type: string
                 description: A note for yourself. Not shown on the site.
+          - name: navbar
+            label: Navigation bar styling
+            type: object
+            description: Spacing and hover effect defaults for the top navigation bar.
+            fields:
+              - { name: height, label: Bar height, type: string, default: "76px" }
+              - { name: maxWidth, label: Max container width, type: string, default: "1280px" }
+              - { name: linkPaddingX, label: Link horizontal padding, type: string, default: "1.05rem" }
+              - { name: linkPaddingY, label: Link vertical padding, type: string, default: "0.65rem" }
+              - name: hoverEffect
+                label: Link hover effect
+                type: select
+                default: curtain-spotlight
+                options:
+                  values:
+                    - { value: curtain-spotlight, label: Curtain underline + Spotlight }
+                    - { value: underline, label: Curtain underline only }
+                    - { value: none, label: None }
+              - name: ctaHoverEffect
+                label: Highlighted box hover effect
+                type: select
+                default: curtain-fill-up
+                options:
+                  values:
+                    - { value: curtain-fill-up, label: Rising gold fill }
+                    - { value: none, label: None }
+              - name: brandHoverEffect
+                label: Brand monogram hover effect
+                type: select
+                default: gold-sheen
+                options:
+                  values:
+                    - { value: gold-sheen, label: Gold sheen sweep }
+                    - { value: none, label: None }
 
       - name: navigation
         label: Menu
@@ -249,6 +283,14 @@ content:
         path: content/site/navigation.json
         operations: false
         fields:
+          - name: brand
+            label: Brand lockup
+            type: object
+            description: Top-left monogram and stacked title shown in the navbar.
+            fields:
+              - { name: monogram, label: Monogram (e.g. SCF), type: string, default: "SCF" }
+              - { name: title, label: Main title, type: string, default: "Shadow Cirque" }
+              - { name: subtitle, label: Subtitle, type: string, default: "Foundation" }
           - name: links
             label: Menu links
             type: object
@@ -280,6 +322,15 @@ content:
                 pattern:
                   regex: '^$|^/[^\s]*$'
                   message: Enter a site path beginning with /.
+              - name: style
+                label: Display style
+                type: select
+                default: link
+                description: Choose "Highlighted Box" to give this link the gold frame and rising hover fill (e.g. for Booking).
+                options:
+                  values:
+                    - { value: link, label: Standard link }
+                    - { value: cta, label: Highlighted box (Gold frame) }
 
       - name: footer
         label: Footer
