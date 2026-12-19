@@ -303,7 +303,11 @@
     top: 100%;
     left: 0;
     right: 0;
-    background-color: var(--surface, #222224);
+    background: linear-gradient(
+      to bottom,
+      var(--surface, #222224),
+      color-mix(in srgb, var(--bg, #19191a) 96%, black)
+    );
     border-bottom: 1px solid var(--border, #2e2e30);
     max-height: 0;
     overflow: hidden;
@@ -315,36 +319,67 @@
   }
 
   .scf-nav.is-open {
-    max-height: 480px;
+    max-height: 520px;
     opacity: 1;
     pointer-events: auto;
   }
 
   .scf-nav-list {
     flex-direction: column;
-    align-items: stretch;
-    padding: 0.75rem 1.25rem 1.25rem;
-    gap: 0.25rem;
+    align-items: center;
+    padding: 1rem 1.5rem 1.75rem;
+    gap: 0.15rem;
+  }
+
+  .scf-nav-list li {
+    width: 100%;
+    display: flex;
+    justify-content: center;
   }
 
   .scf-link {
     width: 100%;
-    justify-content: flex-start;
-    padding: 0.85rem 0.5rem;
+    max-width: 22rem;
+    justify-content: center;
+    padding: 0.95rem 1rem;
+    font-size: 1.12rem;
+    letter-spacing: 0.14em;
+    border-radius: 6px;
   }
 
+  /* Kill the stretched full-width underline in the collapsible menu */
   .scf-link::after {
-    left: 0.5rem;
-    right: 0.5rem;
+    display: none;
+  }
+
+  /* Replace with a centered radial spotlight wash behind the active/hovered row */
+  .scf-link::before {
+    background: radial-gradient(
+      70% 100% at 50% 50%,
+      rgba(245, 227, 179, 0.16) 0%,
+      transparent 75%
+    );
+  }
+
+  .scf-link.is-active::before,
+  .scf-link:hover::before {
+    opacity: 1;
+  }
+
+  .scf-link.is-active {
+    background: color-mix(in srgb, var(--accent, #b88020) 8%, transparent);
   }
 
   .scf-cta-item {
-    margin: 0.5rem 0 0;
+    margin: 0.85rem 0 0;
   }
 
   .scf-cta-btn {
     width: 100%;
-    padding: 0.85rem 1.25rem;
+    max-width: 16rem;
+    padding: 0.9rem 1.5rem;
+    font-size: 0.88rem;
+    letter-spacing: 0.18em;
   }
 }
 
