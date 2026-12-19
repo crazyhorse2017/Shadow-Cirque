@@ -40,6 +40,21 @@
       "title": "SCF Logo 2",
       "sub": "07 / Final Update",
       "img": "/media/scf-logo-final-fixed.svg"
+    },
+    {
+      "title": "SCF Business Card",
+      "sub": "08 / Back Side",
+      "img": "/media/scf-card-back.png"
+    },
+    {
+      "title": "SCF Business Card (Front Side)",
+      "sub": "09 / Front Side v1",
+      "img": "/media/scf-card-front-v1.png"
+    },
+    {
+      "title": "SCF Business Card (Front Side)",
+      "sub": "10 / Front Side v2",
+      "img": "/media/scf-card-front-v2.png"
     }
   ]
 }
