@@ -226,13 +226,17 @@
   z-index: 1;
 }
 
-.scf-cta-btn:hover,
 .scf-cta-btn.is-active {
-  color: var(--color-accent-text, #19191a);
-  border-color: var(--color-spotlight, #f5e3b3);
+  color: var(--spotlight, #f5e3b3);
+  border-color: var(--spotlight, #f5e3b3);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--spotlight, #f5e3b3) 22%, transparent);
 }
 
-.scf-cta-btn:hover::before,
-.scf-cta-btn.is-active::before {
+.scf-cta-btn:hover {
+  color: var(--accent-text, #19191a);
+  border-color: var(--spotlight, #f5e3b3);
+}
+
+.scf-cta-btn:hover::before {
   transform: scaleY(1);
 }
