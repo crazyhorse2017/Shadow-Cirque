@@ -96,7 +96,7 @@
   color: var(--color-notfound-heading, #d4a03a);
 }
 
-/* Navigation & Links */
+/* Shared Navigation Baseline */
 .scf-nav-list {
   display: flex;
   align-items: center;
@@ -122,20 +122,21 @@
   transition: color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.scf-link::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    80% 70% at 50% 100%,
-    rgba(245, 227, 179, 0.14) 0%,
-    transparent 75%
-  );
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  pointer-events: none;
+.scf-link-label {
+  position: relative;
+  z-index: 1;
 }
 
+.scf-link:hover,
+.scf-link.is-active {
+  color: var(--color-primary-text, #fffdf0);
+}
+
+.scf-link.is-active .scf-link-label {
+  color: var(--color-spotlight, #f5e3b3);
+}
+
+/* Default fallback underline (for any custom page added later in Pages CMS) */
 .scf-link::after {
   content: "";
   position: absolute;
@@ -156,25 +157,131 @@
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.scf-link:hover,
-.scf-link.is-active {
-  color: var(--color-primary-text, #fffdf0);
-}
-
-.scf-link:hover::before {
-  opacity: 1;
-}
-
 .scf-link:hover::after,
 .scf-link.is-active::after {
   transform: scaleX(1);
 }
 
-.scf-link.is-active .scf-link-label {
-  color: var(--color-spotlight, #f5e3b3);
+/* 1. HOME — Curtain Part (gold hairline splits from center) */
+.scf-link[data-nav="home"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 40%,
+    rgba(245, 227, 179, 0.08) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
 }
 
-/* Fancy Box CTA (controlled by "style": "cta" in Pages CMS) */
+.scf-link[data-nav="home"]:hover::before {
+  opacity: 1;
+}
+
+/* 2. EVENTS — Marquee Sweep (warm spotlight glides left-to-right) */
+.scf-link[data-nav="events"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(245, 227, 179, 0.16) 50%,
+    transparent 80%
+  );
+  transform: translateX(-110%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.scf-link[data-nav="events"]:hover::before {
+  transform: translateX(110%);
+}
+
+.scf-link[data-nav="events"]::after {
+  transform-origin: left center;
+}
+
+/* 3. GALLERY — Aperture Frame (gold corner brackets snap inward) */
+.scf-link[data-nav="gallery"]::before,
+.scf-link[data-nav="gallery"]::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: none;
+  opacity: 0;
+  transform: none;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scf-link[data-nav="gallery"]::before {
+  top: 0.35rem;
+  left: 0.45rem;
+  right: auto;
+  bottom: auto;
+  border-top: 1px solid var(--color-spotlight, #f5e3b3);
+  border-left: 1px solid var(--color-spotlight, #f5e3b3);
+  transform: translate(-5px, -5px);
+}
+
+.scf-link[data-nav="gallery"]::after {
+  bottom: 0.35rem;
+  right: 0.45rem;
+  left: auto;
+  top: auto;
+  border-bottom: 1px solid var(--color-spotlight, #f5e3b3);
+  border-right: 1px solid var(--color-spotlight, #f5e3b3);
+  transform: translate(5px, 5px);
+}
+
+.scf-link[data-nav="gallery"]:hover::before,
+.scf-link[data-nav="gallery"]:hover::after,
+.scf-link[data-nav="gallery"].is-active::before,
+.scf-link[data-nav="gallery"].is-active::after {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+/* 4. ABOUT — Playbill Underline (classic double rule) */
+.scf-link[data-nav="about"]::after {
+  height: 4px;
+  bottom: 0.28rem;
+  background: none;
+  border-top: 1px solid var(--color-accent, #b88020);
+  border-bottom: 1px solid var(--color-spotlight, #f5e3b3);
+}
+
+/* 5. CONTACT — Spotlight Glow (cue-light halo rises behind text) */
+.scf-link[data-nav="contact"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    75% 75% at 50% 60%,
+    rgba(245, 227, 179, 0.2) 0%,
+    transparent 75%
+  );
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.scf-link[data-nav="contact"]::after {
+  display: none;
+}
+
+.scf-link[data-nav="contact"]:hover::before,
+.scf-link[data-nav="contact"].is-active::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* 6. BOOKING — Fancy Box CTA (controlled by "style": "cta" in Pages CMS) */
 .scf-booking-item {
   margin: 0 0.4rem;
 }
