@@ -1,7 +1,7 @@
 import { Link, NavLink, Route, Routes } from 'react-router-dom'
 import { footer, fillTokens, navigation, pagePaths, settings } from './content'
 import Home from './pages/Home'
-import Shows from './pages/Shows'
+import Shows from './pages/Events'
 import ShowDetail from './pages/ShowDetail'
 import About from './pages/About'
 import Booking from './pages/Booking'
