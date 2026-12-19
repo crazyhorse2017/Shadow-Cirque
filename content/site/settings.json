@@ -1,5 +1,7 @@
 {
   "siteName": "Shadow Cirque",
   "brandText": "SCF",
-  "tagline": "Lorem ipsum dolor sit amet"
+  "tagline": "Lorem ipsum dolor sit amet",
+  "logo": "/media/scf-final-logo-fixed-no-outline.svg",
+  "favicon": "/media/scf-logo-final-fixed.svg"
 }
