@@ -2,10 +2,22 @@
   "hudText": "Drag or Scroll to Turn • Click Item to Inspect",
   "items": [
     {
-      "title": "Obsidian Monolith",
-      "sub": "01 / Architecture",
-      "desc": "Minimalist brutalist concrete form rising out of morning mist.",
-      "img": "/media/placeholder-1.jpg"
+      "title": "SAMPLE GALLERY ITEM #1",
+      "sub": "01 / SAMPLE",
+      "desc": "blah blah blah",
+      "img": "/media/whatsapp-image-2026-12-18-at-21-15-36-1.jpeg"
+    },
+    {
+      "title": "SAMPLE GALLERY ITEM #2",
+      "sub": "yes yes yes",
+      "desc": "slaidugbslanghsalv",
+      "img": "/media/whatsapp-image-2026-12-18-at-21-15-36-2.jpeg"
+    },
+    {
+      "title": "SAMPLE GALLERY ITEM #3",
+      "sub": "lasdnio ghgAO",
+      "desc": "A;ODI HNASLOGDHASM LSADBG SA",
+      "img": "/media/shadow-cirque.jpg"
     }
   ]
 }
