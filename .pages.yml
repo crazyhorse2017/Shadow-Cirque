@@ -1,6 +1,6 @@
 # Pages CMS config for the Shadow Cirque site (https://pagescms.org/docs/configuration/).
 # All visitor-facing wording, event listings and the colour palette are edited here.
-# Layout, page addresses, the booking form's fields and the 10-ticket limit stay in code.
+# Layout, the booking form's fields and the 10-ticket limit stay in code.
 # Edits go live after the site rebuilds from the main branch.
 
 media:
@@ -13,6 +13,36 @@ media:
     maxsize: 2MB
 
 content:
+  - name: pages
+    label: Pages
+    type: collection
+    path: content/custom-pages
+    format: json
+    filename: '{primary}.json'
+    view:
+      fields: [title, slug]
+      primary: title
+      sort: [title]
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: slug
+        label: URL slug
+        type: string
+        description: Optional. Leave blank to use the page filename. Avoid slugs used by built-in pages such as home, events, about, gallery, booking, book and contact.
+        pattern:
+          regex: '^$|^[a-z0-9]+(?:-[a-z0-9]+)*$'
+          message: Use lowercase letters, numbers and hyphens.
+      - name: description
+        label: Description
+        type: string
+      - name: body
+        label: Body
+        type: rich-text
+        options: { format: markdown, media: false }
+
   - name: events
     label: Events
     type: collection
@@ -221,6 +251,13 @@ content:
                     - { value: about, label: About }
                     - { value: booking, label: Booking }
                     - { value: contact, label: Contact }
+              - name: url
+                label: Custom URL
+                type: string
+                description: Optional. Use a site path such as /my-page to link to a page from the Pages collection. Overrides "Goes to" when set.
+                pattern:
+                  regex: '^$|^/[^\s]*$'
+                  message: Enter a site path beginning with /.
 
       - name: footer
         label: Footer

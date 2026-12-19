@@ -2,27 +2,33 @@
   "links": [
     {
       "label": "Home",
-      "page": "home"
+      "page": "home",
+      "url": ""
     },
     {
       "label": "Events",
-      "page": "events"
+      "page": "events",
+      "url": ""
     },
     {
       "label": "Gallery",
-      "page": "gallery"
+      "page": "gallery",
+      "url": ""
     },
     {
       "label": "About",
-      "page": "about"
+      "page": "about",
+      "url": ""
     },
     {
       "label": "Booking",
-      "page": "booking"
+      "page": "booking",
+      "url": ""
     },
     {
       "label": "Contact",
-      "page": "contact"
+      "page": "contact",
+      "url": ""
     }
   ]
 }

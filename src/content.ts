@@ -16,10 +16,31 @@ export { settings, theme, navigation, footer, seo, home, eventsPage, about, book
 export const pagePaths: Record<string, string> = {
   home: '/',
   events: '/events',
+  gallery: '/gallery',
   about: '/about',
   booking: '/book',
   contact: '/contact',
 }
+
+export type CustomPage = {
+  title: string
+  slug?: string
+  description?: string
+  body: string
+}
+
+const customPageFiles = import.meta.glob<CustomPage>('../content/custom-pages/*.json', {
+  eager: true,
+  import: 'default',
+})
+
+const makeSlug = (value: string) =>
+  value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
+export const customPages = Object.entries(customPageFiles).map(([path, page]) => ({
+  ...page,
+  slug: makeSlug(page.slug?.trim() || path.split('/').pop()?.replace(/\.json$/, '') || ''),
+}))
 
 export type EventStatus = 'onSale' | 'soldOut' | 'cancelled'
 export type Event = {

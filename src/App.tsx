@@ -9,6 +9,7 @@ import Contact from './pages/Contact'
 import NotFound from './pages/NotFound'
 import Gallery from './pages/Gallery';
 import Markdown from './Markdown'
+import CustomPage from './pages/CustomPage'
 
 export default function App() {
   return (
@@ -19,7 +20,7 @@ export default function App() {
         </Link>
         <nav aria-label="Main">
           {navigation.links.map((l) => (
-            <NavLink key={l.page} to={pagePaths[l.page] ?? '/'} end>
+            <NavLink key={`${l.page}-${l.url}`} to={l.url?.trim() || pagePaths[l.page] || '/'} end>
               {l.label}
             </NavLink>
           ))}
@@ -33,8 +34,9 @@ export default function App() {
           <Route path="/about" element={<About />} />
           <Route path="/book" element={<Booking />} />
           <Route path="/contact" element={<Contact />} />
-          <Route path="*" element={<NotFound />} />
           <Route path="/gallery" element={<Gallery />} />
+          <Route path="/:slug" element={<CustomPage />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <footer className="site-footer">
