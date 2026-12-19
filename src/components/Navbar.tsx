@@ -1,4 +1,5 @@
-import { NavLink } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
 import navbarData from "../../content/site/navigation.json";
 import themeData from "../../content/site/theme.json";
 import "./Navbar.css";
@@ -18,12 +19,19 @@ const getHref = (item: NavItem) => {
 };
 
 export default function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+
+  // Auto-close mobile menu when route changes
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
   const { brand, links } = navbarData as {
     brand: { monogram: string; title: string; subtitle: string };
     links: NavItem[];
   };
 
-  // Pull editable navbar spacing from theme.json as CSS custom properties
   const navTheme = themeData.navbar ?? {};
   const cssVars = {
     "--scf-nav-height": navTheme.height ?? "76px",
@@ -44,7 +52,24 @@ export default function Navbar() {
           </span>
         </NavLink>
 
-        <nav className="scf-nav" aria-label="Main navigation">
+        <button
+          type="button"
+          className={`scf-menu-toggle ${menuOpen ? "is-open" : ""}`}
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={menuOpen}
+          aria-controls="scf-main-nav"
+          onClick={() => setMenuOpen((prev) => !prev)}
+        >
+          <span className="scf-hamburger-line" />
+          <span className="scf-hamburger-line" />
+          <span className="scf-hamburger-line" />
+        </button>
+
+        <nav
+          id="scf-main-nav"
+          className={`scf-nav ${menuOpen ? "is-open" : ""}`}
+          aria-label="Main navigation"
+        >
           <ul className="scf-nav-list">
             {links.map((item) => {
               const isCta = item.style === "cta";
@@ -59,6 +84,7 @@ export default function Navbar() {
                       target="_blank"
                       rel="noreferrer"
                       className={isCta ? "scf-cta-btn" : "scf-link"}
+                      onClick={() => setMenuOpen(false)}
                     >
                       <span className={isCta ? "scf-cta-label" : "scf-link-label"}>
                         {item.label}
@@ -78,6 +104,7 @@ export default function Navbar() {
                         ? `scf-cta-btn ${isActive ? "is-active" : ""}`
                         : `scf-link ${isActive ? "is-active" : ""}`
                     }
+                    onClick={() => setMenuOpen(false)}
                   >
                     <span className={isCta ? "scf-cta-label" : "scf-link-label"}>
                       {item.label}
