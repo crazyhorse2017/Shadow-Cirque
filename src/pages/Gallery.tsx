@@ -30,9 +30,9 @@ export interface GalleryProps {
 // 2. Hyperbolic Curve & Virtualization Settings
 const VISIBLE_SLOTS = 13;
 const CARD_SPACING = 310;
-const HYPERBOLA_A = 420;
-const HYPERBOLA_B = 650;
-const CURVE_STRENGTH = 1.1;
+const HYPERBOLA_A = 620;      // was 420 (+200)
+const HYPERBOLA_B = 500;      // was 650 (-150)
+const CURVE_STRENGTH = 1.45;  // was 1.1 (+0.35)
 const FRICTION = 0.93;
 const DRAG_SENSITIVITY = 1.15;
 const WHEEL_SENSITIVITY = 0.65;
