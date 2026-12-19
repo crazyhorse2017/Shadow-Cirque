@@ -30,6 +30,16 @@
       "sub": "05 / SAMPLE 5",
       "desc": "SAMPLE GALLERY ITEM #5",
       "img": "/media/whatsapp-image-2026-12-18-at-21-15-36-2.jpeg"
+    },
+    {
+      "title": "SCF Logo v1",
+      "sub": "06 / Logo Draft #7",
+      "img": "/media/scf-logo-final.svg"
+    },
+    {
+      "title": "SCF Logo 2",
+      "sub": "07 / Final Update",
+      "img": "/media/scf-logo-final-fixed.svg"
     }
   ]
 }
