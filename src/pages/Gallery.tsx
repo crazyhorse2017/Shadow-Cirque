@@ -127,13 +127,11 @@ export default function Gallery({
     // 4. Render Loop
     const updateGallery = () => {
       if (isHoldingKey && heldDir !== 0) {
-        // Continuous smooth wheel rotation while ArrowLeft / ArrowRight is held
         targetOffset = null;
         const targetSpeed = heldDir * HOLD_MAX_SPEED;
         velocity += (targetSpeed - velocity) * HOLD_ACCEL;
         scrollOffset += velocity;
       } else if (targetOffset !== null) {
-        // Smooth eased snap for single arrow press or post-hold release
         const diff = targetOffset - scrollOffset;
         if (Math.abs(diff) < 0.35) {
           scrollOffset = targetOffset;
@@ -222,10 +220,9 @@ export default function Gallery({
       isDragging = false;
     };
 
-    // 6. Scroll Wheel Controls (scoped strictly to the stage container)
+    // 6. Scroll Wheel Controls
     const onWheel = (e: WheelEvent) => {
       if (activeClone) return;
-      // Only intercepts wheel events inside .stage; outside scrolls the page normally
       e.preventDefault();
       e.stopPropagation();
       targetOffset = null;
@@ -245,6 +242,14 @@ export default function Gallery({
       if (!item) return;
 
       const rect = card.getBoundingClientRect();
+      const stageRect = stage.getBoundingClientRect();
+      const startOpacity = card.style.opacity || '1';
+
+      const startClipTop = Math.max(0, stageRect.top - rect.top);
+      const startClipRight = Math.max(0, rect.right - stageRect.right);
+      const startClipBottom = Math.max(0, rect.bottom - stageRect.bottom);
+      const startClipLeft = Math.max(0, stageRect.left - rect.left);
+
       activeLightboxCard = card;
       card.style.visibility = 'hidden';
 
@@ -254,6 +259,8 @@ export default function Gallery({
       clone.style.top = `${rect.top}px`;
       clone.style.width = `${rect.width}px`;
       clone.style.height = `${rect.height}px`;
+      clone.style.opacity = startOpacity;
+      clone.style.clipPath = `inset(${startClipTop}px ${startClipRight}px ${startClipBottom}px ${startClipLeft}px round 14px)`;
       clone.innerHTML = `
         <img src="${item.img}" alt="${item.title}" />
         <div class="lightbox-details">
@@ -264,6 +271,7 @@ export default function Gallery({
       document.body.appendChild(clone);
       activeClone = clone;
 
+      // Force browser reflow before transitioning
       clone.getBoundingClientRect();
 
       const targetWidth = Math.min(window.innerWidth * 0.84, 920);
@@ -279,14 +287,24 @@ export default function Gallery({
       clone.style.width = `${targetWidth}px`;
       clone.style.height = `${targetHeight}px`;
       clone.style.borderRadius = '18px';
+      clone.style.opacity = '1';
+      clone.style.clipPath = 'inset(0px 0px 0px 0px round 18px)';
       clone.classList.add('expanded');
     };
 
-    // 8. Close Lightbox Smoothly Back Into the Ring
+    // 8. Close Lightbox Smoothly Back Into the Ring (matched opacity + stage clip)
     const closeLightbox = () => {
       if (!activeClone || !activeLightboxCard) return;
 
       const rect = activeLightboxCard.getBoundingClientRect();
+      const stageRect = stage.getBoundingClientRect();
+      const targetOpacity = activeLightboxCard.style.opacity || '1';
+
+      const clipTop = Math.max(0, stageRect.top - rect.top);
+      const clipRight = Math.max(0, rect.right - stageRect.right);
+      const clipBottom = Math.max(0, rect.bottom - stageRect.bottom);
+      const clipLeft = Math.max(0, stageRect.left - rect.left);
+
       backdrop.classList.remove('active');
       closeBtn.classList.remove('visible');
       activeClone.classList.remove('expanded');
@@ -296,6 +314,8 @@ export default function Gallery({
       activeClone.style.width = `${rect.width}px`;
       activeClone.style.height = `${rect.height}px`;
       activeClone.style.borderRadius = '14px';
+      activeClone.style.opacity = targetOpacity;
+      activeClone.style.clipPath = `inset(${clipTop}px ${clipRight}px ${clipBottom}px ${clipLeft}px round 14px)`;
 
       const cloneToRemove = activeClone;
       const cardToRestore = activeLightboxCard;
@@ -305,10 +325,10 @@ export default function Gallery({
       setTimeout(() => {
         cardToRestore.style.visibility = 'visible';
         cloneToRemove.remove();
-      }, 480);
+      }, 500);
     };
 
-    // 9. Keyboard Controls (ArrowLeft / ArrowRight only; ArrowUp / ArrowDown scroll page normally)
+    // 9. Keyboard Controls
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       const isTyping =
@@ -327,7 +347,7 @@ export default function Gallery({
 
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault();
-        if (e.repeat) return; // handled by holdTimer + rAF loop
+        if (e.repeat) return;
 
         heldDir = e.key === 'ArrowRight' ? 1 : -1;
         isHoldingKey = false;
@@ -338,7 +358,6 @@ export default function Gallery({
           targetOffset = null;
         }, HOLD_THRESHOLD_MS);
       }
-      // ArrowUp and ArrowDown are deliberately untouched so the page scrolls normally
     };
 
     const onKeyUp = (e: KeyboardEvent) => {
@@ -350,12 +369,10 @@ export default function Gallery({
       clearHoldTimer();
 
       if (isHoldingKey) {
-        // Released after a hold -> snap smoothly to closest gallery item
         isHoldingKey = false;
         heldDir = 0;
         snapToNearest();
       } else {
-        // Quick tap -> advance exactly one item smoothly
         const baseSlot =
           targetOffset !== null
             ? Math.round(targetOffset / CARD_SPACING)
@@ -425,10 +442,9 @@ export default function Gallery({
       }
     >
       <style>{`
-        /* Seamless, invisible container that isolates wheel scrolling without visible edges */
         .gallery-wrapper {
           box-sizing: border-box;
-          margin: 0 auto;
+          margin: 0;
           padding: 0;
           min-width: 0;
           user-select: none;
@@ -439,8 +455,8 @@ export default function Gallery({
           color: var(--color-primary-text);
           font-family: var(--font-body);
           overflow: hidden;
-          height: clamp(26rem, 68vh, 46rem);
           width: 100%;
+          height: 100%;
           position: relative;
         }
 
@@ -490,20 +506,6 @@ export default function Gallery({
           overflow: hidden;
           background: transparent;
           overscroll-behavior: contain;
-          -webkit-mask-image: linear-gradient(
-            to bottom,
-            transparent 0%,
-            black 10%,
-            black 90%,
-            transparent 100%
-          );
-          mask-image: linear-gradient(
-            to bottom,
-            transparent 0%,
-            black 10%,
-            black 90%,
-            transparent 100%
-          );
         }
 
         .stage:active {
@@ -575,7 +577,7 @@ export default function Gallery({
 
         .hud {
           position: absolute;
-          bottom: 18px;
+          bottom: 24px;
           left: 50%;
           transform: translateX(-50%);
           font-family: var(--font-body);
