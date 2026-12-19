@@ -179,9 +179,9 @@ export default function Gallery({
     // 6. Scroll Wheel Controls
     const onWheel = (e: WheelEvent) => {
       if (activeClone) return;
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
-      velocity += e.deltaX * WHEEL_SENSITIVITY * 0.15;
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      velocity += delta * WHEEL_SENSITIVITY * 0.15;
     };
 
     // 7. Click-to-Expand Smooth Full View (FLIP Animation)
@@ -315,16 +315,58 @@ export default function Gallery({
           padding: 0;
           min-width: 0;
           user-select: none;
-          background: radial-gradient(ellipse at 50% 20%, color-mix(in srgb, var(--color-surface) 38%, var(--color-bg)), var(--color-bg) 72%);
+          background: radial-gradient(ellipse at 50% 48%, color-mix(in srgb, var(--spotlight, #F5E3B3) 8%, var(--color-bg)), var(--color-bg) 72%);
           color: var(--color-primary-text);
           font-family: var(--font-body);
           overflow: hidden;
           height: clamp(26rem, 68vh, 46rem);
           width: 100%;
           position: relative;
-          border: 1px solid var(--color-border);
-          border-radius: 14px;
-          box-shadow: 0 18px 48px rgba(0, 0, 0, 0.2);
+        }
+
+        .gallery-wrapper::before,
+        .gallery-wrapper::after {
+          content: '';
+          position: absolute;
+          inset: -35%;
+          z-index: 0;
+          pointer-events: none;
+        }
+
+        .gallery-wrapper::before {
+          background:
+            radial-gradient(ellipse 48% 24% at 50% 58%, color-mix(in srgb, var(--spotlight, #F5E3B3) 18%, transparent), transparent 72%),
+            radial-gradient(ellipse 24% 46% at 40% 50%, color-mix(in srgb, var(--spotlight, #F5E3B3) 9%, transparent), transparent 76%);
+          filter: blur(25px);
+          opacity: 0.75;
+        }
+
+        .gallery-wrapper::after {
+          background: radial-gradient(ellipse 54% 25% at 50% 50%, transparent 48%, color-mix(in srgb, var(--spotlight, #F5E3B3) 11%, transparent) 54%, transparent 63%);
+          filter: blur(14px);
+          opacity: 0.55;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+          .gallery-wrapper::before {
+            animation: gallery-glow-float 18s ease-in-out infinite alternate;
+          }
+
+          .gallery-wrapper::after {
+            animation: gallery-glow-bend 13s ease-in-out infinite alternate;
+          }
+        }
+
+        @keyframes gallery-glow-float {
+          0% { transform: translate3d(-3%, 1%, 0) rotate(-3deg) scale(1); }
+          50% { transform: translate3d(2%, -2%, 0) rotate(2deg) scale(1.05); }
+          100% { transform: translate3d(4%, 1%, 0) rotate(5deg) scale(1.1); }
+        }
+
+        @keyframes gallery-glow-bend {
+          0% { transform: translate3d(2%, -1%, 0) rotate(6deg) skewX(-5deg) scale(1); }
+          50% { transform: translate3d(-2%, 2%, 0) rotate(-4deg) skewX(3deg) scale(1.08); }
+          100% { transform: translate3d(1%, -2%, 0) rotate(3deg) skewX(-3deg) scale(1.02); }
         }
 
         .gallery-wrapper * {
@@ -338,6 +380,7 @@ export default function Gallery({
           perspective: 1100px;
           perspective-origin: 50% 50%;
           display: flex;
+          z-index: 1;
           align-items: center;
           justify-content: center;
           cursor: grab;
@@ -415,10 +458,14 @@ export default function Gallery({
           font-size: 0.82rem;
           color: var(--color-muted-text);
           letter-spacing: 0.08em;
+          line-height: 1.4;
+          width: calc(100% - 2rem);
+          max-width: 32rem;
+          text-align: center;
           text-transform: uppercase;
           pointer-events: none;
           z-index: 10;
-          white-space: nowrap;
+          white-space: normal;
         }
 
         .lightbox-backdrop {
