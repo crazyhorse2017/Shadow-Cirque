@@ -18,12 +18,6 @@
       "style": "link"
     },
     {
-      "label": "Gallery",
-      "page": "gallery",
-      "url": "",
-      "style": "link"
-    },
-    {
       "label": "About",
       "page": "about",
       "url": "",
@@ -32,6 +26,12 @@
     {
       "label": "Booking",
       "page": "booking",
+      "url": "",
+      "style": "link"
+    },
+    {
+      "label": "Gallery",
+      "page": "gallery",
       "url": "",
       "style": "cta"
     },
