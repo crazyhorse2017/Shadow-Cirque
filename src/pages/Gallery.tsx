@@ -357,11 +357,8 @@ export default function Gallery({
     };
 
     // Click-to-Expand Smooth Full View (FLIP Animation)
-    const onRingClick = (e: MouseEvent) => {
-      if (dragDistance > 6 || activeClone) return;
-
-      const card = (e.target as HTMLElement).closest('.card') as HTMLDivElement | null;
-      if (!card) return;
+    const openLightbox = (card: HTMLDivElement) => {
+      if (activeClone) return;
 
       const dataIndex = parseInt(card.dataset.index || '0', 10);
       const item = items[dataIndex];
@@ -417,6 +414,14 @@ export default function Gallery({
       clone.classList.add('expanded');
     };
 
+    const onRingClick = (e: MouseEvent) => {
+      if (dragDistance > 6 || activeClone) return;
+
+      const card = (e.target as HTMLElement).closest('.card') as HTMLDivElement | null;
+      if (!card) return;
+      openLightbox(card);
+    };
+
     // Close Lightbox Smoothly Back Into the Ring
     const closeLightbox = () => {
       if (!activeClone || !activeLightboxCard) return;
@@ -468,7 +473,25 @@ export default function Gallery({
         return;
       }
 
-      if (activeClone || isTyping) return;
+      if (isTyping) return;
+
+      if (e.key === ' ' || e.code === 'Space') {
+        e.preventDefault();
+        if (e.repeat) return;
+
+        if (activeClone) {
+          closeLightbox();
+        } else {
+          const centerSlot = Math.round(scrollOffset / metrics.cardSpacing);
+          const centerPoolItem = cardPool[mod(centerSlot, VISIBLE_SLOTS)];
+          if (centerPoolItem?.el) {
+            openLightbox(centerPoolItem.el);
+          }
+        }
+        return;
+      }
+
+      if (activeClone) return;
 
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault();
