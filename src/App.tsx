@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { footer, fillTokens, settings } from './content'
 import Navbar from './components/Navbar'
+import CurtainReveal from './components/CurtainReveal'
 import Home from './pages/Home'
 import Events from './pages/Events'
 import EventDetails from './pages/EventDetails'
@@ -12,12 +14,31 @@ import Gallery from './pages/Gallery'
 import Markdown from './Markdown'
 import CustomPage from './pages/CustomPage'
 
+const CURTAIN_STORAGE_KEY = 'scf_curtain_opened'
+
 export default function App() {
   const { pathname } = useLocation()
   const isGallery = pathname === '/gallery'
 
+  // Only show the curtain once per browser session, and only when initially landing on "/"
+  const [showCurtain, setShowCurtain] = useState(() => {
+    if (typeof window === 'undefined') return false
+    if (pathname !== '/') return false
+    return window.sessionStorage.getItem(CURTAIN_STORAGE_KEY) !== '1'
+  })
+
+  const handleCurtainComplete = () => {
+    try {
+      window.sessionStorage.setItem(CURTAIN_STORAGE_KEY, '1')
+    } catch {
+      // ignore storage errors
+    }
+    setShowCurtain(false)
+  }
+
   return (
     <>
+      {showCurtain && <CurtainReveal onComplete={handleCurtainComplete} />}
       <Navbar />
       <main className={isGallery ? 'gallery-main' : undefined}>
         <Routes>
