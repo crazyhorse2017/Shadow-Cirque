@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import galleryData from '../data/gallery.json';
 
 export interface GalleryItem {
   title: string;
@@ -40,10 +41,10 @@ function mod(n: number, m: number) {
 }
 
 export default function Gallery({
-  items = [],
-  hudText = 'Drag or Scroll to Turn • Click Item to Inspect',
+  items = galleryData.items,
+  hudText = galleryData.hudText,
   theme = {},
-}: GalleryProps) {
+}: Partial<GalleryProps>) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
   const backdropRef = useRef<HTMLDivElement | null>(null);
