@@ -179,9 +179,9 @@ export default function Gallery({
     // 6. Scroll Wheel Controls
     const onWheel = (e: WheelEvent) => {
       if (activeClone) return;
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
-      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      velocity += delta * WHEEL_SENSITIVITY * 0.15;
+      velocity += e.deltaX * WHEEL_SENSITIVITY * 0.15;
     };
 
     // 7. Click-to-Expand Smooth Full View (FLIP Animation)
@@ -311,16 +311,20 @@ export default function Gallery({
       <style>{`
         .gallery-wrapper {
           box-sizing: border-box;
-          margin: 0;
+          margin: 0 auto;
           padding: 0;
+          min-width: 0;
           user-select: none;
-          background-color: var(--color-bg);
+          background: radial-gradient(ellipse at 50% 20%, color-mix(in srgb, var(--color-surface) 38%, var(--color-bg)), var(--color-bg) 72%);
           color: var(--color-primary-text);
           font-family: var(--font-body);
           overflow: hidden;
-          height: 100vh;
-          width: 100vw;
+          height: clamp(26rem, 68vh, 46rem);
+          width: 100%;
           position: relative;
+          border: 1px solid var(--color-border);
+          border-radius: 14px;
+          box-shadow: 0 18px 48px rgba(0, 0, 0, 0.2);
         }
 
         .gallery-wrapper * {
@@ -403,8 +407,8 @@ export default function Gallery({
         }
 
         .hud {
-          position: fixed;
-          bottom: 24px;
+          position: absolute;
+          bottom: 18px;
           left: 50%;
           transform: translateX(-50%);
           font-family: var(--font-body);
@@ -494,7 +498,10 @@ export default function Gallery({
           border: 1px solid var(--color-border);
           background: var(--color-surface);
           color: var(--color-primary-text);
-          font-size: 1.4rem;
+          display: grid;
+          place-items: center;
+          padding: 0;
+          line-height: 1;
           cursor: pointer;
           z-index: 102;
           opacity: 0;
@@ -524,7 +531,9 @@ export default function Gallery({
 
       <div className="lightbox-backdrop" ref={backdropRef} />
       <button className="close-btn" ref={closeBtnRef} aria-label="Close full view">
-        &times;
+        <svg aria-hidden="true" viewBox="0 0 18 18" width="18" height="18">
+          <path d="M4 4l10 10M14 4 4 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
       </button>
     </div>
   );
