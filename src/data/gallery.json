@@ -18,6 +18,18 @@
       "sub": "01 / SAMPLE #3",
       "desc": "SAMPLE GALLERY ITEM #3",
       "img": "/media/shadow-cirque.jpg"
+    },
+    {
+      "title": "SAMPLE GALLERY ITEM #4",
+      "sub": "04 / SAMPLE #3",
+      "desc": "SAMPLE GALLERY ITEM #4",
+      "img": "/media/gallery-scroll-sketch.jpeg"
+    },
+    {
+      "title": "SAMPLE GALLERY ITEM #5",
+      "sub": "05 / SAMPLE 5",
+      "desc": "SAMPLE GALLERY ITEM #5",
+      "img": "/media/gallery-loop-fade-sketch.jpeg"
     }
   ]
 }
