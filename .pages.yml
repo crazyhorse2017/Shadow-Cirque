@@ -273,7 +273,19 @@ content:
                 type: text
                 description: Shown under the title in search results. About 110–160 characters.
           - name: shows
-            label: Shows page
+            label: Events page
+            type: object
+            fields:
+              - name: title
+                label: Tab and search result title
+                type: string
+                description: About 60 characters at most.
+              - name: description
+                label: Search result description
+                type: text
+                description: Shown under the title in search results. About 110–160 characters.
+          - name: gallery
+            label: Gallery
             type: object
             fields:
               - name: title
