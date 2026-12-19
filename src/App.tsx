@@ -1,6 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import { footer, fillTokens, settings } from './content'
-import Navbar from './Navbar' // adjust path if you put it inside ./components/Navbar
+import Navbar from './components/Navbar'
 import Home from './pages/Home'
 import Events from './pages/Events'
 import EventDetails from './pages/EventDetails'
