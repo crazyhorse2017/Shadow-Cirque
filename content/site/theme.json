@@ -69,5 +69,14 @@
       "weights": "400;600",
       "description": "All other text"
     }
-  ]
+  ],
+  "navbar": {
+    "height": "76px",
+    "maxWidth": "1280px",
+    "linkPaddingX": "1.05rem",
+    "linkPaddingY": "0.65rem",
+    "hoverEffect": "curtain-spotlight",
+    "ctaHoverEffect": "curtain-fill-up",
+    "brandHoverEffect": "gold-sheen"
+  }
 }
