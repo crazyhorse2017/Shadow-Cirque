@@ -12,7 +12,9 @@ interface NavItem {
 
 const getHref = (item: NavItem) => {
   if (item.url) return item.url;
-  return item.page === "home" ? "/" : `/${item.page}`;
+  if (item.page === "home") return "/";
+  if (item.page === "booking") return "/book";
+  return `/${item.page}`;
 };
 
 export default function Navbar() {
@@ -48,6 +50,7 @@ export default function Navbar() {
               const isCta = item.style === "cta";
               const href = getHref(item);
               const isExternal = /^https?:\/\//.test(href);
+              const navKey = (item.page || item.label).toLowerCase();
 
               if (isExternal) {
                 return (
@@ -56,6 +59,7 @@ export default function Navbar() {
                       href={href}
                       target="_blank"
                       rel="noreferrer"
+                      data-nav={navKey}
                       className={isCta ? "scf-booking-btn" : "scf-link"}
                     >
                       <span className={isCta ? "scf-booking-label" : "scf-link-label"}>
@@ -71,6 +75,7 @@ export default function Navbar() {
                   <NavLink
                     to={href}
                     end={item.page === "home"}
+                    data-nav={navKey}
                     className={({ isActive }) =>
                       isCta
                         ? `scf-booking-btn ${isActive ? "is-active" : ""}`
