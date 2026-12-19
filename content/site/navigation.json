@@ -1,34 +1,45 @@
 {
+  "brand": {
+    "monogram": "SCF",
+    "title": "Shadow Cirque",
+    "subtitle": "Foundation"
+  },
   "links": [
     {
       "label": "Home",
       "page": "home",
-      "url": ""
+      "url": "",
+      "style": "link"
     },
     {
       "label": "Events",
       "page": "events",
-      "url": ""
+      "url": "",
+      "style": "link"
     },
     {
       "label": "Gallery",
       "page": "gallery",
-      "url": ""
+      "url": "",
+      "style": "link"
     },
     {
       "label": "About",
       "page": "about",
-      "url": ""
+      "url": "",
+      "style": "link"
     },
     {
       "label": "Booking",
       "page": "booking",
-      "url": ""
+      "url": "",
+      "style": "cta"
     },
     {
       "label": "Contact",
       "page": "contact",
-      "url": ""
+      "url": "",
+      "style": "link"
     }
   ]
 }
