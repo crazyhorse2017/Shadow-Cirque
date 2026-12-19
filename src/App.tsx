@@ -7,6 +7,7 @@ import About from './pages/About'
 import Booking from './pages/Booking'
 import Contact from './pages/Contact'
 import NotFound from './pages/NotFound'
+import Gallery from './pages/Gallery';
 import Markdown from './Markdown'
 
 export default function App() {
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="/book" element={<Booking />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<NotFound />} />
+          <Route path="/gallery" element={<Gallery />} />
         </Routes>
       </main>
       <footer className="site-footer">
