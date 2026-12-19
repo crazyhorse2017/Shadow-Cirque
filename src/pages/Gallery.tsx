@@ -31,7 +31,7 @@ export interface GalleryProps {
 const VISIBLE_SLOTS = 13;
 const BASE_CARD_WIDTH = 260;
 const BASE_CARD_HEIGHT = 360;
-const BASE_CARD_SPACING = 225;
+const BASE_CARD_SPACING = 260;
 const BASE_HYPERBOLA_A = 620;
 const BASE_HYPERBOLA_B = 500;
 const CURVE_STRENGTH = 1.45;
