@@ -315,7 +315,7 @@ export default function Gallery({
           padding: 0;
           min-width: 0;
           user-select: none;
-          background: radial-gradient(ellipse at 50% 48%, color-mix(in srgb, var(--spotlight, #F5E3B3) 8%, var(--color-bg)), var(--color-bg) 72%);
+          background-color: var(--color-bg);
           color: var(--color-primary-text);
           font-family: var(--font-body);
           overflow: hidden;
@@ -324,49 +324,32 @@ export default function Gallery({
           position: relative;
         }
 
-        .gallery-wrapper::before,
-        .gallery-wrapper::after {
+        .gallery-wrapper::before {
           content: '';
           position: absolute;
-          inset: -35%;
+          inset: -5%;
           z-index: 0;
           pointer-events: none;
-        }
-
-        .gallery-wrapper::before {
-          background:
-            radial-gradient(ellipse 48% 24% at 50% 58%, color-mix(in srgb, var(--spotlight, #F5E3B3) 18%, transparent), transparent 72%),
-            radial-gradient(ellipse 24% 46% at 40% 50%, color-mix(in srgb, var(--spotlight, #F5E3B3) 9%, transparent), transparent 76%);
-          filter: blur(25px);
-          opacity: 0.75;
-        }
-
-        .gallery-wrapper::after {
-          background: radial-gradient(ellipse 54% 25% at 50% 50%, transparent 48%, color-mix(in srgb, var(--spotlight, #F5E3B3) 11%, transparent) 54%, transparent 63%);
-          filter: blur(14px);
-          opacity: 0.55;
+          background: radial-gradient(
+            ellipse 76% 84% at 50% 50%,
+            color-mix(in srgb, var(--spotlight, #F5E3B3) 10%, transparent) 0%,
+            color-mix(in srgb, var(--spotlight, #F5E3B3) 4%, transparent) 55%,
+            transparent 100%
+          );
+          filter: blur(18px);
+          opacity: 0.72;
         }
 
         @media (prefers-reduced-motion: no-preference) {
           .gallery-wrapper::before {
-            animation: gallery-glow-float 18s ease-in-out infinite alternate;
-          }
-
-          .gallery-wrapper::after {
-            animation: gallery-glow-bend 13s ease-in-out infinite alternate;
+            animation: gallery-glow-float 14s ease-in-out infinite alternate;
           }
         }
 
         @keyframes gallery-glow-float {
-          0% { transform: translate3d(-3%, 1%, 0) rotate(-3deg) scale(1); }
-          50% { transform: translate3d(2%, -2%, 0) rotate(2deg) scale(1.05); }
-          100% { transform: translate3d(4%, 1%, 0) rotate(5deg) scale(1.1); }
-        }
-
-        @keyframes gallery-glow-bend {
-          0% { transform: translate3d(2%, -1%, 0) rotate(6deg) skewX(-5deg) scale(1); }
-          50% { transform: translate3d(-2%, 2%, 0) rotate(-4deg) skewX(3deg) scale(1.08); }
-          100% { transform: translate3d(1%, -2%, 0) rotate(3deg) skewX(-3deg) scale(1.02); }
+          0% { transform: translate3d(-3%, -2%, 0) rotate(-3deg) skewX(-4deg) scale(0.96); }
+          50% { transform: translate3d(2%, 2%, 0) rotate(2deg) skewX(4deg) scale(1.04); }
+          100% { transform: translate3d(-1%, 1%, 0) rotate(-1deg) skewX(-2deg) scale(1.08); }
         }
 
         .gallery-wrapper * {
@@ -389,6 +372,11 @@ export default function Gallery({
 
         .stage:active {
           cursor: grabbing;
+        }
+
+        .gallery-wrapper .stage::before,
+        .gallery-wrapper .stage::after {
+          display: none;
         }
 
         .ring-container {
