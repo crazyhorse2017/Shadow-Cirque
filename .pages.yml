@@ -410,7 +410,7 @@ content:
       - name: pageGallery
         label: "Page: Gallery"
         type: file
-        path: content/pages/gallery.json
+        path: src/data/gallery.json
         operations: false
         fields:
           - name: hudText
