@@ -1,5 +1,6 @@
-import { Link, NavLink, Route, Routes } from 'react-router-dom'
-import { footer, fillTokens, navigation, pagePaths, settings } from './content'
+import { Route, Routes } from 'react-router-dom'
+import { footer, fillTokens, settings } from './content'
+import Navbar from './Navbar' // adjust path if you put it inside ./components/Navbar
 import Home from './pages/Home'
 import Events from './pages/Events'
 import EventDetails from './pages/EventDetails'
@@ -7,25 +8,14 @@ import About from './pages/About'
 import Booking from './pages/Booking'
 import Contact from './pages/Contact'
 import NotFound from './pages/NotFound'
-import Gallery from './pages/Gallery';
+import Gallery from './pages/Gallery'
 import Markdown from './Markdown'
 import CustomPage from './pages/CustomPage'
 
 export default function App() {
   return (
     <>
-      <header className="site-header">
-        <Link to="/" className="brand" aria-label={`${settings.siteName} home`}>
-          {settings.logo ? <img src={settings.logo} alt="" /> : settings.brandText || settings.siteName}
-        </Link>
-        <nav aria-label="Main">
-          {navigation.links.map((l) => (
-            <NavLink key={`${l.page}-${l.url}`} to={l.url?.trim() || pagePaths[l.page] || '/'} end>
-              {l.label}
-            </NavLink>
-          ))}
-        </nav>
-      </header>
+      <Navbar />
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
