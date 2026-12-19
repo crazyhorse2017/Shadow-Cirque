@@ -3,20 +3,20 @@
   "items": [
     {
       "title": "SAMPLE GALLERY ITEM #1",
-      "sub": "01 / SAMPLE",
-      "desc": "blah blah blah",
+      "sub": "01 / SAMPLE #1",
+      "desc": "SAMPLE GALLERY ITEM #1",
       "img": "/media/whatsapp-image-2026-12-18-at-21-15-36-1.jpeg"
     },
     {
       "title": "SAMPLE GALLERY ITEM #2",
-      "sub": "yes yes yes",
-      "desc": "slaidugbslanghsalv",
+      "sub": "01 / SAMPLE #2",
+      "desc": "SAMPLE GALLERY ITEM #2",
       "img": "/media/whatsapp-image-2026-12-18-at-21-15-36-2.jpeg"
     },
     {
       "title": "SAMPLE GALLERY ITEM #3",
-      "sub": "lasdnio ghgAO",
-      "desc": "A;ODI HNASLOGDHASM LSADBG SA",
+      "sub": "01 / SAMPLE #3",
+      "desc": "SAMPLE GALLERY ITEM #3",
       "img": "/media/shadow-cirque.jpg"
     }
   ]
