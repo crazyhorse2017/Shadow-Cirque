@@ -27,24 +27,45 @@ export interface GalleryProps {
   theme?: GalleryTheme;
 }
 
-// 2. Hyperbolic Curve & Virtualization Settings
+// Base desktop geometry (automatically scaled for tablet/mobile so 5 cards stay visible)
 const VISIBLE_SLOTS = 13;
-const CARD_SPACING = 250; // was 310 (-60)
-const HYPERBOLA_A = 620;      // was 420 (+200)
-const HYPERBOLA_B = 500;      // was 650 (-150)
-const CURVE_STRENGTH = 1.45;  // was 1.1 (+0.35)
+const BASE_CARD_WIDTH = 260;
+const BASE_CARD_HEIGHT = 360;
+const BASE_CARD_SPACING = 225;
+const BASE_HYPERBOLA_A = 620;
+const BASE_HYPERBOLA_B = 500;
+const CURVE_STRENGTH = 1.45;
+const BASE_PERSPECTIVE = 1100;
+
 const FRICTION = 0.93;
 const DRAG_SENSITIVITY = 1.15;
 const WHEEL_SENSITIVITY = 0.65;
 
 // Keyboard rotation & snap settings
 const HOLD_THRESHOLD_MS = 180;
-const HOLD_MAX_SPEED = 14;        // px per frame while holding arrow key
-const HOLD_ACCEL = 0.08;          // ramp-up smoothness
-const SNAP_EASE = 0.14;           // smooth settle to nearest/target slot
+const HOLD_MAX_SPEED = 14;
+const HOLD_ACCEL = 0.08;
+const SNAP_EASE = 0.14;
 
 function mod(n: number, m: number) {
   return ((n % m) + m) % m;
+}
+
+function getLayoutMetrics(stageWidth: number) {
+  // Desktop (>= 1100px) uses full base size; smaller viewports scale proportionally
+  // so the center card + 2 cards on each side (5 total) always remain visible.
+  const targetSpacing = stageWidth / 4.15;
+  const scale = Math.min(1, Math.max(0.32, targetSpacing / BASE_CARD_SPACING));
+
+  return {
+    scale,
+    cardWidth: Math.round(BASE_CARD_WIDTH * scale),
+    cardHeight: Math.round(BASE_CARD_HEIGHT * scale),
+    cardSpacing: BASE_CARD_SPACING * scale,
+    hyperbolaA: BASE_HYPERBOLA_A * scale,
+    hyperbolaB: BASE_HYPERBOLA_B * scale,
+    perspective: Math.round(BASE_PERSPECTIVE * Math.max(0.55, scale)),
+  };
 }
 
 export default function Gallery({
@@ -80,6 +101,12 @@ export default function Gallery({
 
     ring.innerHTML = '';
 
+    let metrics = getLayoutMetrics(stage.clientWidth || window.innerWidth);
+    stage.style.perspective = `${metrics.perspective}px`;
+    stage.style.setProperty('--card-w', `${metrics.cardWidth}px`);
+    stage.style.setProperty('--card-h', `${metrics.cardHeight}px`);
+    stage.style.setProperty('--card-scale', String(metrics.scale));
+
     let scrollOffset = 0;
     let velocity = 0;
     let targetOffset: number | null = null;
@@ -103,12 +130,30 @@ export default function Gallery({
     };
 
     const snapToNearest = () => {
-      const nearestSlot = Math.round(scrollOffset / CARD_SPACING);
-      targetOffset = nearestSlot * CARD_SPACING;
+      const nearestSlot = Math.round(scrollOffset / metrics.cardSpacing);
+      targetOffset = nearestSlot * metrics.cardSpacing;
       velocity = 0;
     };
 
-    // 3. Create Pooled Card Elements
+    const resizeObserver = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width || window.innerWidth;
+      const oldSpacing = metrics.cardSpacing;
+      const currentSlotFloat = oldSpacing ? scrollOffset / oldSpacing : 0;
+
+      metrics = getLayoutMetrics(width);
+      scrollOffset = currentSlotFloat * metrics.cardSpacing;
+      if (targetOffset !== null && oldSpacing) {
+        targetOffset = (targetOffset / oldSpacing) * metrics.cardSpacing;
+      }
+
+      stage.style.perspective = `${metrics.perspective}px`;
+      stage.style.setProperty('--card-w', `${metrics.cardWidth}px`);
+      stage.style.setProperty('--card-h', `${metrics.cardHeight}px`);
+      stage.style.setProperty('--card-scale', String(metrics.scale));
+    });
+    resizeObserver.observe(stage);
+
+    // Create Pooled Card Elements
     const cardPool: { el: HTMLDivElement; currentDataIndex: number }[] = [];
     for (let i = 0; i < VISIBLE_SLOTS; i++) {
       const el = document.createElement('div');
@@ -124,11 +169,13 @@ export default function Gallery({
       cardPool.push({ el, currentDataIndex: -1 });
     }
 
-    // 4. Render Loop
+    // Render Loop
     const updateGallery = () => {
+      const { cardSpacing, hyperbolaA, hyperbolaB } = metrics;
+
       if (isHoldingKey && heldDir !== 0) {
         targetOffset = null;
-        const targetSpeed = heldDir * HOLD_MAX_SPEED;
+        const targetSpeed = heldDir * HOLD_MAX_SPEED * Math.max(0.5, metrics.scale);
         velocity += (targetSpeed - velocity) * HOLD_ACCEL;
         scrollOffset += velocity;
       } else if (targetOffset !== null) {
@@ -148,7 +195,7 @@ export default function Gallery({
         velocity = 0;
       }
 
-      const centerSlot = Math.floor(scrollOffset / CARD_SPACING);
+      const centerSlot = Math.floor(scrollOffset / cardSpacing);
       const halfSlots = Math.floor(VISIBLE_SLOTS / 2);
 
       for (let i = 0; i < VISIBLE_SLOTS; i++) {
@@ -169,20 +216,20 @@ export default function Gallery({
           poolItem.el.dataset.index = String(dataIndex);
         }
 
-        const x = slotIndex * CARD_SPACING - scrollOffset;
+        const x = slotIndex * cardSpacing - scrollOffset;
 
         const hyperbolaZ =
-          (HYPERBOLA_A * Math.sqrt(1 + Math.pow(x / HYPERBOLA_B, 2)) - HYPERBOLA_A) *
+          (hyperbolaA * Math.sqrt(1 + Math.pow(x / hyperbolaB, 2)) - hyperbolaA) *
           CURVE_STRENGTH;
 
         const dzdx =
-          ((HYPERBOLA_A * x) /
-            (Math.pow(HYPERBOLA_B, 2) * Math.sqrt(1 + Math.pow(x / HYPERBOLA_B, 2)))) *
+          ((hyperbolaA * x) /
+            (Math.pow(hyperbolaB, 2) * Math.sqrt(1 + Math.pow(x / hyperbolaB, 2)))) *
           CURVE_STRENGTH;
 
         const angleY = -Math.atan(dzdx) * (180 / Math.PI) * 1.15;
 
-        const maxDist = halfSlots * CARD_SPACING;
+        const maxDist = halfSlots * cardSpacing;
         const normDist = Math.min(Math.abs(x) / maxDist, 1);
         const opacity = 1 - Math.pow(normDist, 2.6);
 
@@ -194,7 +241,7 @@ export default function Gallery({
       rafId = requestAnimationFrame(updateGallery);
     };
 
-    // 5. Pointer Drag Controls
+    // Pointer Drag Controls
     const onPointerDown = (e: PointerEvent) => {
       if (activeClone) return;
       targetOffset = null;
@@ -220,7 +267,7 @@ export default function Gallery({
       isDragging = false;
     };
 
-    // 6. Scroll Wheel Controls
+    // Scroll Wheel Controls
     const onWheel = (e: WheelEvent) => {
       if (activeClone) return;
       e.preventDefault();
@@ -230,7 +277,7 @@ export default function Gallery({
       velocity += delta * WHEEL_SENSITIVITY * 0.15;
     };
 
-    // 7. Click-to-Expand Smooth Full View (FLIP Animation)
+    // Click-to-Expand Smooth Full View (FLIP Animation)
     const onRingClick = (e: MouseEvent) => {
       if (dragDistance > 6 || activeClone) return;
 
@@ -271,10 +318,9 @@ export default function Gallery({
       document.body.appendChild(clone);
       activeClone = clone;
 
-      // Force browser reflow before transitioning
       clone.getBoundingClientRect();
 
-      const targetWidth = Math.min(window.innerWidth * 0.84, 920);
+      const targetWidth = Math.min(window.innerWidth * 0.9, 920);
       const targetHeight = Math.min(window.innerHeight * 0.84, 680);
       const targetLeft = (window.innerWidth - targetWidth) / 2;
       const targetTop = (window.innerHeight - targetHeight) / 2;
@@ -292,7 +338,7 @@ export default function Gallery({
       clone.classList.add('expanded');
     };
 
-    // 8. Close Lightbox Smoothly Back Into the Ring (matched opacity + stage clip)
+    // Close Lightbox Smoothly Back Into the Ring
     const closeLightbox = () => {
       if (!activeClone || !activeLightboxCard) return;
 
@@ -328,7 +374,7 @@ export default function Gallery({
       }, 500);
     };
 
-    // 9. Keyboard Controls
+    // Keyboard Controls
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       const isTyping =
@@ -375,9 +421,9 @@ export default function Gallery({
       } else {
         const baseSlot =
           targetOffset !== null
-            ? Math.round(targetOffset / CARD_SPACING)
-            : Math.round(scrollOffset / CARD_SPACING);
-        targetOffset = (baseSlot + releasedDir) * CARD_SPACING;
+            ? Math.round(targetOffset / metrics.cardSpacing)
+            : Math.round(scrollOffset / metrics.cardSpacing);
+        targetOffset = (baseSlot + releasedDir) * metrics.cardSpacing;
         velocity = 0;
         heldDir = 0;
       }
@@ -408,6 +454,7 @@ export default function Gallery({
     return () => {
       cancelAnimationFrame(rafId);
       clearHoldTimer();
+      resizeObserver.disconnect();
       stage.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
@@ -493,6 +540,9 @@ export default function Gallery({
         }
 
         .stage {
+          --card-w: 260px;
+          --card-h: 360px;
+          --card-scale: 1;
           position: relative;
           width: 100%;
           height: 100%;
@@ -504,6 +554,7 @@ export default function Gallery({
           justify-content: center;
           cursor: grab;
           overflow: hidden;
+          touch-action: pan-y;
           background: transparent;
           overscroll-behavior: contain;
         }
@@ -526,11 +577,11 @@ export default function Gallery({
 
         .card {
           position: absolute;
-          width: 260px;
-          height: 360px;
-          left: -130px;
-          top: -180px;
-          border-radius: 14px;
+          width: var(--card-w);
+          height: var(--card-h);
+          left: calc(var(--card-w) / -2);
+          top: calc(var(--card-h) / -2);
+          border-radius: calc(14px * max(0.55, var(--card-scale)));
           overflow: hidden;
           background: var(--color-surface);
           box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
@@ -555,24 +606,25 @@ export default function Gallery({
         .card-info {
           position: absolute;
           inset: auto 0 0 0;
-          padding: 18px;
+          padding: calc(18px * max(0.45, var(--card-scale)));
           background: linear-gradient(to top, rgba(25, 25, 26, 0.92), transparent);
           pointer-events: none;
         }
 
         .card-title {
           font-family: var(--font-display);
-          font-size: 1rem;
+          font-size: calc(1rem * max(0.52, var(--card-scale)));
           font-weight: 600;
           letter-spacing: 0.03em;
           color: var(--color-primary-text);
+          line-height: 1.2;
         }
 
         .card-sub {
           font-family: var(--font-body);
-          font-size: 0.78rem;
+          font-size: calc(0.78rem * max(0.52, var(--card-scale)));
           color: var(--color-muted-text);
-          margin-top: 3px;
+          margin-top: 2px;
         }
 
         .hud {
@@ -663,8 +715,8 @@ export default function Gallery({
 
         .close-btn {
           position: fixed;
-          top: 28px;
-          right: 32px;
+          top: 20px;
+          right: 20px;
           width: 44px;
           height: 44px;
           border-radius: 50%;
