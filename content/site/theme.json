@@ -13,7 +13,7 @@
     {
       "name": "border",
       "value": "#2e2e30",
-      "description": "Thin lines between shows, around fields, under the header"
+      "description": "Thin lines between events, around fields, under the header"
     },
     {
       "name": "primary-text",
@@ -28,7 +28,7 @@
     {
       "name": "accent",
       "value": "#B88020",
-      "description": "Book buttons, links, the logo and show dates"
+      "description": "Book buttons, links, the logo and event dates"
     },
     {
       "name": "accent-text",
@@ -61,7 +61,7 @@
       "name": "display",
       "family": "Cinzel",
       "weights": "500;700",
-      "description": "Logo, headings, show titles and cast names"
+      "description": "Logo, headings, event titles and cast names"
     },
     {
       "name": "body",

@@ -1,17 +1,17 @@
 import { Link } from 'react-router-dom'
-import { home, upcomingShows, useSeo } from '../content'
+import { home, upcomingEvents, useSeo } from '../content'
 import Markdown from '../Markdown'
-import ShowCard from './ShowCard'
+import EventCard from './EventCard'
 
 export default function Home() {
   useSeo('home')
-  const upcoming = upcomingShows().slice(0, 3)
+  const upcoming = upcomingEvents().slice(0, 3)
   return (
     <>
       <section className="hero stage" style={home.hero.image ? { backgroundImage: `linear-gradient(color-mix(in srgb, var(--bg) 60%, transparent), color-mix(in srgb, var(--bg) 60%, transparent)), url(${home.hero.image})` } : undefined}>
         <h1>{home.hero.heading}</h1>
         <p>{home.hero.subheading}</p>
-        <Link className="button" to="/shows">{home.hero.buttonLabel}</Link>
+        <Link className="button" to="/events">{home.hero.buttonLabel}</Link>
       </section>
       <section className="prose">
         <Markdown>{home.intro}</Markdown>
@@ -20,9 +20,9 @@ export default function Home() {
         <section>
           <h2>{home.upcomingHeading}</h2>
           <ol className="bill">
-            {upcoming.map((s) => <ShowCard key={s.slug} show={s} />)}
+            {upcoming.map((event) => <EventCard key={event.slug} event={event} />)}
           </ol>
-          <Link to="/shows">{home.viewAllLabel}</Link>
+          <Link to="/events">{home.viewAllLabel}</Link>
         </section>
       )}
     </>

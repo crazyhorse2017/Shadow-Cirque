@@ -4,61 +4,61 @@ import navigation from '../content/site/navigation.json'
 import footer from '../content/site/footer.json'
 import seo from '../content/site/seo.json'
 import home from '../content/pages/home.json'
-import showsPage from '../content/pages/shows.json'
+import eventsPage from '../content/pages/events.json'
 import about from '../content/pages/about.json'
 import booking from '../content/pages/booking.json'
 import contact from '../content/pages/contact.json'
 import notFound from '../content/pages/notFound.json'
 
-export { settings, theme, navigation, footer, seo, home, showsPage, about, booking, contact, notFound }
+export { settings, theme, navigation, footer, seo, home, eventsPage, about, booking, contact, notFound }
 
 // Page ids used by the CMS page pickers (navigation links). Keep in step with .pages.yml.
 export const pagePaths: Record<string, string> = {
   home: '/',
-  shows: '/shows',
+  events: '/events',
   about: '/about',
   booking: '/book',
   contact: '/contact',
 }
 
-export type ShowStatus = 'onSale' | 'soldOut' | 'cancelled'
-export type Show = {
+export type EventStatus = 'onSale' | 'soldOut' | 'cancelled'
+export type Event = {
   slug: string
   title: string
   date: string // "yyyy-MM-ddTHH:mm", local time at the venue
   venue: string
   city: string
-  status: ShowStatus
+  status: EventStatus
   ticketUrl: string
   image: string
   description: string
   published: boolean
 }
 
-const files = import.meta.glob<Omit<Show, 'slug'>>('../content/shows/*.json', { eager: true, import: 'default' })
+const files = import.meta.glob<Omit<Event, 'slug'>>('../content/events/*.json', { eager: true, import: 'default' })
 
-export const shows: Show[] = Object.entries(files)
-  .map(([path, show]) => ({ ...show, slug: path.split('/').pop()!.replace(/\.json$/, '') }))
-  .filter((s) => s.published)
+export const events: Event[] = Object.entries(files)
+  .map(([path, event]) => ({ ...event, slug: path.split('/').pop()!.replace(/\.json$/, '') }))
+  .filter((event) => event.published)
   .sort((a, b) => a.date.localeCompare(b.date))
 
-export const upcomingShows = () => {
+export const upcomingEvents = () => {
   const now = new Date()
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-  return shows.filter((s) => s.date.slice(0, 10) >= today)
+  return events.filter((event) => event.date.slice(0, 10) >= today)
 }
 
-const parseShowDate = (date: string) => {
+const parseEventDate = (date: string) => {
   const [y, m, d, h = 0, min = 0] = date.split(/[-T:]/).map(Number)
   return new Date(y, m - 1, d, h, min)
 }
 
-export const formatShowDate = (date: string) =>
-  parseShowDate(date).toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'short' })
+export const formatEventDate = (date: string) =>
+  parseEventDate(date).toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'short' })
 
 // Pieces for the programme-style date column: "14", "Mar", "Sunday, 8:00 PM".
-export const showDateParts = (date: string) => {
-  const d = parseShowDate(date)
+export const eventDateParts = (date: string) => {
+  const d = parseEventDate(date)
   return {
     day: d.getDate(),
     month: d.toLocaleString(undefined, { month: 'short' }),

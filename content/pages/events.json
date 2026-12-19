@@ -3,7 +3,7 @@
   "intro": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
   "emptyText": "No performances are scheduled right now.",
   "bookLabel": "Buy tickets",
-  "backLabel": "All shows",
+  "backLabel": "All events",
   "statusLabels": {
     "soldOut": "Sold out",
     "cancelled": "Cancelled"

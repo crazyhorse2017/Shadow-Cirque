@@ -1,19 +1,19 @@
-import { showsPage, upcomingShows, useSeo } from '../content'
-import ShowCard from './ShowCard'
+import { eventsPage, upcomingEvents, useSeo } from '../content'
+import EventCard from './EventCard'
 
-export default function Shows() {
-  useSeo('shows')
-  const upcoming = upcomingShows()
+export default function Events() {
+  useSeo('events')
+  const upcoming = upcomingEvents()
   return (
     <section>
-      <h1>{showsPage.heading}</h1>
-      <p className="muted">{showsPage.intro}</p>
+      <h1>{eventsPage.heading}</h1>
+      <p className="muted">{eventsPage.intro}</p>
       {upcoming.length ? (
         <ol className="bill">
-          {upcoming.map((s) => <ShowCard key={s.slug} show={s} />)}
+          {upcoming.map((event) => <EventCard key={event.slug} event={event} />)}
         </ol>
       ) : (
-        <p>{showsPage.emptyText}</p>
+        <p>{eventsPage.emptyText}</p>
       )}
     </section>
   )

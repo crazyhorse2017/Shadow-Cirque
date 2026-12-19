@@ -1,8 +1,8 @@
 import { Link, NavLink, Route, Routes } from 'react-router-dom'
 import { footer, fillTokens, navigation, pagePaths, settings } from './content'
 import Home from './pages/Home'
-import Shows from './pages/Events'
-import ShowDetail from './pages/ShowDetail'
+import Events from './pages/Events'
+import EventDetails from './pages/EventDetails'
 import About from './pages/About'
 import Booking from './pages/Booking'
 import Contact from './pages/Contact'
@@ -28,8 +28,8 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/shows" element={<Shows />} />
-          <Route path="/shows/:slug" element={<ShowDetail />} />
+          <Route path="/events" element={<Events />} />
+          <Route path="/events/:slug" element={<EventDetails />} />
           <Route path="/about" element={<About />} />
           <Route path="/book" element={<Booking />} />
           <Route path="/contact" element={<Contact />} />

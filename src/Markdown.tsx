@@ -1,7 +1,7 @@
 import ReactMarkdown from 'react-markdown'
 import { Link } from 'react-router-dom'
 
-// Site paths (/shows) route in-app; everything else opens normally. Raw HTML is not rendered.
+// Site paths (/events) route in-app; everything else opens normally. Raw HTML is not rendered.
 export default function Markdown({ children }: { children: string }) {
   return (
     <ReactMarkdown

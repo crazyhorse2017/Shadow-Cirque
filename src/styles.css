@@ -72,7 +72,7 @@ p { text-wrap: pretty; }
 .hero h1 { font-size: clamp(2.6rem, 7vw, 4.5rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.022em; }
 .hero p { max-width: 34rem; margin: 0 auto 2rem; color: var(--muted-text); font-size: 1.2rem; }
 
-/* The bill: upcoming shows listed like performances in a programme */
+/* The bill: upcoming events listed like performances in a programme */
 .bill { list-style: none; padding: 0; margin: 1.5rem 0 2rem; border-top: 1px solid var(--border); }
 .bill-row {
   display: grid; grid-template-columns: 4.5rem 1fr auto; gap: 0.25rem 1.5rem; align-items: center;

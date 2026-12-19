@@ -1,5 +1,5 @@
 # Pages CMS config for the Shadow Cirque site (https://pagescms.org/docs/configuration/).
-# All visitor-facing wording, show listings and the colour palette are edited here.
+# All visitor-facing wording, event listings and the colour palette are edited here.
 # Layout, page addresses, the booking form's fields and the 10-ticket limit stay in code.
 # Edits go live after the site rebuilds from the main branch.
 
@@ -13,10 +13,10 @@ media:
     maxsize: 2MB
 
 content:
-  - name: shows
-    label: Shows
+  - name: events
+    label: Events
     type: collection
-    path: content/shows
+    path: content/events
     format: json
     filename: '{primary}.json'
     view:
@@ -28,15 +28,15 @@ content:
         order: asc
     fields:
       - name: title
-        label: Show title
+        label: Event title
         type: string
         required: true
-        description: Shown on the show card and as the heading of the show's own page.
+        description: Shown on the event card and as the heading of the event's own page.
       - name: date
         label: Date and time
         type: date
         required: true
-        description: Local time at the venue. Shows disappear from the site the day after this date.
+        description: Local time at the venue. Events disappear from the site the day after this date.
         options:
           time: true
           format: "yyyy-MM-dd'T'HH:mm"
@@ -49,7 +49,7 @@ content:
       - name: status
         label: Ticket status
         type: select
-        description: Only "On sale" shows get a "Buy tickets" button (when they have a ticket link); the others are stamped "sold out" or "cancelled".
+        description: Only "On sale" events get a "Buy tickets" button (when they have a ticket link); the others are stamped "sold out" or "cancelled".
         default: onSale
         options:
           values:
@@ -60,7 +60,7 @@ content:
         label: Ticket link
         type: string
         description: >-
-          Where "Buy tickets" goes, e.g. the show's Zeffy event page. Full address starting with https://.
+          Where "Buy tickets" goes, e.g. the event's Zeffy event page. Full address starting with https://.
           Leave empty to hide the button. Only shown while the ticket status is "On sale".
         pattern:
           regex: '^$|^https://\S+$'
@@ -68,19 +68,19 @@ content:
       - name: image
         label: Image
         type: image
-        description: Optional. Shown on the show's own page. WebP under 2 MB is best.
+        description: Optional. Shown on the event's own page. WebP under 2 MB is best.
         options:
           media: images
       - name: description
         label: Description
         type: rich-text
-        description: Shown on the show's own page.
+        description: Shown on the event's own page.
         options: { format: markdown, media: false }
       - name: published
         label: Published
         type: boolean
         default: true
-        description: Untick to hide the show from the site without deleting it.
+        description: Untick to hide the event from the site without deleting it.
 
   - name: website
     label: Website content
@@ -95,7 +95,7 @@ content:
           - name: siteName
             label: Site name
             type: string
-            description: Used in show page tab titles and read aloud by screen readers for the top-left logo.
+            description: Used in event page tab titles and read aloud by screen readers for the top-left logo.
           - name: brandText
             label: Logo text
             type: string
@@ -157,7 +157,7 @@ content:
             type: object
             description: >-
               Loaded from Google Fonts (https://fonts.google.com). Each font becomes var(--font-<name>) in the code.
-              The site uses "display" (logo, headings, show titles, cast names) and "body" (everything else): renaming or deleting
+              The site uses "display" (logo, headings, event titles, cast names) and "body" (everything else): renaming or deleting
               those falls back to plain system fonts. Add more and use them in code.
             list:
               collapsible:
@@ -216,7 +216,7 @@ content:
                 options:
                   values:
                     - { value: home, label: Home }
-                    - { value: shows, label: Shows }
+                    - { value: events, label: Events }
                     - { value: gallery, label: Gallery }
                     - { value: about, label: About }
                     - { value: booking, label: Booking }
@@ -273,7 +273,7 @@ content:
                 label: Search result description
                 type: text
                 description: Shown under the title in search results. About 110–160 characters.
-          - name: shows
+          - name: events
             label: Events page
             type: object
             fields:
@@ -366,43 +366,43 @@ content:
               - name: buttonLabel
                 label: Button text
                 type: string
-                description: The button goes to the Shows page.
+                description: The button goes to the Events page.
           - name: intro
             label: Introduction
             type: rich-text
             description: Shown under the top banner.
             options: { format: markdown, media: false }
           - name: upcomingHeading
-            label: Upcoming shows heading
+            label: Upcoming events heading
             type: string
-            description: Above the next three shows. The section is hidden when there are no upcoming shows.
+            description: Above the next three events. The section is hidden when there are no upcoming events.
           - name: viewAllLabel
-            label: "\"All shows\" link text"
+            label: "\"All events\" link text"
             type: string
 
-      - name: pageShows
-        label: "Page: Shows"
+      - name: pageEvents
+        label: "Page: Events"
         type: file
-        path: content/pages/shows.json
+        path: content/pages/events.json
         operations: false
         fields:
           - { name: heading, label: Heading, type: string }
           - { name: intro, label: Text under the heading, type: text }
           - name: emptyText
-            label: Text when no shows are listed
+            label: Text when no events are listed
             type: text
           - name: bookLabel
             label: Book button text
             type: string
-            description: In the list of shows and on each show's page, for shows on sale that have a ticket link.
+            description: In the list of events and on each event's page, for events on sale that have a ticket link.
           - name: backLabel
-            label: "\"Back to shows\" link text"
+            label: "\"Back to events\" link text"
             type: string
-            description: At the top of each show's own page.
+            description: At the top of each event's own page.
           - name: statusLabels
             label: Ticket status stamps
             type: object
-            description: Stamped in place of the book button when a show can't be booked.
+            description: Stamped in place of the book button when an event can't be booked.
             fields:
               - { name: soldOut, label: Sold out, type: string }
               - { name: cancelled, label: Cancelled, type: string }
