@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import galleryData from '../data/gallery.json';
-import { useSeo } from '../content'
+import { useSeo } from '../content';
 
 export interface GalleryItem {
   title: string;
@@ -27,15 +27,21 @@ export interface GalleryProps {
   theme?: GalleryTheme;
 }
 
-// 2. Hyperbolic Curve & Virtualization Settings (exact values from your code)
+// 2. Hyperbolic Curve & Virtualization Settings
 const VISIBLE_SLOTS = 13;
 const CARD_SPACING = 310;
-const HYPERBOLA_A = 420;      // was 260 (+160)
-const HYPERBOLA_B = 650;      // was 950 (-300)
-const CURVE_STRENGTH = 1.1;   // was 0.75 (+0.35)
+const HYPERBOLA_A = 420;
+const HYPERBOLA_B = 650;
+const CURVE_STRENGTH = 1.1;
 const FRICTION = 0.93;
 const DRAG_SENSITIVITY = 1.15;
 const WHEEL_SENSITIVITY = 0.65;
+
+// Keyboard rotation & snap settings
+const HOLD_THRESHOLD_MS = 180;
+const HOLD_MAX_SPEED = 14;        // px per frame while holding arrow key
+const HOLD_ACCEL = 0.08;          // ramp-up smoothness
+const SNAP_EASE = 0.14;           // smooth settle to nearest/target slot
 
 function mod(n: number, m: number) {
   return ((n % m) + m) % m;
@@ -46,7 +52,7 @@ export default function Gallery({
   hudText = galleryData.hudText,
   theme = {},
 }: Partial<GalleryProps>) {
-  useSeo('gallery')
+  useSeo('gallery');
   const stageRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
   const backdropRef = useRef<HTMLDivElement | null>(null);
@@ -72,17 +78,35 @@ export default function Gallery({
 
     if (!stage || !ring || !backdrop || !closeBtn || items.length === 0) return;
 
-    // Clear any previously mounted pool nodes on hot-reload / prop change
     ring.innerHTML = '';
 
     let scrollOffset = 0;
     let velocity = 0;
+    let targetOffset: number | null = null;
     let isDragging = false;
     let lastX = 0;
     let dragDistance = 0;
     let activeLightboxCard: HTMLDivElement | null = null;
     let activeClone: HTMLDivElement | null = null;
     let rafId = 0;
+
+    // Arrow-key state
+    let heldDir: -1 | 0 | 1 = 0;
+    let holdTimer: ReturnType<typeof setTimeout> | null = null;
+    let isHoldingKey = false;
+
+    const clearHoldTimer = () => {
+      if (holdTimer !== null) {
+        clearTimeout(holdTimer);
+        holdTimer = null;
+      }
+    };
+
+    const snapToNearest = () => {
+      const nearestSlot = Math.round(scrollOffset / CARD_SPACING);
+      targetOffset = nearestSlot * CARD_SPACING;
+      velocity = 0;
+    };
 
     // 3. Create Pooled Card Elements
     const cardPool: { el: HTMLDivElement; currentDataIndex: number }[] = [];
@@ -102,7 +126,24 @@ export default function Gallery({
 
     // 4. Render Loop
     const updateGallery = () => {
-      if (!isDragging && Math.abs(velocity) > 0.001) {
+      if (isHoldingKey && heldDir !== 0) {
+        // Continuous smooth wheel rotation while ArrowLeft / ArrowRight is held
+        targetOffset = null;
+        const targetSpeed = heldDir * HOLD_MAX_SPEED;
+        velocity += (targetSpeed - velocity) * HOLD_ACCEL;
+        scrollOffset += velocity;
+      } else if (targetOffset !== null) {
+        // Smooth eased snap for single arrow press or post-hold release
+        const diff = targetOffset - scrollOffset;
+        if (Math.abs(diff) < 0.35) {
+          scrollOffset = targetOffset;
+          targetOffset = null;
+          velocity = 0;
+        } else {
+          scrollOffset += diff * SNAP_EASE;
+          velocity = 0;
+        }
+      } else if (!isDragging && Math.abs(velocity) > 0.001) {
         scrollOffset += velocity;
         velocity *= FRICTION;
       } else if (!isDragging) {
@@ -155,9 +196,12 @@ export default function Gallery({
       rafId = requestAnimationFrame(updateGallery);
     };
 
-    // 5. Pointer Drag Controls (natural cursor direction)
+    // 5. Pointer Drag Controls
     const onPointerDown = (e: PointerEvent) => {
       if (activeClone) return;
+      targetOffset = null;
+      isHoldingKey = false;
+      clearHoldTimer();
       isDragging = true;
       lastX = e.clientX;
       dragDistance = 0;
@@ -178,10 +222,13 @@ export default function Gallery({
       isDragging = false;
     };
 
-    // 6. Scroll Wheel Controls
+    // 6. Scroll Wheel Controls (scoped strictly to the stage container)
     const onWheel = (e: WheelEvent) => {
       if (activeClone) return;
+      // Only intercepts wheel events inside .stage; outside scrolls the page normally
       e.preventDefault();
+      e.stopPropagation();
+      targetOffset = null;
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       velocity += delta * WHEEL_SENSITIVITY * 0.15;
     };
@@ -217,7 +264,6 @@ export default function Gallery({
       document.body.appendChild(clone);
       activeClone = clone;
 
-      // Force browser reflow before transitioning
       clone.getBoundingClientRect();
 
       const targetWidth = Math.min(window.innerWidth * 0.84, 920);
@@ -262,8 +308,71 @@ export default function Gallery({
       }, 480);
     };
 
+    // 9. Keyboard Controls (ArrowLeft / ArrowRight only; ArrowUp / ArrowDown scroll page normally)
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeLightbox();
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+
+      if (e.key === 'Escape') {
+        closeLightbox();
+        return;
+      }
+
+      if (activeClone || isTyping) return;
+
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (e.repeat) return; // handled by holdTimer + rAF loop
+
+        heldDir = e.key === 'ArrowRight' ? 1 : -1;
+        isHoldingKey = false;
+        clearHoldTimer();
+
+        holdTimer = setTimeout(() => {
+          isHoldingKey = true;
+          targetOffset = null;
+        }, HOLD_THRESHOLD_MS);
+      }
+      // ArrowUp and ArrowDown are deliberately untouched so the page scrolls normally
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+
+      const releasedDir = e.key === 'ArrowRight' ? 1 : -1;
+      if (releasedDir !== heldDir) return;
+
+      clearHoldTimer();
+
+      if (isHoldingKey) {
+        // Released after a hold -> snap smoothly to closest gallery item
+        isHoldingKey = false;
+        heldDir = 0;
+        snapToNearest();
+      } else {
+        // Quick tap -> advance exactly one item smoothly
+        const baseSlot =
+          targetOffset !== null
+            ? Math.round(targetOffset / CARD_SPACING)
+            : Math.round(scrollOffset / CARD_SPACING);
+        targetOffset = (baseSlot + releasedDir) * CARD_SPACING;
+        velocity = 0;
+        heldDir = 0;
+      }
+    };
+
+    const onWindowBlur = () => {
+      clearHoldTimer();
+      if (isHoldingKey) {
+        isHoldingKey = false;
+        heldDir = 0;
+        snapToNearest();
+      }
     };
 
     stage.addEventListener('pointerdown', onPointerDown);
@@ -274,11 +383,14 @@ export default function Gallery({
     closeBtn.addEventListener('click', closeLightbox);
     backdrop.addEventListener('click', closeLightbox);
     window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onWindowBlur);
 
     rafId = requestAnimationFrame(updateGallery);
 
     return () => {
       cancelAnimationFrame(rafId);
+      clearHoldTimer();
       stage.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
@@ -287,6 +399,8 @@ export default function Gallery({
       closeBtn.removeEventListener('click', closeLightbox);
       backdrop.removeEventListener('click', closeLightbox);
       window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onWindowBlur);
       if (activeClone) {
         activeClone.remove();
       }
@@ -311,13 +425,17 @@ export default function Gallery({
       }
     >
       <style>{`
+        /* Seamless, invisible container that isolates wheel scrolling without visible edges */
         .gallery-wrapper {
           box-sizing: border-box;
           margin: 0 auto;
           padding: 0;
           min-width: 0;
           user-select: none;
-          background-color: var(--color-bg);
+          background: transparent;
+          border: none;
+          box-shadow: none;
+          outline: none;
           color: var(--color-primary-text);
           font-family: var(--font-body);
           overflow: hidden;
@@ -333,12 +451,12 @@ export default function Gallery({
           z-index: 0;
           pointer-events: none;
           background: radial-gradient(
-            ellipse 76% 84% at 50% 50%,
+            ellipse 72% 78% at 50% 50%,
             color-mix(in srgb, var(--spotlight, #F5E3B3) 10%, transparent) 0%,
-            color-mix(in srgb, var(--spotlight, #F5E3B3) 4%, transparent) 55%,
-            transparent 100%
+            color-mix(in srgb, var(--spotlight, #F5E3B3) 3%, transparent) 52%,
+            transparent 85%
           );
-          filter: blur(18px);
+          filter: blur(22px);
           opacity: 0.72;
         }
 
@@ -370,6 +488,22 @@ export default function Gallery({
           justify-content: center;
           cursor: grab;
           overflow: hidden;
+          background: transparent;
+          overscroll-behavior: contain;
+          -webkit-mask-image: linear-gradient(
+            to bottom,
+            transparent 0%,
+            black 10%,
+            black 90%,
+            transparent 100%
+          );
+          mask-image: linear-gradient(
+            to bottom,
+            transparent 0%,
+            black 10%,
+            black 90%,
+            transparent 100%
+          );
         }
 
         .stage:active {
