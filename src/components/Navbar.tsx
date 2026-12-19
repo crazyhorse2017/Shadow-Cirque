@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
-import navbarData from "../data/navbar.json"; // adjust path to match your repo
-import themeData from "../data/theme.json";   // adjust path to match your repo
+import navbarData from "../../content/site/navigation.json";
+import themeData from "../../content/site/theme.json";
 import "./Navbar.css";
 
 interface NavItem {
