@@ -217,6 +217,7 @@ content:
                   values:
                     - { value: home, label: Home }
                     - { value: shows, label: Shows }
+                    - { value: gallery, label: Gallery }
                     - { value: about, label: About }
                     - { value: booking, label: Booking }
                     - { value: contact, label: Contact }
@@ -405,6 +406,35 @@ content:
             fields:
               - { name: soldOut, label: Sold out, type: string }
               - { name: cancelled, label: Cancelled, type: string }
+
+      - name: pageGallery
+        label: "Page: Gallery"
+        type: file
+        path: content/pages/gallery.json
+        operations: false
+        fields:
+          - name: hudText
+            label: HUD hint text
+            type: string
+            default: "Drag or Scroll to Turn • Click Item to Inspect"
+            description: Shown subtly at the bottom of the gallery screen.
+          - name: items
+            label: Gallery items
+            type: object
+            description: Shown in the interactive 3D ring gallery.
+            list:
+              collapsible:
+                collapsed: true
+                summary: '{fields.title}'
+            fields:
+              - { name: title, label: Title, type: string, required: true }
+              - { name: sub, label: Subtitle, type: string }
+              - { name: desc, label: Description, type: text }
+              - name: img
+                label: Image
+                type: image
+                required: true
+                options: { media: images }
 
       - name: pageAbout
         label: "Page: About"
