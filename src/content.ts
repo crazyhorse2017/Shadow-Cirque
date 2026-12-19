@@ -26,6 +26,8 @@ export type CustomPage = {
   title: string
   slug?: string
   description?: string
+  seoTitle?: string
+  seoDescription?: string
   body: string
 }
 
@@ -53,6 +55,8 @@ export type Event = {
   ticketUrl: string
   image: string
   description: string
+  seoTitle?: string
+  seoDescription?: string
   published: boolean
 }
 

@@ -38,6 +38,14 @@ content:
       - name: description
         label: Description
         type: string
+      - name: seoTitle
+        label: SEO title
+        type: string
+        description: Optional title for the browser tab and search results. Defaults to the page title.
+      - name: seoDescription
+        label: SEO description
+        type: text
+        description: Optional search-result description. Defaults to the page description.
       - name: body
         label: Body
         type: rich-text
@@ -106,6 +114,14 @@ content:
         type: rich-text
         description: Shown on the event's own page.
         options: { format: markdown, media: false }
+      - name: seoTitle
+        label: SEO title
+        type: string
+        description: Optional title for the browser tab and search results. Defaults to the event title and site name.
+      - name: seoDescription
+        label: SEO description
+        type: text
+        description: Optional description for search results. Defaults to the event description.
       - name: published
         label: Published
         type: boolean

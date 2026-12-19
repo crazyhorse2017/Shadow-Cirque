@@ -7,7 +7,9 @@ import NotFound from './NotFound'
 export default function EventDetails() {
   const event = events.find((item) => item.slug === useParams().slug)
   useEffect(() => {
-    if (event) document.title = `${event.title} — ${settings.siteName}`
+    if (!event) return
+    document.title = event.seoTitle?.trim() || `${event.title} — ${settings.siteName}`
+    document.querySelector('meta[name="description"]')?.setAttribute('content', event.seoDescription?.trim() || event.description)
   }, [event])
   if (!event) return <NotFound />
   return (

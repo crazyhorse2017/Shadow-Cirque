@@ -10,8 +10,8 @@ export default function CustomPage() {
 
   useEffect(() => {
     if (!page) return
-    document.title = page.title
-    document.querySelector('meta[name="description"]')?.setAttribute('content', page.description ?? '')
+    document.title = page.seoTitle?.trim() || page.title
+    document.querySelector('meta[name="description"]')?.setAttribute('content', page.seoDescription?.trim() || page.description || '')
   }, [page])
 
   if (!page) return <NotFound />
