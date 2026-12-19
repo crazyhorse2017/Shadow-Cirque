@@ -187,6 +187,7 @@
 
 .scf-cta-btn {
   position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -216,6 +217,7 @@
   transform: scaleY(0);
   transform-origin: bottom;
   transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
   z-index: 0;
 }
 
