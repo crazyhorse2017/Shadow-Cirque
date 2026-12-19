@@ -11,8 +11,6 @@ import NotFound from './pages/NotFound'
 import Gallery from './pages/Gallery'
 import Markdown from './Markdown'
 import CustomPage from './pages/CustomPage'
-import navbarData from "../../content/site/navigation.json";
-import themeData from "../../content/site/theme.json";
 
 export default function App() {
   return (
