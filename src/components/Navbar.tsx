@@ -50,19 +50,17 @@ export default function Navbar() {
               const isCta = item.style === "cta";
               const href = getHref(item);
               const isExternal = /^https?:\/\//.test(href);
-              const navKey = (item.page || item.label).toLowerCase();
 
               if (isExternal) {
                 return (
-                  <li key={item.label} className={isCta ? "scf-booking-item" : ""}>
+                  <li key={item.label} className={isCta ? "scf-cta-item" : ""}>
                     <a
                       href={href}
                       target="_blank"
                       rel="noreferrer"
-                      data-nav={navKey}
-                      className={isCta ? "scf-booking-btn" : "scf-link"}
+                      className={isCta ? "scf-cta-btn" : "scf-link"}
                     >
-                      <span className={isCta ? "scf-booking-label" : "scf-link-label"}>
+                      <span className={isCta ? "scf-cta-label" : "scf-link-label"}>
                         {item.label}
                       </span>
                     </a>
@@ -71,18 +69,17 @@ export default function Navbar() {
               }
 
               return (
-                <li key={item.page || item.label} className={isCta ? "scf-booking-item" : ""}>
+                <li key={item.page || item.label} className={isCta ? "scf-cta-item" : ""}>
                   <NavLink
                     to={href}
                     end={item.page === "home"}
-                    data-nav={navKey}
                     className={({ isActive }) =>
                       isCta
-                        ? `scf-booking-btn ${isActive ? "is-active" : ""}`
+                        ? `scf-cta-btn ${isActive ? "is-active" : ""}`
                         : `scf-link ${isActive ? "is-active" : ""}`
                     }
                   >
-                    <span className={isCta ? "scf-booking-label" : "scf-link-label"}>
+                    <span className={isCta ? "scf-cta-label" : "scf-link-label"}>
                       {item.label}
                     </span>
                   </NavLink>
