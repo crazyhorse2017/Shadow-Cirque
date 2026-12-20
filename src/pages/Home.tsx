@@ -12,6 +12,19 @@ export default function Home() {
   const heroTrackRef = useRef<HTMLDivElement>(null)
   const [progress, setProgress] = useState(0)
 
+  // Prevent horizontal scrollbar caused by full-bleed 100vw breakout
+  // (uses clip instead of hidden so position: sticky continues to work)
+  useEffect(() => {
+    const prevHtmlOverflow = document.documentElement.style.overflowX
+    const prevBodyOverflow = document.body.style.overflowX
+    document.documentElement.style.overflowX = 'clip'
+    document.body.style.overflowX = 'clip'
+    return () => {
+      document.documentElement.style.overflowX = prevHtmlOverflow
+      document.body.style.overflowX = prevBodyOverflow
+    }
+  }, [])
+
   useEffect(() => {
     if (!hasHeroImage) return
 
@@ -34,6 +47,22 @@ export default function Home() {
       window.removeEventListener('resize', handleScroll)
     }
   }, [hasHeroImage])
+
+  // Split "Foundation" onto its own second line if present in the heading
+  const renderHeading = (heading: string) => {
+    const match = heading.match(/^(.*?)\s+(Foundation)$/i)
+    if (!match) {
+      return heading
+    }
+    return (
+      <>
+        <span style={{ display: 'block', color: '#ffffff' }}>{match[1]}</span>
+        <span style={{ display: 'block', color: 'rgba(255, 255, 255, 0.72)' }}>
+          {match[2]}
+        </span>
+      </>
+    )
+  }
 
   // Animation curve: slides & fades in from 0% -> 65% of the sticky scroll distance
   const reveal = Math.min(1, progress / 0.65)
@@ -112,12 +141,13 @@ export default function Home() {
             >
               <h1
                 style={{
-                  maxWidth: '14ch',
+                  fontSize: 'clamp(1.9rem, 3.6vw, 3.25rem)',
+                  lineHeight: 1.08,
                   margin: '0 0 0.75rem',
                   textShadow: '0 4px 24px rgba(0, 0, 0, 0.85)',
                 }}
               >
-                {home.hero.heading}
+                {renderHeading(home.hero.heading)}
               </h1>
               {home.hero.subheading && (
                 <p
