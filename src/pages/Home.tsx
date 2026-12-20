@@ -35,10 +35,9 @@ export default function Home() {
     }
   }, [hasHeroImage])
 
-  // Animation curve: fades & rises from 0% -> 65% of the sticky scroll distance
+  // Animation curve: slides & fades in from 0% -> 65% of the sticky scroll distance
   const reveal = Math.min(1, progress / 0.65)
   const eased = 1 - Math.pow(1 - reveal, 3) // smooth ease-out
-  const overlayOpacity = eased * 0.92
   const textTranslateY = (1 - eased) * 80 // rises 80px from bottom
 
   return (
@@ -51,7 +50,7 @@ export default function Home() {
             width: '100vw',
             marginLeft: 'calc(50% - 50vw)',
             marginTop: '-3rem', // match your <main> top padding if needed
-            height: '220vh', // adjust for slower (260vh) or faster (180vh) scroll
+            height: '220vh',
           }}
         >
           <section
@@ -68,7 +67,7 @@ export default function Home() {
               background: 'var(--bg)',
             }}
           >
-            {/* Full-bleed background image */}
+            {/* Full-bleed background image — stays crisp with no fade overlay */}
             <img
               src={home.hero.image}
               alt=""
@@ -79,17 +78,6 @@ export default function Home() {
                 height: '100%',
                 objectFit: 'cover',
                 objectPosition: 'center top',
-              }}
-            />
-
-            {/* Fade-to-black scrim driven by scroll */}
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                background: 'var(--bg)',
-                opacity: overlayOpacity,
-                pointerEvents: 'none',
               }}
             />
 
@@ -106,17 +94,17 @@ export default function Home() {
               }}
             />
 
-            {/* Title + CTA rising up from the bottom */}
+            {/* Title + CTA positioned in the dark right side, rising from the bottom */}
             <div
               style={{
                 position: 'absolute',
                 inset: 0,
                 display: 'flex',
                 flexDirection: 'column',
-                alignItems: 'center',
+                alignItems: 'flex-end',
                 justifyContent: 'center',
-                textAlign: 'center',
-                padding: '1.5rem',
+                textAlign: 'right',
+                padding: '1.5rem clamp(1.5rem, 6vw, 6rem)',
                 opacity: eased,
                 transform: `translateY(${textTranslateY}px)`,
                 willChange: 'transform, opacity',
@@ -124,18 +112,28 @@ export default function Home() {
             >
               <h1
                 style={{
-                  maxWidth: '16ch',
-                  margin: '0 auto 0.75rem',
+                  maxWidth: '14ch',
+                  margin: '0 0 0.75rem',
+                  textShadow: '0 4px 24px rgba(0, 0, 0, 0.85)',
                 }}
               >
                 {home.hero.heading}
               </h1>
-              {home.hero.subheading && <p>{home.hero.subheading}</p>}
+              {home.hero.subheading && (
+                <p
+                  style={{
+                    maxWidth: '34ch',
+                    margin: '0 0 1rem',
+                    textShadow: '0 2px 12px rgba(0, 0, 0, 0.85)',
+                  }}
+                >
+                  {home.hero.subheading}
+                </p>
+              )}
               <Link
                 className="button"
                 to="/events"
                 style={{
-                  marginTop: '0.75rem',
                   pointerEvents: eased > 0.25 ? 'auto' : 'none',
                 }}
               >
