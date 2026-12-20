@@ -1,11 +1,11 @@
 {
-  "title": "Lorem Ipsum",
+  "title": "Test Event #1",
   "date": "2027-03-14T20:00",
-  "venue": "Dolor Sit Amet",
-  "city": "Consectetur",
+  "venue": "Capital One Arena",
+  "city": "Washington, D.C.",
   "status": "onSale",
   "ticketUrl": "https://example.com",
   "image": "",
-  "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.\n\nUt enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+  "description": "Capital One Arena is so goated",
   "published": true
 }
