@@ -46,11 +46,24 @@ export default function Home() {
                 justifyContent: 'center',
                 textAlign: 'center',
                 padding: '1.5rem',
+                background: 'rgba(0, 0, 0, 0.35)',
               }}
             >
-              <h1>{home.hero.heading}</h1>
-              <p>{home.hero.subheading}</p>
-              <Link className="button" to="/events">
+              <h1
+                style={{
+                  maxWidth: '16ch',
+                  margin: '0 auto 0.75rem',
+                  textShadow: '0 4px 20px rgba(0, 0, 0, 0.75)',
+                }}
+              >
+                {home.hero.heading}
+              </h1>
+              {home.hero.subheading && (
+                <p style={{ textShadow: '0 2px 12px rgba(0, 0, 0, 0.75)' }}>
+                  {home.hero.subheading}
+                </p>
+              )}
+              <Link className="button" to="/events" style={{ marginTop: '0.75rem' }}>
                 {home.hero.buttonLabel}
               </Link>
             </div>
