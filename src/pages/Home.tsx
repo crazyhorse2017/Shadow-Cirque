@@ -189,7 +189,7 @@ export default function Home() {
                 </p>
               )}
               <Link
-                className="button"
+                className="button home-cta-primary"
                 to="/events"
                 style={{
                   pointerEvents: eased > 0.25 ? 'auto' : 'none',
@@ -204,7 +204,7 @@ export default function Home() {
         <section className="hero stage">
           <h1>{home.hero.heading}</h1>
           <p>{home.hero.subheading}</p>
-          <Link className="button" to="/events">
+          <Link className="button home-cta-primary" to="/events">
             {home.hero.buttonLabel}
           </Link>
         </section>
@@ -231,23 +231,10 @@ export default function Home() {
               There are no upcoming events.
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.9rem' }}>
-              <Link className="button" to="/gallery">
+              <Link className="button home-cta-primary" to="/gallery">
                 View gallery
               </Link>
-              <Link
-                to="/events"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: '0.6rem 1.25rem',
-                  border: '1px solid var(--border, #2e2e30)',
-                  borderRadius: '4px',
-                  color: 'var(--primary-text, #fffdf0)',
-                  textDecoration: 'none',
-                  background: 'transparent',
-                }}
-              >
+              <Link className="home-cta-secondary" to="/events">
                 Past events
               </Link>
             </div>
