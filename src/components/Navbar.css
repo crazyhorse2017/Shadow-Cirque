@@ -40,6 +40,13 @@
   text-decoration: none;
   padding: 0.4rem 0;
   flex-shrink: 0;
+  opacity: var(--scf-nav-progress, 0);
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.scf-header.is-scrolled .scf-brand {
+  pointer-events: auto;
 }
 
 .scf-monogram {
