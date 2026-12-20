@@ -54,21 +54,62 @@ export default function App() {
         </Routes>
       </main>
       {!isGallery && (
-        <footer className="site-footer">
-          <Markdown>{footer.text}</Markdown>
-          <ul className="socials">
-            {footer.socials.map((s) => (
-              <li key={s.url + s.label}>
-                <a href={s.url} rel="noopener">{s.label}</a>
-              </li>
-            ))}
-          </ul>
-          <p className="muted">
-            {fillTokens(footer.copyright, {
-              year: new Date().getFullYear(),
-              siteName: settings.siteName,
-            })}
-          </p>
+        <footer
+          className="site-footer"
+          style={{
+            padding: '1.15rem 2rem',
+            marginTop: '3rem',
+          }}
+        >
+          <div
+            style={{
+              maxWidth: '1280px',
+              margin: '0 auto',
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '0.75rem 2rem',
+            }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+              <p className="muted" style={{ margin: 0, textAlign: 'left' }}>
+                {fillTokens(footer.copyright, {
+                  year: new Date().getFullYear(),
+                  siteName: settings.siteName,
+                })}
+              </p>
+              {footer.text?.trim() && <Markdown>{footer.text}</Markdown>}
+            </div>
+
+            {footer.socials.length > 0 && (
+              <ul
+                className="socials"
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'flex-end',
+                  listStyle: 'none',
+                  margin: 0,
+                  padding: 0,
+                  gap: '0.5rem 1.5rem',
+                }}
+              >
+                {footer.socials.map((s) => (
+                  <li key={s.url + s.label} style={{ margin: 0 }}>
+                    <a
+                      href={s.url}
+                      rel="noopener"
+                      style={{ whiteSpace: 'nowrap', textDecoration: 'none' }}
+                    >
+                      {s.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </footer>
       )}
     </>
