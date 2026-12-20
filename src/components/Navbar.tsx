@@ -19,13 +19,30 @@ const getHref = (item: NavItem) => {
   return `/${item.page}`;
 };
 
+// Distance in px over which the navbar fades from transparent to solid
+const FADE_DISTANCE = 260;
+
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const { pathname } = useLocation();
 
   // Auto-close mobile menu when route changes
   useEffect(() => {
     setMenuOpen(false);
+  }, [pathname]);
+
+  // Smoothly track scroll progress from 0 (top) to 1 (solid)
+  useEffect(() => {
+    const handleScroll = () => {
+      const raw = Math.min(1, Math.max(0, window.scrollY / FADE_DISTANCE));
+      const eased = 1 - Math.pow(1 - raw, 3); // same ease-out curve as Home.tsx
+      setScrollProgress(eased);
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
   }, [pathname]);
 
   const { brand, links } = navbarData as {
@@ -38,17 +55,27 @@ export default function Navbar() {
   };
 
   const navTheme = themeData.navbar ?? {};
+  const effectiveProgress = menuOpen ? 1 : scrollProgress;
+
   const cssVars = {
     "--scf-nav-height": navTheme.height ?? "76px",
     "--scf-nav-max-width": navTheme.maxWidth ?? "1280px",
     "--scf-link-px": navTheme.linkPaddingX ?? "1.05rem",
     "--scf-link-py": navTheme.linkPaddingY ?? "0.65rem",
+    "--scf-nav-progress": effectiveProgress.toFixed(3),
   } as React.CSSProperties;
 
   return (
-    <header className="scf-header" style={cssVars}>
+    <header
+      className={`scf-header ${effectiveProgress > 0.05 ? "is-scrolled" : ""}`}
+      style={cssVars}
+    >
       <div className="scf-nav-inner">
-        <NavLink to="/" className="scf-brand" aria-label={`${brand.title} ${brand.subtitle} Home`}>
+        <NavLink
+          to="/"
+          className="scf-brand"
+          aria-label={`${brand.title} ${brand.subtitle} Home`}
+        >
           {logo ? (
             <img
               src={logo}
@@ -108,7 +135,10 @@ export default function Navbar() {
               }
 
               return (
-                <li key={item.page || item.label} className={isCta ? "scf-cta-item" : ""}>
+                <li
+                  key={item.page || item.label}
+                  className={isCta ? "scf-cta-item" : ""}
+                >
                   <NavLink
                     to={href}
                     end={item.page === "home"}
