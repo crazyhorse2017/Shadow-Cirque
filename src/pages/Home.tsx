@@ -18,6 +18,8 @@ export default function Home() {
                 position: 'relative',
                 width: '100vw',
                 marginLeft: 'calc(50% - 50vw)',
+                marginTop: '-3rem', // adjusts for main container's top padding
+                height: 'clamp(420px, calc(100svh - 80px), 850px)',
                 padding: 0,
                 borderRadius: 0,
                 overflow: 'hidden',
@@ -33,7 +35,9 @@ export default function Home() {
               style={{
                 display: 'block',
                 width: '100%',
-                height: 'auto',
+                height: '100%',
+                objectFit: 'cover',
+                objectPosition: 'center top',
               }}
             />
             <div
@@ -46,7 +50,8 @@ export default function Home() {
                 justifyContent: 'center',
                 textAlign: 'center',
                 padding: '1.5rem',
-                background: 'rgba(0, 0, 0, 0.35)',
+                background:
+                  'linear-gradient(to bottom, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.35) 60%, var(--bg) 100%)',
               }}
             >
               <h1
