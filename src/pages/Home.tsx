@@ -4,9 +4,37 @@ import { home, upcomingEvents, useSeo } from '../content'
 import Markdown from '../Markdown'
 import EventCard from './EventCard'
 
+function isTodayOrFuture(event: { date?: string; startDate?: string }) {
+  const raw = event.date ?? event.startDate
+  if (!raw) return false
+
+  // Parse YYYY-MM-DD as local midnight to avoid UTC off-by-one shifts
+  const dateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw.trim())
+  const eventDate = dateOnlyMatch
+    ? new Date(
+        Number(dateOnlyMatch[1]),
+        Number(dateOnlyMatch[2]) - 1,
+        Number(dateOnlyMatch[3])
+      )
+    : new Date(raw)
+
+  if (Number.isNaN(eventDate.getTime())) return false
+
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+
+  const eventDay = new Date(eventDate)
+  eventDay.setHours(0, 0, 0, 0)
+
+  return eventDay >= today
+}
+
 export default function Home() {
   useSeo('home')
-  const upcoming = upcomingEvents().slice(0, 3)
+  const upcoming = upcomingEvents()
+    .filter((event) => isTodayOrFuture(event))
+    .slice(0, 3)
+
   const hasHeroImage = Boolean(home.hero.image?.trim())
 
   const heroTrackRef = useRef<HTMLDivElement>(null)
@@ -185,17 +213,47 @@ export default function Home() {
       <section className="prose">
         <Markdown>{home.intro}</Markdown>
       </section>
-      {upcoming.length > 0 && (
-        <section>
-          <h2>{home.upcomingHeading}</h2>
-          <ol className="bill">
-            {upcoming.map((event) => (
-              <EventCard key={event.slug} event={event} />
-            ))}
-          </ol>
-          <Link to="/events">{home.viewAllLabel}</Link>
-        </section>
-      )}
+
+      <section>
+        <h2>{home.upcomingHeading}</h2>
+        {upcoming.length > 0 ? (
+          <>
+            <ol className="bill">
+              {upcoming.map((event) => (
+                <EventCard key={event.slug} event={event} />
+              ))}
+            </ol>
+            <Link to="/events">{home.viewAllLabel}</Link>
+          </>
+        ) : (
+          <div style={{ padding: '1rem 0 0.5rem' }}>
+            <p style={{ marginBottom: '1.25rem', color: 'var(--muted-text, #aba89c)' }}>
+              There are no upcoming events.
+            </p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.9rem' }}>
+              <Link className="button" to="/gallery">
+                View gallery
+              </Link>
+              <Link
+                to="/events"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '0.6rem 1.25rem',
+                  border: '1px solid var(--border, #2e2e30)',
+                  borderRadius: '4px',
+                  color: 'var(--primary-text, #fffdf0)',
+                  textDecoration: 'none',
+                  background: 'transparent',
+                }}
+              >
+                Past events
+              </Link>
+            </div>
+          </div>
+        )}
+      </section>
     </>
   )
 }
