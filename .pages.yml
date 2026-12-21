@@ -437,6 +437,8 @@ content:
             type: select
             options:
               values:
+                - glass-pill
+                - glass-glow
                 - curtain-spotlight
                 - underline
                 - glow
@@ -521,6 +523,30 @@ content:
               values:
                 - link
                 - cta
+          - name: hoverEffect
+            label: Individual hover effect (optional)
+            type: select
+            options:
+              values:
+                - ""
+                - glass-pill
+                - glass-glow
+                - curtain-spotlight
+                - underline
+                - glow
+                - pill-backdrop
+                - bracket-reveal
+                - double-line
+                - letter-spread
+                - dot-below
+                - side-fade
+                - curtain-fill-up
+                - sheen
+                - spotlight-sweep
+                - border-trace
+                - double-border
+                - blur-glow
+                - none
 
   - name: footer
     label: Footer
@@ -1063,4 +1089,3 @@ content:
         type: rich-text
       - name: backLabel
         type: string
-        
