@@ -181,7 +181,6 @@ content:
         label: Site settings
         type: file
         path: content/site/settings.json
-        operations: false
         fields:
           - name: siteName
             label: Site name
@@ -230,7 +229,6 @@ content:
         label: Design, Fonts & Motion
         type: file
         path: content/site/theme.json
-        operations: false
         fields:
           - name: colors
             label: Colours
@@ -581,7 +579,6 @@ content:
         label: Menu
         type: file
         path: content/site/navigation.json
-        operations: false
         fields:
           - name: brand
             label: Brand lockup
@@ -632,7 +629,6 @@ content:
         label: Footer
         type: file
         path: content/site/footer.json
-        operations: false
         fields:
           - name: text
             label: Footer text
@@ -686,7 +682,6 @@ content:
         label: Search engines and tab titles
         type: file
         path: content/site/seo.json
-        operations: false
         fields:
           - name: home
             label: Home page
@@ -747,7 +742,6 @@ content:
         label: "Page: Home"
         type: file
         path: content/pages/home.json
-        operations: false
         fields:
           - name: hero
             label: Top banner
@@ -806,7 +800,6 @@ content:
         label: "Page: Events"
         type: file
         path: content/pages/events.json
-        operations: false
         fields:
           - { name: heading, label: Heading, type: string }
           - { name: intro, label: Text under the heading, type: text }
@@ -832,7 +825,6 @@ content:
         label: "Page: Programs"
         type: file
         path: content/pages/programs.json
-        operations: false
         fields:
           - { name: heading, label: Heading, type: string }
           - name: intro
@@ -879,7 +871,6 @@ content:
         label: "Page: Donate"
         type: file
         path: content/pages/donate.json
-        operations: false
         fields:
           - { name: heading, label: Heading, type: string }
           - name: intro
@@ -912,7 +903,6 @@ content:
         label: "Page: Gallery"
         type: file
         path: src/data/gallery.json
-        operations: false
         fields:
           - name: hudText
             label: HUD hint text
@@ -954,7 +944,6 @@ content:
         label: "Page: About"
         type: file
         path: content/pages/about.json
-        operations: false
         fields:
           - { name: heading, label: Heading, type: string }
           - { name: mission, label: Mission statement, type: text }
@@ -1013,7 +1002,6 @@ content:
         label: "Page: Booking"
         type: file
         path: content/pages/booking.json
-        operations: false
         fields:
           - { name: heading, label: Heading, type: string }
           - name: intro
@@ -1103,7 +1091,6 @@ content:
         label: "Page: Contact"
         type: file
         path: content/pages/contact.json
-        operations: false
         fields:
           - { name: heading, label: Heading, type: string }
           - name: body
@@ -1156,7 +1143,6 @@ content:
         label: "Page: Not found"
         type: file
         path: content/pages/notFound.json
-        operations: false
         fields:
           - name: heading
             label: Heading
