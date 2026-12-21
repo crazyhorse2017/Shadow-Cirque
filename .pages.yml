@@ -914,14 +914,17 @@ content:
         path: src/data/gallery.json
         operations: false
         fields:
-          - { name: hudText, label: HUD hint text, type: string, default: "Drag or Scroll to Turn • Click Item to Inspect" }
+          - name: hudText
+            label: HUD hint text
+            type: string
+            default: "Drag or Scroll to Turn • Click Item to Inspect"
           - name: bulkImages
             label: Bulk upload photos (auto-separated)
             type: image
-            description: Select multiple photos at once. Each photo automatically becomes its own item in the gallery with no title, subtitle, or description required.
+            list: true
+            description: Add multiple photos at once. Each photo automatically becomes its own item in the gallery with no title, subtitle, or description required.
             options:
               media: images
-              multiple: true
           - name: items
             label: Gallery items (with optional captions)
             type: object
@@ -931,10 +934,21 @@ content:
                 collapsed: true
                 summary: '{fields.title}'
             fields:
-              - { name: img, label: Image, type: image, required: true, options: { media: images } }
-              - { name: title, label: Title (optional), type: string, required: false }
-              - { name: sub, label: Subtitle (optional), type: string, required: false }
-              - { name: desc, label: Description (optional), type: text, required: false }
+              - name: img
+                label: Image
+                type: image
+                required: true
+                options:
+                  media: images
+              - name: title
+                label: Title (optional)
+                type: string
+              - name: sub
+                label: Subtitle (optional)
+                type: string
+              - name: desc
+                label: Description (optional)
+                type: text
 
       - name: pageAbout
         label: "Page: About"
