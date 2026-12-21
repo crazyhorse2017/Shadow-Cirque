@@ -2,8 +2,11 @@
   "text": "",
   "socials": [
     {
-      "label": "Instagram",
+      "label": "",
       "url": "https://www.instagram.com/shadowcirque/"
+    },
+    {
+      "url": "shadowcirque@gmail.com"
     }
   ],
   "copyright": "© {year} The Shadow Cirque Foundation"
