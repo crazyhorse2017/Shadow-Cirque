@@ -1,9 +1,73 @@
 import { Link } from 'react-router-dom'
 import { eventDateParts, eventsPage, type Event } from '../content'
 
-// One line of the bill, like a performance listed in a printed programme.
+function isPastEvent(date: string) {
+  const now = new Date()
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  return date.slice(0, 10) < today
+}
+
+function formatPastDate(date: string) {
+  const [y, m, d] = date.split(/[-T:]/).map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
+}
+
 export default function EventCard({ event }: { event: Event }) {
+  const past = isPastEvent(event.date)
+
+  if (past) {
+    return (
+      <li
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'baseline',
+          justifyContent: 'space-between',
+          gap: '0.35rem 1.5rem',
+          padding: '0.9rem 0',
+          borderBottom: '1px solid var(--border)',
+          opacity: 0.72,
+        }}
+      >
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '0.35rem 0.9rem' }}>
+          <Link
+            to={`/events/${event.slug}`}
+            style={{
+              fontFamily: 'var(--font-display), Georgia, serif',
+              fontSize: '1.1rem',
+              color: 'var(--primary-text)',
+              textDecoration: 'none',
+            }}
+          >
+            {event.title}
+          </Link>
+          <span className="muted" style={{ fontSize: '0.92rem' }}>
+            {event.venue}, {event.city}
+          </span>
+        </div>
+
+        <time
+          dateTime={event.date}
+          className="muted"
+          style={{
+            fontSize: '0.88rem',
+            letterSpacing: '0.04em',
+            whiteSpace: 'nowrap',
+            fontVariantNumeric: 'lining-nums tabular-nums',
+          }}
+        >
+          {formatPastDate(event.date)}
+        </time>
+      </li>
+    )
+  }
+
   const { day, month, weekdayTime } = eventDateParts(event.date)
+
   return (
     <li className="bill-row">
       <time className="bill-date" dateTime={event.date}>
