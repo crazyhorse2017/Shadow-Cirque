@@ -6,6 +6,8 @@ import Home from './pages/Home'
 import Events from './pages/Events'
 import EventDetails from './pages/EventDetails'
 import About from './pages/About'
+import Programs from './pages/Programs'
+import Donate from './pages/Donate'
 import Booking from './pages/Booking'
 import Contact from './pages/Contact'
 import NotFound from './pages/NotFound'
@@ -315,6 +317,8 @@ export default function App() {
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/:slug" element={<CustomPage />} />
           <Route path="*" element={<NotFound />} />
+          <Route path="/programs" element={<Programs />} />
+          <Route path="/donate" element={<Donate />} />
         </Routes>
       </main>
       {!isGallery && (
@@ -344,6 +348,17 @@ export default function App() {
                     siteName: settings.siteName,
                   })}
                 </p>
+                {(() => {
+                  const np = (settings as { nonprofit?: { statusText?: string; ein?: string } }).nonprofit
+                  const line = [np?.statusText?.trim(), np?.ein?.trim() ? `EIN: ${np.ein.trim()}` : '']
+                  .filter(Boolean)
+                  .join(' · ')
+                  return line ? (
+                  <p className="muted" style={{ margin: 0, fontSize: '0.85rem', textAlign: 'left' }}>
+                    {line}
+                    </p>
+                    ) : null
+                    })()}
                 {legalLinks.length > 0 && (
                   <nav aria-label="Legal" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.9rem' }}>
                     {legalLinks.map((link) => (

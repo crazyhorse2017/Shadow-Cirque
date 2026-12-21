@@ -6,16 +6,34 @@ import seo from '../content/site/seo.json'
 import home from '../content/pages/home.json'
 import eventsPage from '../content/pages/events.json'
 import about from '../content/pages/about.json'
+import programs from '../content/pages/programs.json'
+import donate from '../content/pages/donate.json'
 import booking from '../content/pages/booking.json'
 import contact from '../content/pages/contact.json'
 import notFound from '../content/pages/notFound.json'
 
-export { settings, theme, navigation, footer, seo, home, eventsPage, about, booking, contact, notFound }
+export {
+  settings,
+  theme,
+  navigation,
+  footer,
+  seo,
+  home,
+  eventsPage,
+  about,
+  programs,
+  donate,
+  booking,
+  contact,
+  notFound,
+}
 
 // Page ids used by the CMS page pickers (navigation links). Keep in step with .pages.yml.
 export const pagePaths: Record<string, string> = {
   home: '/',
   events: '/events',
+  programs: '/programs',
+  donate: '/donate',
   gallery: '/gallery',
   about: '/about',
   booking: '/book',

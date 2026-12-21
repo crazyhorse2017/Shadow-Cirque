@@ -26,5 +26,13 @@
   "notFound": {
     "title": "Error 404 | Shadow Cirque",
     "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit."
+  },
+  "programs": {
+    "title": "Programs & Impact — Shadow Cirque",
+    "description": "Explore youth circus workshops, artist mentorship, and community impact from The Shadow Cirque Foundation."
+  },
+  "donate": {
+    "title": "Donate — Shadow Cirque",
+    "description": "Support youth circus arts education and community performances in Northern Virginia."
   }
 }

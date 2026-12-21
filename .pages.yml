@@ -30,7 +30,7 @@ content:
       - name: slug
         label: URL slug
         type: string
-        description: Optional. Leave blank to use the page filename. Avoid slugs used by built-in pages (home, events, about, gallery, booking, book, contact).
+        description: Optional. Leave blank to use the page filename. Avoid slugs used by built-in pages (home, events, programs, donate, about, gallery, booking, book, contact).
         pattern:
           regex: '^$|^[a-z0-9]+(?:-[a-z0-9]+)*$'
           message: Use lowercase letters, numbers and hyphens.
@@ -208,6 +208,13 @@ content:
             description: Fallback preview image when links are shared on Discord, iMessage, Instagram, etc. (1200×630 recommended).
             options:
               media: images
+          - name: nonprofit
+            label: Nonprofit / 501(c)(3) details
+            type: object
+            fields:
+              - { name: statusText, label: Status line (e.g. 501(c)(3) Nonprofit Organization), type: string }
+              - { name: ein, label: EIN (Tax ID), type: string }
+              - { name: taxNotice, label: Tax-deductibility notice, type: string }
           - name: announcement
             label: Top announcement bar
             type: object
@@ -569,6 +576,8 @@ content:
                   values:
                     - { value: home, label: Home }
                     - { value: events, label: Events }
+                    - { value: programs, label: Programs }
+                    - { value: donate, label: Donate }
                     - { value: gallery, label: Gallery }
                     - { value: about, label: About }
                     - { value: booking, label: Booking }
@@ -657,6 +666,18 @@ content:
               - { name: description, label: Description, type: text }
           - name: events
             label: Events page
+            type: object
+            fields:
+              - { name: title, label: Title, type: string }
+              - { name: description, label: Description, type: text }
+          - name: programs
+            label: Programs page
+            type: object
+            fields:
+              - { name: title, label: Title, type: string }
+              - { name: description, label: Description, type: text }
+          - name: donate
+            label: Donate page
             type: object
             fields:
               - { name: title, label: Title, type: string }
@@ -776,6 +797,86 @@ content:
               - { name: showArrows, label: Show left/right scroll arrows, type: boolean, default: true }
               - { name: showCounter, label: Show "1 / X" counter in lightbox, type: boolean, default: true }
               - { name: thumbHeight, label: Thumbnail height (px), type: number, default: 140 }
+
+      - name: pagePrograms
+        label: "Page: Programs"
+        type: file
+        path: content/pages/programs.json
+        operations: false
+        fields:
+          - { name: heading, label: Heading, type: string }
+          - name: intro
+            label: Introduction
+            type: rich-text
+            options: { format: markdown, media: false }
+          - { name: impactHeading, label: Impact stats heading, type: string }
+          - name: impactStats
+            label: Impact stats
+            type: object
+            list:
+              collapsible:
+                summary: '{fields.value} — {fields.label}'
+            fields:
+              - { name: value, label: Stat / Figure, type: string, required: true }
+              - { name: label, label: Label, type: string, required: true }
+          - { name: programsHeading, label: Programs list heading, type: string }
+          - name: items
+            label: Programs
+            type: object
+            list:
+              collapsible:
+                summary: '{fields.title}'
+            fields:
+              - { name: title, label: Program title, type: string, required: true }
+              - { name: audience, label: Audience (optional), type: string }
+              - name: description
+                label: Description
+                type: rich-text
+                options: { format: markdown, media: false }
+              - name: image
+                label: Image (optional)
+                type: image
+                options: { media: images }
+          - { name: grantCtaHeading, label: Grant / Partner CTA heading, type: string }
+          - name: grantCtaBody
+            label: Grant / Partner CTA text
+            type: rich-text
+            options: { format: markdown, media: false }
+          - { name: grantCtaLabel, label: CTA button label, type: string }
+          - { name: grantCtaUrl, label: CTA link or path, type: string }
+
+      - name: pageDonate
+        label: "Page: Donate"
+        type: file
+        path: content/pages/donate.json
+        operations: false
+        fields:
+          - { name: heading, label: Heading, type: string }
+          - name: intro
+            label: Introduction
+            type: rich-text
+            options: { format: markdown, media: false }
+          - { name: primaryCtaLabel, label: Main donate button text, type: string }
+          - { name: donationUrl, label: External donation link (Zeffy / Givebutter), type: string }
+          - { name: embedUrl, label: Embed URL (optional iframe), type: string }
+          - { name: tiersHeading, label: Giving tiers heading, type: string }
+          - name: tiers
+            label: Giving tiers
+            type: object
+            list:
+              collapsible:
+                summary: '{fields.amount} — {fields.label}'
+            fields:
+              - { name: amount, label: Amount, type: string, required: true }
+              - { name: label, label: Tier name, type: string, required: true }
+              - { name: impact, label: What it supports, type: text }
+              - { name: url, label: Tier-specific link (optional), type: string }
+          - { name: waysToGiveHeading, label: Other ways to give heading, type: string }
+          - name: waysToGive
+            label: Other ways to give text
+            type: rich-text
+            options: { format: markdown, media: false }
+          - { name: nonprofitNote, label: Extra nonprofit note (optional), type: text }
 
       - name: pageGallery
         label: "Page: Gallery"

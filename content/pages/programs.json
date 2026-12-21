@@ -1,0 +1,29 @@
+{
+  "heading": "Programs & Community Impact",
+  "intro": "The Shadow Cirque Foundation makes circus arts accessible to youth and local artists in Northern Virginia through structured workshops, mentorship, and live theatrical productions.",
+  "impactHeading": "At a glance",
+  "impactStats": [
+    { "value": "501(c)(3)", "label": "Nonprofit mission" },
+    { "value": "NoVA", "label": "Community served" },
+    { "value": "All Ages", "label": "Inclusive workshops" }
+  ],
+  "programsHeading": "Core programs",
+  "items": [
+    {
+      "title": "Youth Circus Workshops",
+      "audience": "Children & teens",
+      "description": "Hands-on introductions to flow arts, aerial fundamentals, juggling, and theatrical movement led by experienced performers in a supportive, safety-first setting.",
+      "image": ""
+    },
+    {
+      "title": "Artist Mentorship & Showcase",
+      "audience": "Emerging & local artists",
+      "description": "Gives local performers stage time, technical collaboration, and dignified production support alongside working circus professionals.",
+      "image": ""
+    }
+  ],
+  "grantCtaHeading": "Partner or fund a program",
+  "grantCtaBody": "We welcome grant reviewers, community foundations, and local arts sponsors. Contact us for our current program overview, budget breakdown, or IRS determination letter.",
+  "grantCtaLabel": "Request grant packet",
+  "grantCtaUrl": "/contact"
+}

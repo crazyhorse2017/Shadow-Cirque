@@ -11,5 +11,10 @@
     "linkLabel": "",
     "linkUrl": "",
     "dismissible": true
+  },
+  "nonprofit": {
+    "statusText": "501(c)(3) Nonprofit Organization",
+    "ein": "",
+    "taxNotice": "Donations are tax-deductible to the extent permitted by law."
   }
 }

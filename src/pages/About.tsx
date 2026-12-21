@@ -1,4 +1,4 @@
-import { about, useSeo } from '../content'
+import { about, settings, useSeo } from '../content'
 import Markdown from '../Markdown'
 
 type Member = {
@@ -47,6 +47,39 @@ export default function About() {
       {cfg.mission && <p className="mission">{cfg.mission}</p>}
       {cfg.image && <img className="wide" src={cfg.image} alt="" />}
       <Markdown>{cfg.body}</Markdown>
+      {(() => {
+  const np = (settings as { nonprofit?: { statusText?: string; ein?: string; taxNotice?: string } }).nonprofit
+  if (!np?.statusText?.trim() && !np?.ein?.trim() && !np?.taxNotice?.trim()) return null
+  return (
+    <aside
+      style={{
+        margin: '1.75rem 0 2.25rem',
+        padding: '1.15rem 1.4rem',
+        background: 'var(--surface)',
+        border: '1px solid var(--border)',
+        borderRadius: '4px',
+        fontSize: '0.94rem',
+      }}
+    >
+      {np.statusText?.trim() && (
+        <p style={{ margin: '0 0 0.25rem', fontWeight: 600, color: 'var(--primary-text)' }}>
+          {np.statusText}
+          {np.ein?.trim() ? ` · EIN: ${np.ein}` : ''}
+        </p>
+      )}
+      {!np.statusText?.trim() && np.ein?.trim() && (
+        <p style={{ margin: '0 0 0.25rem', fontWeight: 600, color: 'var(--primary-text)' }}>
+          EIN: {np.ein}
+        </p>
+      )}
+      {np.taxNotice?.trim() && (
+        <p className="muted" style={{ margin: 0 }}>
+          {np.taxNotice}
+        </p>
+      )}
+    </aside>
+  )
+})()}
 
       {cfg.members.length > 0 && (
         <>
