@@ -1,7 +1,6 @@
 {
-  "text": "",
   "iconSize": "md",
-  "iconStyle": "minimal",
+  "iconStyle": "gold-tint",
   "socials": [
     {
       "url": "https://www.instagram.com/shadowcirque/",
@@ -12,6 +11,5 @@
       "tooltip": "Email Shadow Cirque"
     }
   ],
-  "legalLinks": [],
   "copyright": "© {year} The Shadow Cirque Foundation"
 }
