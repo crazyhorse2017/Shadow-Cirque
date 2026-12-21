@@ -85,7 +85,7 @@
   },
   "tooltips": {
     "enabled": true,
-    "style": "programme",
+    "style": "glass",
     "placement": "top",
     "delayMs": 200,
     "showArrow": true,
