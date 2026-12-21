@@ -9,36 +9,42 @@
       "label": "Home",
       "page": "home",
       "url": "",
+      "tooltip": "",
       "style": "link"
     },
     {
       "label": "Events",
       "page": "events",
       "url": "",
+      "tooltip": "",
       "style": "link"
     },
     {
       "label": "About",
       "page": "about",
       "url": "",
+      "tooltip": "",
       "style": "link"
     },
     {
       "label": "Booking",
       "page": "booking",
       "url": "",
+      "tooltip": "",
       "style": "link"
     },
     {
       "label": "Gallery",
       "page": "gallery",
       "url": "",
+      "tooltip": "",
       "style": "cta"
     },
     {
       "label": "Contact",
       "page": "contact",
       "url": "",
+      "tooltip": "",
       "style": "link"
     }
   ]

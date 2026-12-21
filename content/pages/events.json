@@ -2,10 +2,16 @@
   "heading": "Shadow Events",
   "intro": "",
   "emptyText": "No performances are scheduled right now.",
+  "pastHeading": "Past events",
   "bookLabel": "Buy tickets",
   "backLabel": "All events",
   "statusLabels": {
     "soldOut": "Sold out",
     "cancelled": "Cancelled"
+  },
+  "miniGallery": {
+    "showArrows": true,
+    "showCounter": true,
+    "thumbHeight": 140
   }
 }

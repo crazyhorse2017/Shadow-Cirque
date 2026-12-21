@@ -1,13 +1,12 @@
-import { events, eventsPage, upcomingEvents, useSeo } from '../content'
+import { eventsPage, pastEvents, upcomingEvents, useSeo } from '../content'
 import EventCard from './EventCard'
 
 export default function Events() {
   useSeo('events')
   const upcoming = upcomingEvents()
-  const upcomingSlugs = new Set(upcoming.map((e) => e.slug))
-  const past = events
-    .filter((event) => !upcomingSlugs.has(event.slug))
-    .reverse()
+  const past = pastEvents()
+  const pastHeading =
+    (eventsPage as { pastHeading?: string }).pastHeading?.trim() || 'Past events'
 
   return (
     <>
@@ -27,7 +26,7 @@ export default function Events() {
 
       {past.length > 0 && (
         <section>
-          <h2>Past events</h2>
+          <h2>{pastHeading}</h2>
           <ol className="bill">
             {past.map((event) => (
               <EventCard key={event.slug} event={event} />

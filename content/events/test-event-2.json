@@ -1,11 +1,17 @@
 {
   "title": "Test Event #2",
+  "featured": false,
   "date": "2027-04-02T19:30",
+  "doorsOpen": "",
   "venue": "Citizens Bank Park",
   "city": "Philadelphia, PA",
+  "mapUrl": "",
+  "priceRange": "",
+  "ageRestriction": "",
   "status": "onSale",
-  "ticketUrl": "",
+  "ticketUrl": "https://example.com",
   "image": "/media/bryce-harper.jpg",
+  "gallery": [],
   "description": "PHILLY'S BASEBALL IS SO FUCKING GOATED!!  \n  \nLET'S GO BRYCE HARPER!!!!!",
   "published": true
 }

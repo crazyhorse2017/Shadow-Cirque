@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { formatEventDate, settings, events, eventsPage } from '../content'
+import {
+  events,
+  eventsPage,
+  formatEventDate,
+  isPastEvent,
+  normalizeGallery,
+  settings,
+  theme,
+} from '../content'
 import Markdown from '../Markdown'
 import NotFound from './NotFound'
-
-function isPastEvent(date: string) {
-  const now = new Date()
-  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-  return date.slice(0, 10) < today
-}
 
 function ChevronLeft() {
   return (
@@ -41,8 +43,31 @@ export default function EventDetails() {
   const event = events.find((item) => item.slug === slug)
   const stripRef = useRef<HTMLDivElement>(null)
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
+  const [backHovered, setBackHovered] = useState(false)
 
-  const gallery = (event?.gallery ?? []).filter(Boolean)
+  const gallery = normalizeGallery(event?.gallery)
+
+  const miniGalleryCfg = (
+    eventsPage as {
+      miniGallery?: { showArrows?: boolean; showCounter?: boolean; thumbHeight?: number }
+    }
+  ).miniGallery
+  const showArrows = miniGalleryCfg?.showArrows ?? true
+  const showCounter = miniGalleryCfg?.showCounter ?? true
+  const thumbHeight = miniGalleryCfg?.thumbHeight ?? 140
+
+  const tooltipLabels = (
+    theme as {
+      tooltips?: {
+        labels?: {
+          backToEvents?: string
+          galleryPrev?: string
+          galleryNext?: string
+          galleryClose?: string
+        }
+      }
+    }
+  ).tooltips?.labels
 
   useEffect(() => {
     if (!event) return
@@ -80,6 +105,7 @@ export default function EventDetails() {
   if (!event) return <NotFound />
 
   const past = isPastEvent(event.date)
+  const activeItem = lightboxIndex !== null ? gallery[lightboxIndex] : null
 
   const scrollStrip = (direction: -1 | 1) => {
     const el = stripRef.current
@@ -110,32 +136,67 @@ export default function EventDetails() {
     padding: 0,
   } as const
 
+  const hasMetaBadges =
+    !past && Boolean(event.doorsOpen?.trim() || event.priceRange?.trim() || event.ageRestriction?.trim() || event.mapUrl?.trim())
+
   return (
     <article className="prose">
       {event.image && <img className="wide" src={event.image} alt="" />}
       <h1>{event.title}</h1>
-      <p className="muted">
+      <p className="muted" style={{ marginBottom: hasMetaBadges ? '0.6rem' : undefined }}>
         {formatEventDate(event.date)} · {event.venue}, {event.city}
       </p>
+
+      {hasMetaBadges && (
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: '0.5rem 1.25rem',
+            marginBottom: '1.5rem',
+            fontSize: '0.92rem',
+          }}
+        >
+          {event.doorsOpen?.trim() && (
+            <span className="muted">Doors: {event.doorsOpen}</span>
+          )}
+          {event.priceRange?.trim() && (
+            <span className="muted">Tickets: {event.priceRange}</span>
+          )}
+          {event.ageRestriction?.trim() && (
+            <span className="muted">{event.ageRestriction}</span>
+          )}
+          {event.mapUrl?.trim() && (
+            <a
+              href={event.mapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Open directions in Google Maps"
+              style={{ color: 'var(--accent)', textDecoration: 'underline', textUnderlineOffset: '3px' }}
+            >
+              Directions ↗
+            </a>
+          )}
+        </div>
+      )}
+
       <Markdown>{event.description}</Markdown>
 
       {gallery.length > 0 && (
         <section style={{ marginTop: '2.25rem' }} aria-label="Event photos">
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.6rem',
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => scrollStrip(-1)}
-              aria-label="Scroll photos left"
-              style={arrowBtnStyle}
-            >
-              <ChevronLeft />
-            </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            {showArrows && (
+              <button
+                type="button"
+                onClick={() => scrollStrip(-1)}
+                aria-label="Scroll photos left"
+                title={tooltipLabels?.galleryPrev || 'Previous photo'}
+                style={arrowBtnStyle}
+              >
+                <ChevronLeft />
+              </button>
+            )}
 
             <div
               ref={stripRef}
@@ -150,16 +211,17 @@ export default function EventDetails() {
                 padding: '0.15rem 0',
               }}
             >
-              {gallery.map((src, index) => (
+              {gallery.map((item, index) => (
                 <button
-                  key={`${src}-${index}`}
+                  key={`${item.src}-${index}`}
                   type="button"
                   onClick={() => setLightboxIndex(index)}
                   aria-label={`Open photo ${index + 1} of ${gallery.length}`}
+                  title={item.caption || item.alt || `Photo ${index + 1}`}
                   style={{
                     flex: '0 0 auto',
-                    width: '210px',
-                    height: '140px',
+                    width: `${Math.round(thumbHeight * 1.5)}px`,
+                    height: `${thumbHeight}px`,
                     padding: 0,
                     border: '1px solid var(--border)',
                     borderRadius: '4px',
@@ -170,8 +232,8 @@ export default function EventDetails() {
                   }}
                 >
                   <img
-                    src={src}
-                    alt={`${event.title} photo ${index + 1}`}
+                    src={item.src}
+                    alt={item.alt || `${event.title} photo ${index + 1}`}
                     loading="lazy"
                     style={{
                       width: '100%',
@@ -185,14 +247,17 @@ export default function EventDetails() {
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={() => scrollStrip(1)}
-              aria-label="Scroll photos right"
-              style={arrowBtnStyle}
-            >
-              <ChevronRight />
-            </button>
+            {showArrows && (
+              <button
+                type="button"
+                onClick={() => scrollStrip(1)}
+                aria-label="Scroll photos right"
+                title={tooltipLabels?.galleryNext || 'Next photo'}
+                style={arrowBtnStyle}
+              >
+                <ChevronRight />
+              </button>
+            )}
           </div>
         </section>
       )}
@@ -219,23 +284,61 @@ export default function EventDetails() {
         <button
           type="button"
           onClick={() => navigate('/events')}
+          onMouseEnter={() => setBackHovered(true)}
+          onMouseLeave={() => setBackHovered(false)}
+          onFocus={() => setBackHovered(true)}
+          onBlur={() => setBackHovered(false)}
+          title={tooltipLabels?.backToEvents || 'Return to all performances'}
           style={{
             background: 'none',
             border: 'none',
-            padding: 0,
-            color: 'var(--accent)',
+            padding: '0.2rem 0',
+            color: backHovered ? 'var(--primary-text)' : 'var(--accent)',
             font: 'inherit',
             cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '0.4rem',
+            gap: '0.45rem',
+            position: 'relative',
+            transition: 'color 0.2s ease',
           }}
         >
-          ← {eventsPage.backLabel}
+          <span
+            aria-hidden="true"
+            style={{
+              display: 'inline-block',
+              transform: backHovered ? 'translateX(-4px)' : 'translateX(0)',
+              transition: 'transform 0.2s ease',
+            }}
+          >
+            ←
+          </span>
+          <span
+            style={{
+              position: 'relative',
+              display: 'inline-block',
+            }}
+          >
+            {eventsPage.backLabel}
+            <span
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                bottom: '-2px',
+                height: '1px',
+                background: 'currentColor',
+                transform: backHovered ? 'scaleX(1)' : 'scaleX(0)',
+                transformOrigin: 'left center',
+                transition: 'transform 0.22s ease',
+              }}
+            />
+          </span>
         </button>
       </div>
 
-      {lightboxIndex !== null && (
+      {activeItem && lightboxIndex !== null && (
         <div
           role="dialog"
           aria-modal="true"
@@ -247,8 +350,10 @@ export default function EventDetails() {
             zIndex: 9999,
             background: 'rgba(0, 0, 0, 0.92)',
             display: 'flex',
+            flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
+            gap: '0.75rem',
             padding: '2rem 1rem',
           }}
         >
@@ -259,6 +364,7 @@ export default function EventDetails() {
               setLightboxIndex(null)
             }}
             aria-label="Close preview"
+            title={tooltipLabels?.galleryClose || 'Close preview (Esc)'}
             style={{
               ...arrowBtnStyle,
               position: 'absolute',
@@ -279,6 +385,7 @@ export default function EventDetails() {
                 showPrev()
               }}
               aria-label="Previous photo"
+              title={tooltipLabels?.galleryPrev || 'Previous photo'}
               style={{
                 ...arrowBtnStyle,
                 position: 'absolute',
@@ -294,18 +401,33 @@ export default function EventDetails() {
           )}
 
           <img
-            src={gallery[lightboxIndex]}
-            alt={`${event.title} photo ${lightboxIndex + 1}`}
+            src={activeItem.src}
+            alt={activeItem.alt || `${event.title} photo ${lightboxIndex + 1}`}
             onClick={(e) => e.stopPropagation()}
             style={{
               maxWidth: '90vw',
-              maxHeight: '85vh',
+              maxHeight: activeItem.caption ? '78vh' : '85vh',
               objectFit: 'contain',
               display: 'block',
               borderRadius: '4px',
               margin: 0,
             }}
           />
+
+          {activeItem.caption?.trim() && (
+            <p
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                margin: 0,
+                maxWidth: '70ch',
+                textAlign: 'center',
+                color: 'rgba(255, 255, 255, 0.85)',
+                fontSize: '0.95rem',
+              }}
+            >
+              {activeItem.caption}
+            </p>
+          )}
 
           {gallery.length > 1 && (
             <button
@@ -315,6 +437,7 @@ export default function EventDetails() {
                 showNext()
               }}
               aria-label="Next photo"
+              title={tooltipLabels?.galleryNext || 'Next photo'}
               style={{
                 ...arrowBtnStyle,
                 position: 'absolute',
@@ -329,19 +452,21 @@ export default function EventDetails() {
             </button>
           )}
 
-          <span
-            style={{
-              position: 'absolute',
-              bottom: '1.25rem',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              color: 'rgba(255, 255, 255, 0.78)',
-              fontSize: '0.9rem',
-              letterSpacing: '0.05em',
-            }}
-          >
-            {lightboxIndex + 1} / {gallery.length}
-          </span>
+          {showCounter && (
+            <span
+              style={{
+                position: 'absolute',
+                bottom: '1.25rem',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                color: 'rgba(255, 255, 255, 0.78)',
+                fontSize: '0.9rem',
+                letterSpacing: '0.05em',
+              }}
+            >
+              {lightboxIndex + 1} / {gallery.length}
+            </span>
+          )}
         </div>
       )}
     </article>

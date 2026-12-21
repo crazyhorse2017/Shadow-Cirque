@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
-import { footer, fillTokens, settings } from './content'
+import { footer, fillTokens, settings, theme } from './content'
 import Navbar from './components/Navbar'
 import Home from './pages/Home'
 import Events from './pages/Events'
@@ -11,6 +12,34 @@ import NotFound from './pages/NotFound'
 import Gallery from './pages/Gallery'
 import Markdown from './Markdown'
 import CustomPage from './pages/CustomPage'
+
+type AnnouncementConfig = {
+  enabled?: boolean
+  text?: string
+  linkLabel?: string
+  linkUrl?: string
+  dismissible?: boolean
+}
+
+type FooterSocial = {
+  label?: string
+  url: string
+  tooltip?: string
+}
+
+type LegalLink = {
+  label: string
+  url: string
+}
+
+type FooterConfig = {
+  text?: string
+  iconSize?: 'sm' | 'md' | 'lg'
+  iconStyle?: 'minimal' | 'bordered-circle' | 'gold-tint'
+  socials: FooterSocial[]
+  legalLinks?: LegalLink[]
+  copyright: string
+}
 
 function isEmail(url: string) {
   const trimmed = url.trim().toLowerCase()
@@ -52,11 +81,11 @@ function ExternalLinkIcon() {
   )
 }
 
-function getSocialIcon(url: string) {
+function getSocialIcon(url: string, size: number) {
   const lower = url.trim().toLowerCase()
   const iconProps = {
-    width: 20,
-    height: 20,
+    width: size,
+    height: size,
     viewBox: '0 0 24 24',
     fill: 'currentColor',
     'aria-hidden': true as const,
@@ -177,9 +206,103 @@ function getPlatformName(url: string) {
 export default function App() {
   const { pathname } = useLocation()
   const isGallery = pathname === '/gallery'
+  const [bannerDismissed, setBannerDismissed] = useState(false)
+
+  const announcement = (settings as { announcement?: AnnouncementConfig }).announcement
+  const showAnnouncement = Boolean(announcement?.enabled && announcement?.text?.trim() && !bannerDismissed)
+
+  const footerCfg = footer as FooterConfig
+  const iconPx = footerCfg.iconSize === 'sm' ? 16 : footerCfg.iconSize === 'lg' ? 24 : 20
+  const legalLinks = (footerCfg.legalLinks ?? []).filter((l) => l.label?.trim() && l.url?.trim())
+
+  const animations = (theme as { animations?: { vignetteIntensity?: number } }).animations
+  const vignette = Math.max(0, Math.min(100, animations?.vignetteIntensity ?? 0))
+
+  const getIconWrapperStyle = (hasLabel: boolean) => {
+    if (hasLabel || !footerCfg.iconStyle || footerCfg.iconStyle === 'minimal') {
+      return undefined
+    }
+    if (footerCfg.iconStyle === 'bordered-circle') {
+      return {
+        padding: '0.45rem',
+        border: '1px solid var(--border)',
+        borderRadius: '999px',
+      } as const
+    }
+    return {
+      color: 'var(--accent)',
+    } as const
+  }
 
   return (
     <>
+      {vignette > 0 && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            pointerEvents: 'none',
+            zIndex: 9990,
+            background: `radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, ${(vignette / 100) * 0.75}) 100%)`,
+          }}
+        />
+      )}
+
+      {showAnnouncement && announcement && (
+        <div
+          role="region"
+          aria-label="Announcement"
+          style={{
+            background: 'var(--accent)',
+            color: 'var(--accent-text)',
+            padding: '0.5rem 1.25rem',
+            fontSize: '0.9rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '0.75rem',
+            position: 'relative',
+            zIndex: 1001,
+          }}
+        >
+          <span>{announcement.text}</span>
+          {announcement.linkLabel?.trim() && announcement.linkUrl?.trim() && (
+            <a
+              href={normalizeHref(announcement.linkUrl)}
+              style={{
+                color: 'inherit',
+                fontWeight: 600,
+                textDecoration: 'underline',
+                textUnderlineOffset: '3px',
+              }}
+            >
+              {announcement.linkLabel}
+            </a>
+          )}
+          {announcement.dismissible !== false && (
+            <button
+              type="button"
+              onClick={() => setBannerDismissed(true)}
+              aria-label="Dismiss announcement"
+              style={{
+                position: 'absolute',
+                right: '0.75rem',
+                background: 'none',
+                border: 'none',
+                color: 'inherit',
+                cursor: 'pointer',
+                fontSize: '1.1rem',
+                lineHeight: 1,
+                padding: '0.2rem',
+              }}
+            >
+              ×
+            </button>
+          )}
+        </div>
+      )}
+
       <Navbar />
       <main className={isGallery ? 'gallery-main' : undefined}>
         <Routes>
@@ -214,16 +337,32 @@ export default function App() {
             }}
           >
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-              <p className="muted" style={{ margin: 0, textAlign: 'left' }}>
-                {fillTokens(footer.copyright, {
-                  year: new Date().getFullYear(),
-                  siteName: settings.siteName,
-                })}
-              </p>
-              {footer.text?.trim() && <Markdown>{footer.text}</Markdown>}
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.4rem 1.25rem' }}>
+                <p className="muted" style={{ margin: 0, textAlign: 'left' }}>
+                  {fillTokens(footerCfg.copyright, {
+                    year: new Date().getFullYear(),
+                    siteName: settings.siteName,
+                  })}
+                </p>
+                {legalLinks.length > 0 && (
+                  <nav aria-label="Legal" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.9rem' }}>
+                    {legalLinks.map((link) => (
+                      <a
+                        key={`${link.label}-${link.url}`}
+                        href={normalizeHref(link.url)}
+                        className="muted"
+                        style={{ fontSize: '0.85rem', textDecoration: 'underline', textUnderlineOffset: '3px' }}
+                      >
+                        {link.label}
+                      </a>
+                    ))}
+                  </nav>
+                )}
+              </div>
+              {footerCfg.text?.trim() && <Markdown>{footerCfg.text}</Markdown>}
             </div>
 
-            {footer.socials.length > 0 && (
+            {footerCfg.socials.length > 0 && (
               <ul
                 className="socials"
                 style={{
@@ -237,9 +376,9 @@ export default function App() {
                   gap: '0.5rem 1.5rem',
                 }}
               >
-                {footer.socials.map((s) => {
+                {footerCfg.socials.map((s) => {
                   const hasLabel = Boolean(s.label?.trim())
-                  const tooltip = hasLabel ? s.label : getPlatformName(s.url)
+                  const tooltip = s.tooltip?.trim() || (hasLabel ? s.label : getPlatformName(s.url))
                   return (
                     <li key={s.url + (s.label ?? '')} style={{ margin: 0 }}>
                       <a
@@ -255,6 +394,7 @@ export default function App() {
                           paddingRight: hasLabel ? '0.25rem' : 0,
                           whiteSpace: 'nowrap',
                           textDecoration: 'none',
+                          ...getIconWrapperStyle(hasLabel),
                         }}
                       >
                         {hasLabel ? (
@@ -263,7 +403,7 @@ export default function App() {
                             <ExternalLinkIcon />
                           </>
                         ) : (
-                          getSocialIcon(s.url)
+                          getSocialIcon(s.url, iconPx)
                         )}
                       </a>
                     </li>

@@ -3,7 +3,12 @@
     "heading": "The Shadow Cirque Foundation",
     "subheading": "",
     "image": "/media/double-fire-spinner-stage-final.jpeg",
-    "buttonLabel": "See upcoming events"
+    "aspectRatio": "16/9",
+    "objectPosition": "center top",
+    "textAlign": "right",
+    "overlayOpacity": 0,
+    "buttonLabel": "See upcoming events",
+    "secondaryButtonLabel": ""
   },
   "intro": "",
   "upcomingHeading": "Upcoming events",

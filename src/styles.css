@@ -311,3 +311,10 @@ input[type="radio"]:checked::before { transform: scale(1); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* CMS-driven custom form field grid mobile collapse */
+@media (max-width: 40rem) {
+  .form > div[style*="grid-template-columns: repeat(2, 1fr)"] {
+    grid-template-columns: 1fr !important;
+  }
+}

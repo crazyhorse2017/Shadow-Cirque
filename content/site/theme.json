@@ -70,11 +70,44 @@
       "description": "All other text"
     }
   ],
+  "animations": {
+    "curtainReveal": false,
+    "floatingEmbers": false,
+    "vignetteIntensity": 35,
+    "grainOpacity": 0,
+    "speed": "normal",
+    "buttonHover": "fill-up",
+    "linkHover": "underline-expand",
+    "cardHover": "spotlight",
+    "pageTransition": "fade",
+    "scrollReveal": "subtle",
+    "respectReducedMotion": true
+  },
+  "tooltips": {
+    "enabled": true,
+    "style": "programme",
+    "placement": "top",
+    "delayMs": 200,
+    "showArrow": true,
+    "labels": {
+      "backToEvents": "Return to all performances",
+      "galleryPrev": "Previous photo",
+      "galleryNext": "Next photo",
+      "galleryClose": "Close preview (Esc)",
+      "externalLink": "Opens in a new tab"
+    }
+  },
+  "layout": {
+    "maxWidth": "1280px",
+    "borderRadius": "4px",
+    "footerStyle": "slim"
+  },
   "navbar": {
     "height": "76px",
     "maxWidth": "1280px",
     "linkPaddingX": "1.05rem",
     "linkPaddingY": "0.65rem",
+    "scrollBehavior": "fade-solid",
     "hoverEffect": "curtain-spotlight",
     "ctaHoverEffect": "curtain-fill-up",
     "brandHoverEffect": "gold-sheen"

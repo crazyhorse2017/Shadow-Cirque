@@ -45,20 +45,39 @@ export const customPages = Object.entries(customPageFiles).map(([path, page]) =>
 }))
 
 export type EventStatus = 'onSale' | 'soldOut' | 'cancelled'
+
+export type EventGalleryItem = {
+  src: string
+  alt?: string
+  caption?: string
+}
+
 export type Event = {
   slug: string
   title: string
+  featured?: boolean
   date: string
+  doorsOpen?: string
   venue: string
   city: string
+  mapUrl?: string
+  priceRange?: string
+  ageRestriction?: string
   status: EventStatus
   ticketUrl: string
   image: string
-  gallery?: string[]
+  gallery?: Array<string | EventGalleryItem>
   description: string
   seoTitle?: string
   seoDescription?: string
   published: boolean
+}
+
+export const normalizeGallery = (items?: Array<string | EventGalleryItem>): EventGalleryItem[] => {
+  if (!items) return []
+  return items
+    .map((item) => (typeof item === 'string' ? { src: item } : item))
+    .filter((item) => Boolean(item?.src?.trim()))
 }
 
 const files = import.meta.glob<Omit<Event, 'slug'>>('../content/events/*.json', { eager: true, import: 'default' })
@@ -68,10 +87,30 @@ export const events: Event[] = Object.entries(files)
   .filter((event) => event.published)
   .sort((a, b) => a.date.localeCompare(b.date))
 
-export const upcomingEvents = () => {
+const getTodayKey = () => {
   const now = new Date()
-  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-  return events.filter((event) => event.date.slice(0, 10) >= today)
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+}
+
+export const isPastEvent = (date: string) => date.slice(0, 10) < getTodayKey()
+
+export const upcomingEvents = () => {
+  const today = getTodayKey()
+  return events
+    .filter((event) => event.date.slice(0, 10) >= today)
+    .sort((a, b) => {
+      if (Boolean(a.featured) !== Boolean(b.featured)) {
+        return a.featured ? -1 : 1
+      }
+      return a.date.localeCompare(b.date)
+    })
+}
+
+export const pastEvents = () => {
+  const today = getTodayKey()
+  return events
+    .filter((event) => event.date.slice(0, 10) < today)
+    .reverse()
 }
 
 const parseEventDate = (date: string) => {
@@ -99,4 +138,15 @@ export const fillTokens = (text: string, tokens: Record<string, string | number>
 export const useSeo = (page: keyof typeof seo) => {
   document.title = seo[page].title
   document.querySelector('meta[name="description"]')?.setAttribute('content', seo[page].description)
+
+  const ogImage = (settings as { ogImage?: string }).ogImage
+  if (ogImage) {
+    let meta = document.querySelector('meta[property="og:image"]')
+    if (!meta) {
+      meta = document.createElement('meta')
+      meta.setAttribute('property', 'og:image')
+      document.head.appendChild(meta)
+    }
+    meta.setAttribute('content', ogImage)
+  }
 }

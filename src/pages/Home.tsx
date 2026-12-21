@@ -4,38 +4,29 @@ import { home, upcomingEvents, useSeo } from '../content'
 import Markdown from '../Markdown'
 import EventCard from './EventCard'
 
-function isTodayOrFuture(event: { date?: string; startDate?: string }) {
-  const raw = event.date ?? event.startDate
-  if (!raw) return false
-
-  // Parse YYYY-MM-DD as local midnight to avoid UTC off-by-one shifts
-  const dateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw.trim())
-  const eventDate = dateOnlyMatch
-    ? new Date(
-        Number(dateOnlyMatch[1]),
-        Number(dateOnlyMatch[2]) - 1,
-        Number(dateOnlyMatch[3])
-      )
-    : new Date(raw)
-
-  if (Number.isNaN(eventDate.getTime())) return false
-
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-
-  const eventDay = new Date(eventDate)
-  eventDay.setHours(0, 0, 0, 0)
-
-  return eventDay >= today
+type HeroConfig = {
+  heading: string
+  subheading?: string
+  image?: string
+  aspectRatio?: '16/9' | '21/9' | '100vh'
+  objectPosition?: string
+  textAlign?: 'left' | 'center' | 'right'
+  overlayOpacity?: number
+  buttonLabel: string
+  secondaryButtonLabel?: string
 }
 
 export default function Home() {
   useSeo('home')
-  const upcoming = upcomingEvents()
-    .filter((event) => isTodayOrFuture(event))
-    .slice(0, 3)
+  const upcoming = upcomingEvents().slice(0, 3)
 
-  const hasHeroImage = Boolean(home.hero.image?.trim())
+  const heroCfg = home.hero as HeroConfig
+  const hasHeroImage = Boolean(heroCfg.image?.trim())
+  const textAlign = heroCfg.textAlign ?? 'right'
+  const objectPosition = heroCfg.objectPosition ?? 'center top'
+  const overlayOpacity = Math.max(0, Math.min(100, heroCfg.overlayOpacity ?? 0)) / 100
+  const alignItems =
+    textAlign === 'left' ? 'flex-start' : textAlign === 'center' ? 'center' : 'flex-end'
 
   const heroTrackRef = useRef<HTMLDivElement>(null)
   const [progress, setProgress] = useState(0)
@@ -106,7 +97,7 @@ export default function Home() {
             position: 'relative',
             width: '100vw',
             marginLeft: 'calc(50% - 50vw)',
-            marginTop: '-3rem', // match your <main> top padding if needed
+            marginTop: '-3rem',
             height: '220vh',
           }}
         >
@@ -124,9 +115,8 @@ export default function Home() {
               background: 'var(--bg)',
             }}
           >
-            {/* Full-bleed background image — stays crisp with no fade overlay */}
             <img
-              src={home.hero.image}
+              src={heroCfg.image}
               alt=""
               style={{
                 position: 'absolute',
@@ -134,9 +124,21 @@ export default function Home() {
                 width: '100%',
                 height: '100%',
                 objectFit: 'cover',
-                objectPosition: 'center top',
+                objectPosition,
               }}
             />
+
+            {overlayOpacity > 0 && (
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  background: `rgba(0, 0, 0, ${overlayOpacity})`,
+                  pointerEvents: 'none',
+                }}
+              />
+            )}
 
             {/* Bottom edge blend into the main page body */}
             <div
@@ -151,16 +153,16 @@ export default function Home() {
               }}
             />
 
-            {/* Title + CTA positioned in the dark right side, rising from the bottom */}
+            {/* Title + CTA */}
             <div
               style={{
                 position: 'absolute',
                 inset: 0,
                 display: 'flex',
                 flexDirection: 'column',
-                alignItems: 'flex-end',
+                alignItems,
                 justifyContent: 'center',
-                textAlign: 'right',
+                textAlign,
                 padding: '1.5rem clamp(1.5rem, 6vw, 6rem)',
                 opacity: eased,
                 transform: `translateY(${textTranslateY}px)`,
@@ -175,38 +177,54 @@ export default function Home() {
                   textShadow: '0 4px 24px rgba(0, 0, 0, 0.85)',
                 }}
               >
-                {renderHeading(home.hero.heading)}
+                {renderHeading(heroCfg.heading)}
               </h1>
-              {home.hero.subheading && (
+              {heroCfg.subheading && (
                 <p
                   style={{
                     maxWidth: '34ch',
-                    margin: '0 0 1rem',
+                    margin: textAlign === 'center' ? '0 auto 1rem' : '0 0 1rem',
                     textShadow: '0 2px 12px rgba(0, 0, 0, 0.85)',
                   }}
                 >
-                  {home.hero.subheading}
+                  {heroCfg.subheading}
                 </p>
               )}
-              <Link
-                className="button home-cta-primary"
-                to="/events"
+              <div
                 style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '0.75rem',
+                  justifyContent: alignItems,
                   pointerEvents: eased > 0.25 ? 'auto' : 'none',
                 }}
               >
-                {home.hero.buttonLabel}
-              </Link>
+                <Link className="button home-cta-primary" to="/events">
+                  {heroCfg.buttonLabel}
+                </Link>
+                {heroCfg.secondaryButtonLabel?.trim() && (
+                  <Link className="home-cta-secondary" to="/gallery">
+                    {heroCfg.secondaryButtonLabel}
+                  </Link>
+                )}
+              </div>
             </div>
           </section>
         </div>
       ) : (
         <section className="hero stage">
-          <h1>{home.hero.heading}</h1>
-          <p>{home.hero.subheading}</p>
-          <Link className="button home-cta-primary" to="/events">
-            {home.hero.buttonLabel}
-          </Link>
+          <h1>{heroCfg.heading}</h1>
+          <p>{heroCfg.subheading}</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', justifyContent: 'center' }}>
+            <Link className="button home-cta-primary" to="/events">
+              {heroCfg.buttonLabel}
+            </Link>
+            {heroCfg.secondaryButtonLabel?.trim() && (
+              <Link className="home-cta-secondary" to="/gallery">
+                {heroCfg.secondaryButtonLabel}
+              </Link>
+            )}
+          </div>
         </section>
       )}
 

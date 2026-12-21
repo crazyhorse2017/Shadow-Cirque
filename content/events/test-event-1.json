@@ -1,11 +1,17 @@
 {
   "title": "Test Event #1",
+  "featured": false,
   "date": "2026-03-14T20:00",
+  "doorsOpen": "",
   "venue": "Capital One Arena",
   "city": "Washington, D.C.",
+  "mapUrl": "",
+  "priceRange": "",
+  "ageRestriction": "",
   "status": "onSale",
   "ticketUrl": "https://example.com",
   "image": "",
+  "gallery": [],
   "description": "Capital One Arena is so goated",
   "published": true
 }

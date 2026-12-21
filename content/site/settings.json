@@ -3,5 +3,13 @@
   "brandText": "SCF",
   "tagline": "Lorem ipsum dolor sit amet",
   "logo": "/media/scf-final-logo-fixed-no-outline.svg",
-  "favicon": "/media/scf-logo-final-fixed.svg"
+  "favicon": "/media/scf-logo-final-fixed.svg",
+  "ogImage": "",
+  "announcement": {
+    "enabled": false,
+    "text": "",
+    "linkLabel": "",
+    "linkUrl": "",
+    "dismissible": true
+  }
 }

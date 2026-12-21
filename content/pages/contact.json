@@ -1,6 +1,32 @@
 {
   "heading": "Get in Touch",
   "body": "Not everything at the foundation is meant to be an illusion. If you want to support our work, partner with us, or just ask a question, we’re easy to reach.\n\nTell us what’s on your mind and we’ll get back to you as soon as possible.",
+  "formMode": "tally",
   "tallyFormId": "PREPoQ",
-  "formTitle": "Contact form"
+  "formTitle": "Contact form",
+  "submitLabel": "Send message",
+  "successMessage": "Thanks — your message has been received.",
+  "fields": [
+    {
+      "id": "name",
+      "label": "Your name",
+      "type": "text",
+      "placeholder": "",
+      "required": true
+    },
+    {
+      "id": "email",
+      "label": "Email",
+      "type": "email",
+      "placeholder": "name@example.com",
+      "required": true
+    },
+    {
+      "id": "message",
+      "label": "Message",
+      "type": "textarea",
+      "placeholder": "",
+      "required": true
+    }
+  ]
 }

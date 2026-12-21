@@ -23,6 +23,7 @@
     "notes": "Anything else we should know? (optional)",
     "submit": "Send booking request"
   },
+  "customFields": [],
   "settingOptions": {
     "indoor": "Indoors",
     "outdoor": "Outdoors",
