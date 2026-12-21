@@ -19,8 +19,6 @@ const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), 
 const addMonths = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth() + n, 1)
 const sameDay = (a: Date, b: Date) => toValue(a) === toValue(b)
 
-// An always-open month calendar instead of the browser's date picker. Past days can't be picked.
-// Keys on a day: arrows move a day/week, Home/End go to the week's start/end, PageUp/PageDown change month.
 export default function DatePicker({ id, name, labelId, value, onChange, previousLabel, nextLabel, invalid, describedBy }: Props) {
   const now = new Date()
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
