@@ -49,6 +49,17 @@ p { text-wrap: pretty; }
 .prose { max-width: 44rem; }
 .wide { width: 100%; border-radius: 0.5rem; margin: 1.5rem 0; }
 
+/* Keep the EventDetails "← All events" link from clipping its arrow or underline */
+.back-link,
+button.back-link,
+a.back-link {
+  overflow: visible !important;
+  padding: 0.4rem 0.6rem 0.5rem 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
 /* Header */
 .site-header {
   position: sticky; top: 0; z-index: 10;
