@@ -1013,8 +1013,7 @@ content:
             label: Heading
             type: string
           - { name: body, label: Text, type: rich-text, options: { format: markdown, media: false } }
-          - name: backLabel
-            label: "\"Back home\" link text", type: string }
+          - { name: backLabel, label: "\"Back home\" link text", type: string }
 
 settings:
   content:
