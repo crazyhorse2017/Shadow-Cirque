@@ -5,7 +5,6 @@ html {
   color-scheme: dark;
   -webkit-tap-highlight-color: transparent;
   overflow-x: clip;
-  /* Our own scrollbars, never the browser default (Firefox/Chrome via scrollbar-color, Safari via ::-webkit-scrollbar). */
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--muted-text) 45%, transparent) var(--bg);
 }
@@ -91,6 +90,8 @@ p { text-wrap: pretty; }
 .bill-row {
   display: grid; grid-template-columns: 4.5rem 1fr auto; gap: 0.25rem 1.5rem; align-items: center;
   padding: 1.5rem 0; border-bottom: 1px solid var(--border);
+  position: relative;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
 }
 .bill-date { display: grid; justify-items: center; line-height: 1; color: var(--accent); }
 .bill-day { font: 500 2.75rem var(--font-display), Georgia, serif; font-variant-numeric: lining-nums tabular-nums; }
@@ -155,7 +156,9 @@ p { text-wrap: pretty; }
   background: var(--accent); color: var(--accent-text);
   font: 600 1rem var(--font-body), Georgia, serif; line-height: 1.2;
   text-decoration: none; cursor: pointer;
-  transition: background-color 150ms ease, transform 150ms cubic-bezier(0.32, 0.72, 0, 1);
+  position: relative;
+  overflow: hidden;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 220ms ease, transform 180ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 .button:hover, button:hover { background: color-mix(in srgb, var(--accent) 85%, white); }
 .button:active, button:active { transform: scale(0.97); }
@@ -202,6 +205,192 @@ p { text-wrap: pretty; }
 }
 .home-cta-secondary:active {
   transform: translateY(0);
+}
+
+/* ============================================================
+   CMS-DRIVEN HOVER ANIMATION PRESETS (Button / Link / Card)
+   ============================================================ */
+
+/* --- Button Hover Presets --- */
+[data-btn-hover="spotlight-sweep"] .button::after,
+[data-btn-hover="spotlight-sweep"] .home-cta-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.32), transparent 65%);
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 280ms ease, transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+[data-btn-hover="spotlight-sweep"] .button:hover::after,
+[data-btn-hover="spotlight-sweep"] .home-cta-primary:hover::after {
+  opacity: 1;
+  transform: scale(1.6);
+}
+
+[data-btn-hover="border-trace"] .button,
+[data-btn-hover="border-trace"] .home-cta-primary {
+  box-shadow: inset 0 0 0 0 var(--spotlight);
+}
+[data-btn-hover="border-trace"] .button:hover,
+[data-btn-hover="border-trace"] .home-cta-primary:hover {
+  box-shadow: inset 0 0 0 2px var(--spotlight);
+  background: var(--surface);
+  color: var(--spotlight);
+}
+
+[data-btn-hover="magnetic-float"] .button:hover,
+[data-btn-hover="magnetic-float"] .home-cta-primary:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+[data-btn-hover="double-border"] .button,
+[data-btn-hover="double-border"] .home-cta-primary {
+  outline: 1px solid transparent;
+  outline-offset: 0;
+  transition: outline-color 200ms ease, outline-offset 200ms ease, background-color 180ms ease;
+}
+[data-btn-hover="double-border"] .button:hover,
+[data-btn-hover="double-border"] .home-cta-primary:hover {
+  outline-color: var(--accent);
+  outline-offset: 4px;
+}
+
+[data-btn-hover="blur-glow"] .button:hover,
+[data-btn-hover="blur-glow"] .home-cta-primary:hover {
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent),
+              0 0 36px color-mix(in srgb, var(--spotlight) 28%, transparent);
+}
+
+[data-btn-hover="skew-slide"] .button::before,
+[data-btn-hover="skew-slide"] .home-cta-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 75%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: skewX(-22deg);
+  transition: left 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+[data-btn-hover="skew-slide"] .button:hover::before,
+[data-btn-hover="skew-slide"] .home-cta-primary:hover::before {
+  left: 140%;
+}
+
+/* --- Inline Link Hover Presets --- */
+[data-link-hover="bracket-reveal"] main a:not(.button):not(.home-cta-primary):not(.home-cta-secondary) {
+  text-decoration: none;
+  position: relative;
+}
+[data-link-hover="bracket-reveal"] main a:not(.button):not(.home-cta-primary):not(.home-cta-secondary)::before {
+  content: '[ ';
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+[data-link-hover="bracket-reveal"] main a:not(.button):not(.home-cta-primary):not(.home-cta-secondary)::after {
+  content: ' ]';
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+[data-link-hover="bracket-reveal"] main a:not(.button):not(.home-cta-primary):not(.home-cta-secondary):hover::before,
+[data-link-hover="bracket-reveal"] main a:not(.button):not(.home-cta-primary):not(.home-cta-secondary):hover::after {
+  opacity: 1;
+}
+
+[data-link-hover="double-underline"] main a:not(.button):not(.home-cta-primary):not(.home-cta-secondary) {
+  text-decoration: underline;
+  text-decoration-style: double;
+  text-decoration-color: transparent;
+  transition: text-decoration-color 200ms ease;
+}
+[data-link-hover="double-underline"] main a:not(.button):not(.home-cta-primary):not(.home-cta-secondary):hover {
+  text-decoration-color: var(--accent);
+}
+
+[data-link-hover="highlighter-wipe"] main a:not(.button):not(.home-cta-primary):not(.home-cta-secondary) {
+  background-image: linear-gradient(transparent 62%, color-mix(in srgb, var(--accent) 28%, transparent) 62%);
+  background-size: 0% 100%;
+  background-repeat: no-repeat;
+  transition: background-size 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  text-decoration: none;
+}
+[data-link-hover="highlighter-wipe"] main a:not(.button):not(.home-cta-primary):not(.home-cta-secondary):hover {
+  background-size: 100% 100%;
+}
+
+[data-link-hover="wavy-underline"] main a:not(.button):not(.home-cta-primary):not(.home-cta-secondary):hover {
+  text-decoration-style: wavy;
+  text-decoration-color: var(--accent);
+}
+
+[data-link-hover="letter-spread"] main a:not(.button):not(.home-cta-primary):not(.home-cta-secondary) {
+  transition: letter-spacing 220ms ease, color 180ms ease;
+}
+[data-link-hover="letter-spread"] main a:not(.button):not(.home-cta-primary):not(.home-cta-secondary):hover {
+  letter-spacing: 0.05em;
+  color: var(--spotlight);
+}
+
+[data-link-hover="dot-indicator"] main a:not(.button):not(.home-cta-primary):not(.home-cta-secondary) {
+  position: relative;
+  text-decoration: none;
+}
+[data-link-hover="dot-indicator"] main a:not(.button):not(.home-cta-primary):not(.home-cta-secondary)::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  transform: translateX(-50%) scale(0.4);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+[data-link-hover="dot-indicator"] main a:not(.button):not(.home-cta-primary):not(.home-cta-secondary):hover::after {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+/* --- Event & Archive Card Hover Presets --- */
+[data-card-hover="gold-left-bar"] .bill-row {
+  padding-left: 0.75rem;
+  border-left: 3px solid transparent;
+}
+[data-card-hover="gold-left-bar"] .bill-row:hover {
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+}
+
+[data-card-hover="corner-brackets"] .bill-row:hover {
+  box-shadow: inset 12px 12px 0 -10px var(--accent),
+              inset -12px -12px 0 -10px var(--accent);
+}
+
+[data-card-hover="inner-glow"] .bill-row:hover {
+  box-shadow: inset 0 0 32px color-mix(in srgb, var(--spotlight) 10%, transparent);
+}
+
+[data-card-hover="slide-right"] .bill-row:hover {
+  transform: translateX(6px);
+}
+
+[data-card-hover="scale-subtle"] .bill-row:hover {
+  transform: scale(1.012);
+}
+
+@keyframes cardBorderPulse {
+  0%, 100% { border-bottom-color: var(--accent); }
+  50% { border-bottom-color: var(--spotlight); }
+}
+[data-card-hover="border-pulse"] .bill-row:hover {
+  animation: cardBorderPulse 1.4s ease-in-out infinite;
 }
 
 /* Booking form: every control is ours, nothing drawn by the browser */
@@ -314,7 +503,6 @@ input[type="radio"]:checked::before { transform: scale(1); }
 .not-found h1 { font-size: clamp(2.2rem, 6vw, 3.75rem); color: var(--notfound-heading); }
 .not-found p { max-width: 34rem; margin: 0 0 1rem; color: var(--muted-text); font-size: 1.15rem; }
 .not-found .button { margin-top: 1.25rem; }
-/* The spotlight sweeps slowly across the empty stage, looking for the missing page; the pool follows it. */
 @media (prefers-reduced-motion: no-preference) {
   .not-found::before { transform-origin: 50% -20%; animation: beam-search 9s ease-in-out infinite alternate; }
   .not-found::after { animation: pool-search 9s ease-in-out infinite alternate; }
@@ -344,7 +532,7 @@ input[type="radio"]:checked::before { transform: scale(1); }
   .mission { font-size: 1.2rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  * { transition: none !important; animation: none !important; }
 }
 
 /* CMS-driven custom form field grid mobile collapse */
