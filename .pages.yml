@@ -359,7 +359,6 @@ content:
                 label: Address
                 type: string
                 required: true
-                description: Full address starting with https://
           - name: copyright
             label: Copyright line
             type: string
