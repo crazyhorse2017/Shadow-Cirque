@@ -354,7 +354,7 @@ content:
               - name: label
                 label: Link text
                 type: string
-                required: true
+                required: false
               - name: url
                 label: Address
                 type: string
