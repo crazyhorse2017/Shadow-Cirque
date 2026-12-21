@@ -48,12 +48,13 @@ export type EventStatus = 'onSale' | 'soldOut' | 'cancelled'
 export type Event = {
   slug: string
   title: string
-  date: string // "yyyy-MM-ddTHH:mm", local time at the venue
+  date: string
   venue: string
   city: string
   status: EventStatus
   ticketUrl: string
   image: string
+  gallery?: string[]
   description: string
   seoTitle?: string
   seoDescription?: string
