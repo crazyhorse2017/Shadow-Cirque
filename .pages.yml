@@ -1,27 +1,13 @@
-# Pages CMS config for The Shadow Cirque Foundation (https://pagescms.org/docs/configuration/).
-# Controls copy, events, 54 fonts, animations, atmosphere, tooltips, forms, and layout tokens.
-# Edits go live after the site rebuilds from the main branch.
-
 media:
-  - name: images
-    label: Images
-    input: public/media
-    output: /media
-    categories: [image]
-    rename: safe
-    maxsize: 2MB
+  input: public/media
+  output: /media
 
 content:
   - name: pages
-    label: Pages
+    label: Custom pages
     type: collection
     path: content/custom-pages
-    format: json
-    filename: '{primary}.json'
-    view:
-      fields: [title, slug]
-      primary: title
-      sort: [title]
+    filename: "{primary}.json"
     fields:
       - name: title
         label: Title
@@ -30,10 +16,6 @@ content:
       - name: slug
         label: URL slug
         type: string
-        description: Optional. Leave blank to use the page filename. Avoid slugs used by built-in pages (home, events, programs, donate, about, gallery, booking, book, contact).
-        pattern:
-          regex: '^$|^[a-z0-9]+(?:-[a-z0-9]+)*$'
-          message: Use lowercase letters, numbers and hyphens.
       - name: description
         label: Description
         type: string
@@ -46,44 +28,26 @@ content:
       - name: body
         label: Body
         type: rich-text
-        options: { format: markdown, media: false }
 
   - name: events
     label: Events
     type: collection
     path: content/events
-    format: json
-    filename: '{primary}.json'
-    view:
-      fields: [title, date, city, status, featured, published]
-      primary: title
-      sort: [date, title]
-      default:
-        sort: date
-        order: asc
+    filename: "{primary}.json"
     fields:
       - name: title
         label: Event title
         type: string
         required: true
-        description: Shown on the event card and as the heading of the event's own page.
       - name: featured
         label: Pin as featured event
         type: boolean
-        default: false
-        description: Pin this show to the top of the homepage even if another event is sooner.
       - name: date
         label: Date and showtime
-        type: date
-        required: true
-        description: Local time at the venue. Events automatically move to Past events the day after this date.
-        options:
-          time: true
-          format: "yyyy-MM-dd'T'HH:mm"
+        type: string
       - name: doorsOpen
         label: Doors open (optional)
         type: string
-        description: Optional door time separate from showtime, e.g. "7:00 PM".
       - name: venue
         label: Venue
         type: string
@@ -93,74 +57,39 @@ content:
       - name: mapUrl
         label: Venue map link (optional)
         type: string
-        description: Full Google Maps link starting with https:// for one-click directions.
-        pattern:
-          regex: '^$|^https://\S+$'
-          message: Use a full address starting with https://
       - name: priceRange
         label: Price range (optional)
         type: string
-        description: e.g. "$25–$60" or "Free".
       - name: ageRestriction
         label: Age restriction (optional)
         type: select
-        default: ""
         options:
           values:
-            - { value: "", label: None specified }
-            - { value: "All ages", label: All ages }
-            - { value: "18+", label: 18+ }
-            - { value: "21+", label: 21+ }
+            - ""
+            - "All ages"
+            - "18+"
+            - "21+"
       - name: status
         label: Ticket status
         type: select
-        default: onSale
         options:
           values:
-            - { value: onSale, label: On sale }
-            - { value: soldOut, label: Sold out }
-            - { value: cancelled, label: Cancelled }
+            - onSale
+            - soldOut
+            - cancelled
       - name: ticketUrl
         label: Ticket link
         type: string
-        description: Full address starting with https://. Leave empty to hide the button.
-        pattern:
-          regex: '^$|^https://\S+$'
-          message: Use a full address starting with https://
       - name: image
         label: Main image
         type: image
-        description: Optional. Shown at the top of the event's own page. WebP under 2 MB is best.
-        options:
-          media: images
       - name: gallery
         label: Event gallery (extra photos)
-        type: object
-        required: false
-        description: Additional photos shown in the single-row mini-gallery on the event's own page (separate from the main image).
-        list:
-          collapsible:
-            collapsed: true
-            summary: '{fields.alt}'
-        fields:
-          - name: src
-            label: Image
-            type: image
-            required: true
-            options:
-              media: images
-          - name: alt
-            label: Alt text
-            type: string
-            description: Describes the image for accessibility and screen readers.
-          - name: caption
-            label: Caption (optional)
-            type: string
-            description: Shown subtly below the photo in the fullscreen lightbox.
+        type: image
+        list: true
       - name: description
         label: Description
         type: rich-text
-        options: { format: markdown, media: false }
       - name: seoTitle
         label: SEO title
         type: string
@@ -170,986 +99,967 @@ content:
       - name: published
         label: Published
         type: boolean
-        default: true
-        description: Untick to hide the event without deleting it.
 
-  - name: website
-    label: Website content
-    type: group
-    items:
-      - name: settings
-        label: Site settings
-        type: file
-        path: content/site/settings.json
+  - name: settings
+    label: Site settings
+    type: file
+    path: content/site/settings.json
+    fields:
+      - name: siteName
+        label: Site name
+        type: string
+      - name: brandText
+        label: Logo text
+        type: string
+      - name: tagline
+        label: Tagline
+        type: string
+      - name: logo
+        label: Logo
+        type: image
+      - name: favicon
+        label: Favicon
+        type: image
+      - name: ogImage
+        label: Default social share image (Open Graph)
+        type: image
+      - name: nonprofit
+        label: Nonprofit / 501(c)(3) details
+        type: object
         fields:
-          - name: siteName
-            label: Site name
+          - name: statusText
+            label: Status line
             type: string
-          - name: brandText
-            label: Logo text
+          - name: ein
+            label: EIN (Tax ID)
             type: string
-          - name: tagline
-            label: Tagline
+          - name: taxNotice
+            label: Tax-deductibility notice
             type: string
-          - name: logo
-            label: Logo
-            type: image
-            options:
-              media: images
-          - name: favicon
-            label: Favicon
-            type: image
-            options:
-              media: images
-          - name: ogImage
-            label: Default social share image (Open Graph)
-            type: image
-            description: Fallback preview image when links are shared on Discord, iMessage, Instagram, etc. (1200×630 recommended).
-            options:
-              media: images
-          - name: nonprofit
-            label: Nonprofit / 501(c)(3) details
-            type: object
-            fields:
-              - { name: statusText, label: Status line (e.g. 501(c)(3) Nonprofit Organization), type: string }
-              - { name: ein, label: EIN (Tax ID), type: string }
-              - { name: taxNotice, label: Tax-deductibility notice, type: string }
-          - name: announcement
-            label: Top announcement bar
-            type: object
-            description: Optional slim banner above the navbar for ticket drops or show notices.
-            fields:
-              - { name: enabled, label: Show announcement bar, type: boolean, default: false }
-              - { name: text, label: Message, type: string }
-              - { name: linkLabel, label: Link text (optional), type: string }
-              - { name: linkUrl, label: Link URL (optional), type: string }
-              - { name: dismissible, label: Allow visitors to close it, type: boolean, default: true }
-
-      - name: theme
-        label: Design, Fonts & Motion
-        type: file
-        path: content/site/theme.json
+      - name: announcement
+        label: Top announcement bar
+        type: object
         fields:
-          - name: colors
-            label: Colours
-            type: object
-            description: Each colour becomes var(--<name>) in CSS. Keep core tokens (bg, surface, border, primary-text, muted-text, accent, accent-text, danger, spotlight, notfound-heading, notfound-glow).
-            list:
-              collapsible:
-                collapsed: true
-                summary: '{fields.name}: {fields.value}'
-            fields:
-              - name: name
-                label: Name
-                type: string
-                required: true
-                pattern:
-                  regex: '^[a-z][a-z0-9-]*$'
-                  message: Use lower-case letters, numbers and dashes, starting with a letter.
-              - name: value
-                label: Colour
-                type: string
-                required: true
-                pattern:
-                  regex: '^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$'
-                  message: Use a hex colour like #c9a227.
-              - name: description
-                label: Where it's used
-                type: string
-
-          - name: fonts
-            label: Fonts (54 Google Fonts)
-            type: object
-            description: Each font becomes var(--font-<name>). Core slots are "display" and "body".
-            list:
-              collapsible:
-                collapsed: true
-                summary: '{fields.name}: {fields.family}'
-            fields:
-              - name: name
-                label: Slot name
-                type: string
-                required: true
-                pattern:
-                  regex: '^[a-z][a-z0-9-]*$'
-                  message: Use lower-case letters, numbers and dashes, starting with a letter.
-              - name: family
-                label: Font family
-                type: select
-                required: true
-                options:
-                  values:
-                    # Theatrical & Display Serifs
-                    - { value: "Cinzel", label: "Cinzel (Theatrical Display)" }
-                    - { value: "Cinzel Decorative", label: "Cinzel Decorative" }
-                    - { value: "Cormorant Garamond", label: "Cormorant Garamond" }
-                    - { value: "Cormorant SC", label: "Cormorant Small Caps" }
-                    - { value: "Playfair Display", label: "Playfair Display" }
-                    - { value: "Playfair Display SC", label: "Playfair Display Small Caps" }
-                    - { value: "Bodoni Moda", label: "Bodoni Moda" }
-                    - { value: "Fraunces", label: "Fraunces" }
-                    - { value: "Prata", label: "Prata" }
-                    - { value: "Yeseva One", label: "Yeseva One" }
-                    - { value: "Abril Fatface", label: "Abril Fatface" }
-                    - { value: "Gloock", label: "Gloock" }
-                    - { value: "Marcellus", label: "Marcellus" }
-                    - { value: "Marcellus SC", label: "Marcellus Small Caps" }
-                    - { value: "Tenor Sans", label: "Tenor Sans" }
-                    - { value: "Philosopher", label: "Philosopher" }
-                    # Editorial & Classic Serifs
-                    - { value: "EB Garamond", label: "EB Garamond" }
-                    - { value: "Libre Baskerville", label: "Libre Baskerville" }
-                    - { value: "Lora", label: "Lora" }
-                    - { value: "Merriweather", label: "Merriweather" }
-                    - { value: "Spectral", label: "Spectral" }
-                    - { value: "Crimson Pro", label: "Crimson Pro" }
-                    - { value: "Newsreader", label: "Newsreader" }
-                    - { value: "Vollkorn", label: "Vollkorn" }
-                    - { value: "Cardo", label: "Cardo" }
-                    - { value: "Source Serif 4", label: "Source Serif 4" }
-                    - { value: "Alegreya", label: "Alegreya" }
-                    - { value: "Bitter", label: "Bitter" }
-                    # Dramatic / Condensed / Poster Display
-                    - { value: "Bebas Neue", label: "Bebas Neue" }
-                    - { value: "Oswald", label: "Oswald" }
-                    - { value: "Anton", label: "Anton" }
-                    - { value: "Six Caps", label: "Six Caps" }
-                    - { value: "Archivo Narrow", label: "Archivo Narrow" }
-                    - { value: "Fjalla One", label: "Fjalla One" }
-                    - { value: "Syne", label: "Syne" }
-                    - { value: "Unbounded", label: "Unbounded" }
-                    # Clean Modern Sans-Serif
-                    - { value: "Inter", label: "Inter" }
-                    - { value: "Plus Jakarta Sans", label: "Plus Jakarta Sans" }
-                    - { value: "DM Sans", label: "DM Sans" }
-                    - { value: "Manrope", label: "Manrope" }
-                    - { value: "Outfit", label: "Outfit" }
-                    - { value: "Space Grotesk", label: "Space Grotesk" }
-                    - { value: "Montserrat", label: "Montserrat" }
-                    - { value: "Raleway", label: "Raleway" }
-                    - { value: "Jost", label: "Jost" }
-                    - { value: "Work Sans", label: "Work Sans" }
-                    - { value: "Source Sans 3", label: "Source Sans 3" }
-                    - { value: "Lato", label: "Lato" }
-                    - { value: "Rubik", label: "Rubik" }
-                    - { value: "Figtree", label: "Figtree" }
-                    # Script / Expressive Accents
-                    - { value: "Pinyon Script", label: "Pinyon Script" }
-                    - { value: "Great Vibes", label: "Great Vibes" }
-                    - { value: "Tangerine", label: "Tangerine" }
-                    - { value: "Italianno", label: "Italianno" }
-              - name: weights
-                label: Weights
-                type: string
-                description: Semicolon-separated thicknesses, e.g. "400;600;700". Leave blank for regular only.
-                pattern:
-                  regex: '^$|^\d{3}(;\d{3})*$'
-                  message: Use three-digit weights separated by semicolons, e.g. 400;700.
-              - name: description
-                label: Where it's used
-                type: string
-
-          - name: animations
-            label: Animations & Atmosphere
-            type: object
-            description: Global motion toggles, ambient atmosphere, and hover effects across the site.
-            fields:
-              - name: curtainReveal
-                label: Enable curtain reveal animation
-                type: boolean
-                default: false
-                description: Disabled by default. Toggle on to re-enable the opening curtain effect.
-              - name: floatingEmbers
-                label: Subtle floating embers overlay
-                type: boolean
-                default: false
-                description: Adds a soft ambient ember particle layer across dark sections.
-              - name: vignetteIntensity
-                label: Vignette intensity (0–100)
-                type: number
-                default: 35
-                description: Darkens the outer edges of the viewport for a theatrical frame.
-              - name: grainOpacity
-                label: Film grain overlay opacity (0–100)
-                type: number
-                default: 0
-                description: Subtle analog film texture over the dark background (keep low, e.g. 4–10).
-              - name: speed
-                label: Global animation speed
-                type: select
-                default: normal
-                options:
-                  values:
-                    - { value: instant, label: Instant (no delay) }
-                    - { value: crisp, label: Crisp (fast) }
-                    - { value: normal, label: Normal }
-                    - { value: cinematic, label: Cinematic (slower) }
-              - name: buttonHover
-                label: Button hover animation
-                type: select
-                default: fill-up
-                options:
-                  values:
-                    - { value: fill-up, label: Rising fill }
-                    - { value: sheen, label: Gold sheen sweep }
-                    - { value: lift, label: Subtle lift + glow }
-                    - { value: outline-invert, label: Outline invert }
-                    - { value: press, label: Tactile press }
-                    - { value: spotlight-sweep, label: Spotlight radial sweep }
-                    - { value: border-trace, label: Gold border trace }
-                    - { value: magnetic-float, label: Magnetic float + soft shadow }
-                    - { value: double-border, label: Double-framed ticket outline }
-                    - { value: blur-glow, label: Warm halo glow }
-                    - { value: skew-slide, label: Diagonal curtain slide }
-                    - { value: none, label: None }
-              - name: linkHover
-                label: Inline link hover animation
-                type: select
-                default: underline-expand
-                options:
-                  values:
-                    - { value: underline-expand, label: Center-out underline }
-                    - { value: underline-slide, label: Left-to-right underline }
-                    - { value: glow, label: Soft gold glow }
-                    - { value: color-shift, label: Colour fade only }
-                    - { value: bracket-reveal, label: Theatrical brackets [ link ] }
-                    - { value: double-underline, label: Double underline }
-                    - { value: highlighter-wipe, label: Subtle gold wash wipe }
-                    - { value: wavy-underline, label: Wavy underline }
-                    - { value: letter-spread, label: Gentle letter spacing expand }
-                    - { value: dot-indicator, label: Gold dot indicator below }
-                    - { value: none, label: None }
-              - name: cardHover
-                label: Event & archive card hover
-                type: select
-                default: spotlight
-                options:
-                  values:
-                    - { value: spotlight, label: Spotlight border }
-                    - { value: lift, label: Subtle lift }
-                    - { value: tint, label: Surface tint }
-                    - { value: gold-left-bar, label: Gold left accent bar }
-                    - { value: corner-brackets, label: Theatre corner brackets }
-                    - { value: inner-glow, label: Warm inner spotlight glow }
-                    - { value: slide-right, label: Subtle slide right }
-                    - { value: scale-subtle, label: Soft zoom in }
-                    - { value: border-pulse, label: Gold border pulse }
-                    - { value: none, label: None }
-              - name: pageTransition
-                label: Page switch transition
-                type: select
-                default: fade
-                options:
-                  values:
-                    - { value: none, label: None }
-                    - { value: fade, label: Soft fade }
-                    - { value: slide-up, label: Fade + slight rise }
-              - name: scrollReveal
-                label: Scroll reveal intensity
-                type: select
-                default: subtle
-                options:
-                  values:
-                    - { value: off, label: Off }
-                    - { value: subtle, label: Subtle }
-                    - { value: dramatic, label: Dramatic }
-              - name: respectReducedMotion
-                label: Respect OS reduced-motion setting
-                type: boolean
-                default: true
-
-          - name: tooltips
-            label: Hover Tooltips
-            type: object
-            description: Customize appearance and labels for hover tooltips site-wide.
-            fields:
-              - { name: enabled, label: Enable tooltips, type: boolean, default: true }
-              - name: style
-                label: Tooltip style
-                type: select
-                default: programme
-                options:
-                  values:
-                    - { value: programme, label: Dark gold-bordered (Theatre programme) }
-                    - { value: minimal, label: Minimal dark pill }
-                    - { value: glass, label: Frosted glass }
-                    - { value: gold, label: Solid gold with dark text }
-              - name: placement
-                label: Default placement
-                type: select
-                default: top
-                options:
-                  values:
-                    - { value: top, label: Above }
-                    - { value: bottom, label: Below }
-                    - { value: left, label: Left }
-                    - { value: right, label: Right }
-              - name: delayMs
-                label: Show delay (ms)
-                type: number
-                default: 200
-              - name: showArrow
-                label: Show pointer arrow
-                type: boolean
-                default: true
-              - name: labels
-                label: Default tooltip text
-                type: object
-                fields:
-                  - { name: backToEvents, label: Back to events button, type: string, default: "Return to all performances" }
-                  - { name: galleryPrev, label: Gallery previous arrow, type: string, default: "Previous photo" }
-                  - { name: galleryNext, label: Gallery next arrow, type: string, default: "Next photo" }
-                  - { name: galleryClose, label: Lightbox close button, type: string, default: "Close preview (Esc)" }
-                  - { name: externalLink, label: External links, type: string, default: "Opens in a new tab" }
-
-          - name: layout
-            label: Layout & Spacing
-            type: object
-            fields:
-              - { name: maxWidth, label: Site max width, type: string, default: "1280px" }
-              - { name: borderRadius, label: Corner roundness, type: string, default: "4px" }
-              - name: footerStyle
-                label: Footer layout
-                type: select
-                default: slim
-                options:
-                  values:
-                    - { value: slim, label: Slim single-row }
-                    - { value: stacked, label: Centered stacked }
-                    - { value: bordered, label: Top-bordered spacious }
-
-          - name: navbar
-            label: Navigation bar styling
-            type: object
-            fields:
-              - { name: height, label: Bar height, type: string, default: "76px" }
-              - { name: maxWidth, label: Max container width, type: string, default: "1280px" }
-              - { name: linkPaddingX, label: Link horizontal padding, type: string, default: "1.05rem" }
-              - { name: linkPaddingY, label: Link vertical padding, type: string, default: "0.65rem" }
-              - name: scrollBehavior
-                label: Scroll transition
-                type: select
-                default: fade-solid
-                options:
-                  values:
-                    - { value: fade-solid, label: Transparent to solid on scroll }
-                    - { value: always-solid, label: Always solid }
-                    - { value: glass, label: Frosted glass on scroll }
-              - name: hoverEffect
-                label: Link hover effect
-                type: select
-                default: underline
-                options:
-                  values:
-                    - { value: curtain-spotlight, label: Curtain underline + Spotlight }
-                    - { value: underline, label: Underline only }
-                    - { value: glow, label: Soft glow }
-                    - { value: pill-backdrop, label: Soft pill backdrop }
-                    - { value: bracket-reveal, label: Theatrical brackets }
-                    - { value: double-line, label: Top + bottom double rule }
-                    - { value: letter-spread, label: Gentle letter spacing }
-                    - { value: dot-below, label: Gold dot below }
-                    - { value: side-fade, label: Subtle highlight sweep }
-                    - { value: none, label: None }
-              - name: ctaHoverEffect
-                label: Highlighted box hover effect
-                type: select
-                default: curtain-fill-up
-                options:
-                  values:
-                    - { value: curtain-fill-up, label: Rising gold fill }
-                    - { value: sheen, label: Gold sheen sweep }
-                    - { value: spotlight-sweep, label: Spotlight radial sweep }
-                    - { value: border-trace, label: Gold border trace }
-                    - { value: double-border, label: Double-framed ticket outline }
-                    - { value: blur-glow, label: Warm halo glow }
-                    - { value: none, label: None }
-              - name: brandHoverEffect
-                label: Brand monogram hover effect
-                type: select
-                default: gold-sheen
-                options:
-                  values:
-                    - { value: gold-sheen, label: Gold sheen sweep }
-                    - { value: glow, label: Soft gold glow }
-                    - { value: lift, label: Subtle lift }
-                    - { value: none, label: None }
-
-      - name: navigation
-        label: Menu
-        type: file
-        path: content/site/navigation.json
-        fields:
-          - name: brand
-            label: Brand lockup
-            type: object
-            fields:
-              - { name: monogram, label: Monogram (e.g. SCF), type: string, default: "SCF" }
-              - { name: title, label: Main title, type: string, default: "Shadow Cirque" }
-              - { name: subtitle, label: Subtitle, type: string, default: "Foundation" }
-          - name: links
-            label: Menu links
-            type: object
-            list:
-              collapsible:
-                summary: '{fields.label}'
-            fields:
-              - { name: label, label: Link text, type: string, required: true }
-              - name: page
-                label: Goes to
-                type: select
-                required: true
-                options:
-                  values:
-                    - { value: home, label: Home }
-                    - { value: events, label: Events }
-                    - { value: programs, label: Programs }
-                    - { value: donate, label: Donate }
-                    - { value: gallery, label: Gallery }
-                    - { value: about, label: About }
-                    - { value: booking, label: Booking }
-                    - { value: contact, label: Contact }
-              - name: url
-                label: Custom URL
-                type: string
-                pattern:
-                  regex: '^$|^/[^\s]*$'
-                  message: Enter a site path beginning with /.
-              - { name: tooltip, label: Hover tooltip (optional), type: string }
-              - name: style
-                label: Display style
-                type: select
-                default: link
-                options:
-                  values:
-                    - { value: link, label: Standard link }
-                    - { value: cta, label: Highlighted box (Gold frame) }
-
-      - name: footer
-        label: Footer
-        type: file
-        path: content/site/footer.json
-        fields:
+          - name: enabled
+            label: Show announcement bar
+            type: boolean
           - name: text
-            label: Footer text
-            type: rich-text
-            options: { format: markdown, media: false }
-          - name: iconSize
-            label: Social icon size
-            type: select
-            default: md
-            options:
-              values:
-                - { value: sm, label: Small (16px) }
-                - { value: md, label: Medium (20px) }
-                - { value: lg, label: Large (24px) }
-          - name: iconStyle
-            label: Social icon style
-            type: select
-            default: minimal
-            options:
-              values:
-                - { value: minimal, label: Minimal }
-                - { value: bordered-circle, label: Bordered circle }
-                - { value: gold-tint, label: Gold tint }
-          - name: socials
-            label: Social links
-            type: object
-            list:
-              collapsible:
-                summary: '{fields.label}'
-            fields:
-              - { name: label, label: Link text (blank for icon only), type: string, required: false }
-              - { name: url, label: Address or email, type: string, required: true }
-              - { name: tooltip, label: Custom hover tooltip (optional), type: string, required: false }
-          - name: legalLinks
-            label: Legal / policy links
-            type: object
-            description: Optional slim links next to the copyright line (e.g. Privacy Policy, Refund Policy, Accessibility).
-            list:
-              collapsible:
-                collapsed: true
-                summary: '{fields.label}'
-            fields:
-              - { name: label, label: Link text, type: string, required: true }
-              - { name: url, label: URL or path, type: string, required: true }
-          - name: copyright
-            label: Copyright line
+            label: Message
             type: string
-            description: "{year} becomes the current year and {siteName} the site name."
-
-      - name: seo
-        label: Search engines and tab titles
-        type: file
-        path: content/site/seo.json
-        fields:
-          - name: home
-            label: Home page
-            type: object
-            fields:
-              - { name: title, label: Title, type: string }
-              - { name: description, label: Description, type: text }
-          - name: events
-            label: Events page
-            type: object
-            fields:
-              - { name: title, label: Title, type: string }
-              - { name: description, label: Description, type: text }
-          - name: programs
-            label: Programs page
-            type: object
-            fields:
-              - { name: title, label: Title, type: string }
-              - { name: description, label: Description, type: text }
-          - name: donate
-            label: Donate page
-            type: object
-            fields:
-              - { name: title, label: Title, type: string }
-              - { name: description, label: Description, type: text }
-          - name: gallery
-            label: Gallery
-            type: object
-            fields:
-              - { name: title, label: Title, type: string }
-              - { name: description, label: Description, type: text }
-          - name: about
-            label: About page
-            type: object
-            fields:
-              - { name: title, label: Title, type: string }
-              - { name: description, label: Description, type: text }
-          - name: booking
-            label: Booking page
-            type: object
-            fields:
-              - { name: title, label: Title, type: string }
-              - { name: description, label: Description, type: text }
-          - name: contact
-            label: Contact page
-            type: object
-            fields:
-              - { name: title, label: Title, type: string }
-              - { name: description, label: Description, type: text }
-          - name: notFound
-            label: Page not found
-            type: object
-            fields:
-              - { name: title, label: Title, type: string }
-              - { name: description, label: Description, type: text }
-
-      - name: pageHome
-        label: "Page: Home"
-        type: file
-        path: content/pages/home.json
-        fields:
-          - name: hero
-            label: Top banner
-            type: object
-            fields:
-              - { name: heading, label: Heading, type: string }
-              - { name: subheading, label: Text under the heading, type: text }
-              - name: image
-                label: Background image
-                type: image
-                options: { media: images }
-              - name: aspectRatio
-                label: Hero aspect ratio
-                type: select
-                default: "16/9"
-                options:
-                  values:
-                    - { value: "16/9", label: Widescreen (16:9) }
-                    - { value: "21/9", label: Cinematic (21:9) }
-                    - { value: "100vh", label: Full viewport height (100vh) }
-              - name: objectPosition
-                label: Image focal point
-                type: select
-                default: "left center"
-                description: Controls which part of the hero photo stays anchored when resizing.
-                options:
-                  values:
-                    - { value: "center", label: Center }
-                    - { value: "left center", label: Left center }
-                    - { value: "right center", label: Right center }
-                    - { value: "top", label: Top }
-                    - { value: "bottom", label: Bottom }
-              - name: textAlign
-                label: Text alignment
-                type: select
-                default: right
-                options:
-                  values:
-                    - { value: left, label: Left }
-                    - { value: center, label: Center }
-                    - { value: right, label: Right }
-              - name: overlayOpacity
-                label: Dark overlay strength (0–100)
-                type: number
-                default: 45
-              - { name: buttonLabel, label: Primary button text, type: string }
-              - { name: secondaryButtonLabel, label: Secondary button text (optional), type: string }
-          - name: intro
-            label: Introduction
-            type: rich-text
-            options: { format: markdown, media: false }
-          - { name: upcomingHeading, label: Upcoming events heading, type: string }
-          - { name: viewAllLabel, label: "\"All events\" link text", type: string }
-
-      - name: pageEvents
-        label: "Page: Events"
-        type: file
-        path: content/pages/events.json
-        fields:
-          - { name: heading, label: Heading, type: string }
-          - { name: intro, label: Text under the heading, type: text }
-          - { name: emptyText, label: Text when no events are listed, type: text }
-          - { name: pastHeading, label: Past events heading, type: string, default: "Past events" }
-          - { name: bookLabel, label: Book button text, type: string }
-          - { name: backLabel, label: "\"Back to events\" link text", type: string, description: "At the bottom of each event's own page." }
-          - name: statusLabels
-            label: Ticket status stamps
-            type: object
-            fields:
-              - { name: soldOut, label: Sold out, type: string }
-              - { name: cancelled, label: Cancelled, type: string }
-          - name: miniGallery
-            label: Event page mini-gallery settings
-            type: object
-            fields:
-              - { name: showArrows, label: Show left/right scroll arrows, type: boolean, default: true }
-              - { name: showCounter, label: Show "1 / X" counter in lightbox, type: boolean, default: true }
-              - { name: thumbHeight, label: Thumbnail height (px), type: number, default: 140 }
-
-      - name: pagePrograms
-        label: "Page: Programs"
-        type: file
-        path: content/pages/programs.json
-        fields:
-          - { name: heading, label: Heading, type: string }
-          - name: intro
-            label: Introduction
-            type: rich-text
-            options: { format: markdown, media: false }
-          - { name: impactHeading, label: Impact stats heading, type: string }
-          - name: impactStats
-            label: Impact stats
-            type: object
-            list:
-              collapsible:
-                summary: '{fields.value} — {fields.label}'
-            fields:
-              - { name: value, label: Stat / Figure, type: string, required: true }
-              - { name: label, label: Label, type: string, required: true }
-          - { name: programsHeading, label: Programs list heading, type: string }
-          - name: items
-            label: Programs
-            type: object
-            list:
-              collapsible:
-                summary: '{fields.title}'
-            fields:
-              - { name: title, label: Program title, type: string, required: true }
-              - { name: audience, label: Audience (optional), type: string }
-              - name: description
-                label: Description
-                type: rich-text
-                options: { format: markdown, media: false }
-              - name: image
-                label: Image (optional)
-                type: image
-                options: { media: images }
-          - { name: grantCtaHeading, label: Grant / Partner CTA heading, type: string }
-          - name: grantCtaBody
-            label: Grant / Partner CTA text
-            type: rich-text
-            options: { format: markdown, media: false }
-          - { name: grantCtaLabel, label: CTA button label, type: string }
-          - { name: grantCtaUrl, label: CTA link or path, type: string }
-
-      - name: pageDonate
-        label: "Page: Donate"
-        type: file
-        path: content/pages/donate.json
-        fields:
-          - { name: heading, label: Heading, type: string }
-          - name: intro
-            label: Introduction
-            type: rich-text
-            options: { format: markdown, media: false }
-          - { name: primaryCtaLabel, label: Main donate button text, type: string }
-          - { name: donationUrl, label: External donation link (Zeffy / Givebutter), type: string }
-          - { name: embedUrl, label: Embed URL (optional iframe), type: string }
-          - { name: tiersHeading, label: Giving tiers heading, type: string }
-          - name: tiers
-            label: Giving tiers
-            type: object
-            list:
-              collapsible:
-                summary: '{fields.amount} — {fields.label}'
-            fields:
-              - { name: amount, label: Amount, type: string, required: true }
-              - { name: label, label: Tier name, type: string, required: true }
-              - { name: impact, label: What it supports, type: text }
-              - { name: url, label: Tier-specific link (optional), type: string }
-          - { name: waysToGiveHeading, label: Other ways to give heading, type: string }
-          - name: waysToGive
-            label: Other ways to give text
-            type: rich-text
-            options: { format: markdown, media: false }
-          - { name: nonprofitNote, label: Extra nonprofit note (optional), type: text }
-
-      - name: pageGallery
-        label: "Page: Gallery"
-        type: file
-        path: src/data/gallery.json
-        fields:
-          - name: hudText
-            label: HUD hint text
+          - name: linkLabel
+            label: Link text (optional)
             type: string
-            default: "Drag or Scroll to Turn • Click Item to Inspect"
-          - name: bulkImages
-            label: Bulk upload photos (auto-separated)
-            type: image
-            list: true
-            description: Add multiple photos at once. Each photo automatically becomes its own item in the gallery with no title, subtitle, or description required.
-            options:
-              media: images
-          - name: items
-            label: Gallery items (with optional captions)
-            type: object
-            description: Add photos here if you want to give them a title, subtitle, or description. All text fields are optional.
-            list:
-              collapsible:
-                collapsed: true
-                summary: '{fields.title}'
-            fields:
-              - name: img
-                label: Image
-                type: image
-                required: true
-                options:
-                  media: images
-              - name: title
-                label: Title (optional)
-                type: string
-              - name: sub
-                label: Subtitle (optional)
-                type: string
-              - name: desc
-                label: Description (optional)
-                type: text
+          - name: linkUrl
+            label: Link URL (optional)
+            type: string
+          - name: dismissible
+            label: Allow visitors to close it
+            type: boolean
 
-      - name: pageAbout
-        label: "Page: About"
-        type: file
-        path: content/pages/about.json
+  - name: theme
+    label: Design, Fonts & Motion
+    type: file
+    path: content/site/theme.json
+    fields:
+      - name: colors
+        label: Colours
+        type: object
+        list: true
         fields:
-          - { name: heading, label: Heading, type: string }
-          - { name: mission, label: Mission statement, type: text }
-          - name: image
-            label: Image
-            type: image
-            options: { media: images }
-          - name: body
-            label: Text
-            type: rich-text
-            options: { format: markdown, media: false }
-          - { name: membersHeading, label: Members heading, type: string }
-          - name: membersLayout
-            label: Cast list layout
+          - name: name
+            label: Name
+            type: string
+          - name: value
+            label: Colour
+            type: string
+          - name: description
+            label: Where it's used
+            type: string
+      - name: fonts
+        label: Fonts (54 Google Fonts)
+        type: object
+        list: true
+        fields:
+          - name: name
+            label: Slot name
+            type: string
+          - name: family
+            label: Font family
             type: select
-            default: programme
             options:
               values:
-                - { value: programme, label: Theatre programme list }
-                - { value: grid, label: Card grid }
-          - name: members
-            label: Members
-            type: object
-            list:
-              collapsible:
-                summary: '{fields.name}'
-            fields:
-              - { name: name, label: Name, type: string, required: true }
-              - { name: role, label: Role, type: string }
-              - { name: bio, label: Short bio (optional), type: text }
-              - { name: instagram, label: Instagram handle or URL (optional), type: string }
-              - { name: website, label: Website URL (optional), type: string }
-              - name: photo
-                label: Photo
-                type: image
-                options: { media: images }
-          - { name: sponsorsHeading, label: Sponsors / Partners heading, type: string, default: "Partners & Sponsors" }
-          - name: sponsors
-            label: Sponsors / Partners
-            type: object
-            description: Optional row of partner or sponsor logos at the bottom of the About page.
-            list:
-              collapsible:
-                collapsed: true
-                summary: '{fields.name}'
-            fields:
-              - { name: name, label: Name, type: string, required: true }
-              - name: logo
-                label: Logo
-                type: image
-                required: true
-                options: { media: images }
-              - { name: url, label: Website URL (optional), type: string }
-
-      - name: pageBooking
-        label: "Page: Booking"
-        type: file
-        path: content/pages/booking.json
+                - "Cinzel"
+                - "Cinzel Decorative"
+                - "Cormorant Garamond"
+                - "Cormorant SC"
+                - "Playfair Display"
+                - "Playfair Display SC"
+                - "Bodoni Moda"
+                - "Fraunces"
+                - "Prata"
+                - "Yeseva One"
+                - "Abril Fatface"
+                - "Gloock"
+                - "Marcellus"
+                - "Marcellus SC"
+                - "Tenor Sans"
+                - "Philosopher"
+                - "EB Garamond"
+                - "Libre Baskerville"
+                - "Lora"
+                - "Merriweather"
+                - "Spectral"
+                - "Crimson Pro"
+                - "Newsreader"
+                - "Vollkorn"
+                - "Cardo"
+                - "Source Serif 4"
+                - "Alegreya"
+                - "Bitter"
+                - "Bebas Neue"
+                - "Oswald"
+                - "Anton"
+                - "Six Caps"
+                - "Archivo Narrow"
+                - "Fjalla One"
+                - "Syne"
+                - "Unbounded"
+                - "Inter"
+                - "Plus Jakarta Sans"
+                - "DM Sans"
+                - "Manrope"
+                - "Outfit"
+                - "Space Grotesk"
+                - "Montserrat"
+                - "Raleway"
+                - "Jost"
+                - "Work Sans"
+                - "Source Sans 3"
+                - "Lato"
+                - "Rubik"
+                - "Figtree"
+                - "Pinyon Script"
+                - "Great Vibes"
+                - "Tangerine"
+                - "Italianno"
+          - name: weights
+            label: Weights
+            type: string
+          - name: description
+            label: Where it's used
+            type: string
+      - name: animations
+        label: Animations & Atmosphere
+        type: object
         fields:
-          - { name: heading, label: Heading, type: string }
-          - name: intro
-            label: Text under the heading
-            type: rich-text
-            options: { format: markdown, media: false }
-          - { name: approvalNote, label: Request note, type: text }
+          - name: curtainReveal
+            label: Enable curtain reveal animation
+            type: boolean
+          - name: floatingEmbers
+            label: Subtle floating embers overlay
+            type: boolean
+          - name: vignetteIntensity
+            label: Vignette intensity (0–100)
+            type: number
+          - name: grainOpacity
+            label: Film grain overlay opacity (0–100)
+            type: number
+          - name: speed
+            label: Global animation speed
+            type: select
+            options:
+              values:
+                - instant
+                - crisp
+                - normal
+                - cinematic
+          - name: buttonHover
+            label: Button hover animation
+            type: select
+            options:
+              values:
+                - fill-up
+                - sheen
+                - lift
+                - outline-invert
+                - press
+                - spotlight-sweep
+                - border-trace
+                - magnetic-float
+                - double-border
+                - blur-glow
+                - skew-slide
+                - none
+          - name: linkHover
+            label: Inline link hover animation
+            type: select
+            options:
+              values:
+                - underline-expand
+                - underline-slide
+                - glow
+                - color-shift
+                - bracket-reveal
+                - double-underline
+                - highlighter-wipe
+                - wavy-underline
+                - letter-spread
+                - dot-indicator
+                - none
+          - name: cardHover
+            label: Event & archive card hover
+            type: select
+            options:
+              values:
+                - spotlight
+                - lift
+                - tint
+                - gold-left-bar
+                - corner-brackets
+                - inner-glow
+                - slide-right
+                - scale-subtle
+                - border-pulse
+                - none
+          - name: pageTransition
+            label: Page switch transition
+            type: select
+            options:
+              values:
+                - none
+                - fade
+                - slide-up
+          - name: scrollReveal
+            label: Scroll reveal intensity
+            type: select
+            options:
+              values:
+                - off
+                - subtle
+                - dramatic
+          - name: respectReducedMotion
+            label: Respect OS reduced-motion setting
+            type: boolean
+      - name: tooltips
+        label: Hover Tooltips
+        type: object
+        fields:
+          - name: enabled
+            label: Enable tooltips
+            type: boolean
+          - name: style
+            label: Tooltip style
+            type: select
+            options:
+              values:
+                - programme
+                - minimal
+                - glass
+                - gold
+          - name: placement
+            label: Default placement
+            type: select
+            options:
+              values:
+                - top
+                - bottom
+                - left
+                - right
+          - name: delayMs
+            label: Show delay (ms)
+            type: number
+          - name: showArrow
+            label: Show pointer arrow
+            type: boolean
           - name: labels
-            label: Core form labels
+            label: Default tooltip text
             type: object
             fields:
-              - { name: service, label: Type of entertainment, type: string }
-              - { name: choose, label: Empty dropdown text, type: string }
-              - { name: date, label: Event date, type: string }
-              - { name: previousMonth, label: "Calendar ‹ button (read aloud)", type: string }
-              - { name: nextMonth, label: "Calendar › button (read aloud)", type: string }
-              - { name: startTime, label: Start time, type: string }
-              - { name: duration, label: Length of the event, type: string }
-              - { name: shorter, label: "Length − button (read aloud)", type: string }
-              - { name: longer, label: "Length + button (read aloud)", type: string }
-              - { name: headcount, label: Number of guests, type: string }
-              - { name: fewerGuests, label: "Guests − button (read aloud)", type: string }
-              - { name: moreGuests, label: "Guests + button (read aloud)", type: string }
-              - { name: location, label: Event address, type: string }
-              - { name: setting, label: Indoors or outdoors question, type: string }
-              - { name: name, label: Name, type: string }
-              - { name: email, label: Email, type: string }
-              - { name: phone, label: Phone, type: string }
-              - { name: notes, label: Notes, type: string }
-              - { name: submit, label: Send button, type: string }
-          - name: customFields
-            label: Custom extra form fields
-            type: object
-            description: Add, reorder, or remove custom questions on the booking form.
-            list:
-              collapsible:
-                collapsed: true
-                summary: '{fields.label} ({fields.type})'
-            fields:
-              - { name: id, label: Field ID (no spaces), type: string, required: true }
-              - { name: label, label: Question label, type: string, required: true }
-              - name: type
-                label: Field type
-                type: select
-                default: text
-                options:
-                  values:
-                    - { value: text, label: Short text }
-                    - { value: textarea, label: Long text }
-                    - { value: email, label: Email }
-                    - { value: tel, label: Phone }
-                    - { value: number, label: Number }
-                    - { value: select, label: Dropdown }
-                    - { value: checkbox, label: Checkbox }
-              - { name: placeholder, label: Placeholder text, type: string }
-              - { name: helperText, label: Helper note under field, type: string }
-              - { name: options, label: Dropdown choices (one per line), type: text }
-              - name: width
-                label: Width
-                type: select
-                default: full
-                options:
-                  values:
-                    - { value: full, label: Full row }
-                    - { value: half, label: Half row }
-              - { name: required, label: Required, type: boolean, default: false }
-          - name: settingOptions
-            label: Indoors or outdoors answers
-            type: object
-            fields:
-              - { name: indoor, label: Indoors, type: string }
-              - { name: outdoor, label: Outdoors, type: string }
-              - { name: unsure, label: Not sure, type: string }
-          - name: services
-            label: Types of entertainment
-            type: string
-            list: true
-          - name: errors
-            label: Form error messages
-            type: object
-            fields:
-              - { name: required, label: Question left unanswered, type: string }
-              - { name: email, label: Email address looks wrong, type: string }
-          - { name: notConnectedText, label: Message after sending, type: text }
-
-      - name: pageContact
-        label: "Page: Contact"
-        type: file
-        path: content/pages/contact.json
+              - name: backToEvents
+                label: Back to events button
+                type: string
+              - name: galleryPrev
+                label: Gallery previous arrow
+                type: string
+              - name: galleryNext
+                label: Gallery next arrow
+                type: string
+              - name: galleryClose
+                label: Lightbox close button
+                type: string
+              - name: externalLink
+                label: External links
+                type: string
+      - name: layout
+        label: Layout & Spacing
+        type: object
         fields:
-          - { name: heading, label: Heading, type: string }
-          - name: body
-            label: Text
-            type: rich-text
-            options: { format: markdown, media: false }
-          - name: formMode
-            label: Form mode
+          - name: maxWidth
+            label: Site max width
+            type: string
+          - name: borderRadius
+            label: Corner roundness
+            type: string
+          - name: footerStyle
+            label: Footer layout
             type: select
-            default: tally
-            description: Use your embedded Tally form, or switch to a custom CMS-controlled form.
             options:
               values:
-                - { value: tally, label: Embedded Tally form }
-                - { value: native, label: Native CMS form }
-          - name: tallyFormId
-            label: Tally form ID
+                - slim
+                - stacked
+                - bordered
+      - name: navbar
+        label: Navigation bar styling
+        type: object
+        fields:
+          - name: height
+            label: Bar height
             type: string
-            pattern:
-              regex: '^[A-Za-z0-9]*$'
-              message: Only the letters and numbers at the end of the Tally link.
-          - { name: formTitle, label: Form name (read aloud), type: string }
-          - { name: submitLabel, label: Submit button text (Native mode), type: string, default: "Send message" }
-          - { name: successMessage, label: Message after sending (Native mode), type: text, default: "Thanks — your message has been received." }
-          - name: fields
-            label: Contact form fields (Native mode)
-            type: object
-            list:
-              collapsible:
-                collapsed: true
-                summary: '{fields.label} ({fields.type})'
-            fields:
-              - { name: id, label: Field ID, type: string, required: true }
-              - { name: label, label: Label, type: string, required: true }
-              - name: type
-                label: Field type
-                type: select
-                default: text
-                options:
-                  values:
-                    - { value: text, label: Short text }
-                    - { value: email, label: Email }
-                    - { value: tel, label: Phone }
-                    - { value: textarea, label: Message box }
-                    - { value: select, label: Dropdown }
-              - { name: placeholder, label: Placeholder, type: string }
-              - { name: required, label: Required, type: boolean, default: false }
+          - name: maxWidth
+            label: Max container width
+            type: string
+          - name: linkPaddingX
+            label: Link horizontal padding
+            type: string
+          - name: linkPaddingY
+            label: Link vertical padding
+            type: string
+          - name: scrollBehavior
+            label: Scroll transition
+            type: select
+            options:
+              values:
+                - fade-solid
+                - always-solid
+                - glass
+          - name: hoverEffect
+            label: Link hover effect
+            type: select
+            options:
+              values:
+                - curtain-spotlight
+                - underline
+                - glow
+                - pill-backdrop
+                - bracket-reveal
+                - double-line
+                - letter-spread
+                - dot-below
+                - side-fade
+                - none
+          - name: ctaHoverEffect
+            label: Highlighted box hover effect
+            type: select
+            options:
+              values:
+                - curtain-fill-up
+                - sheen
+                - spotlight-sweep
+                - border-trace
+                - double-border
+                - blur-glow
+                - none
+          - name: brandHoverEffect
+            label: Brand monogram hover effect
+            type: select
+            options:
+              values:
+                - gold-sheen
+                - glow
+                - lift
+                - none
 
-      - name: pageNotFound
-        label: "Page: Not found"
-        type: file
-        path: content/pages/notFound.json
+  - name: navigation
+    label: Navigation
+    type: file
+    path: content/site/navigation.json
+    fields:
+      - name: brand
+        label: Brand lockup
+        type: object
+        fields:
+          - name: monogram
+            label: Monogram
+            type: string
+          - name: title
+            label: Main title
+            type: string
+          - name: subtitle
+            label: Subtitle
+            type: string
+      - name: links
+        label: Menu links
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: Link text
+            type: string
+          - name: page
+            label: Goes to
+            type: select
+            options:
+              values:
+                - home
+                - events
+                - programs
+                - donate
+                - gallery
+                - about
+                - booking
+                - contact
+          - name: url
+            label: Custom URL
+            type: string
+          - name: tooltip
+            label: Hover tooltip (optional)
+            type: string
+          - name: style
+            label: Display style
+            type: select
+            options:
+              values:
+                - link
+                - cta
+
+  - name: footer
+    label: Footer
+    type: file
+    path: content/site/footer.json
+    fields:
+      - name: text
+        label: Footer text
+        type: rich-text
+      - name: iconSize
+        label: Social icon size
+        type: select
+        options:
+          values:
+            - sm
+            - md
+            - lg
+      - name: iconStyle
+        label: Social icon style
+        type: select
+        options:
+          values:
+            - minimal
+            - bordered-circle
+            - gold-tint
+      - name: socials
+        label: Social links
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: Link text
+            type: string
+          - name: url
+            label: Address or email
+            type: string
+          - name: tooltip
+            label: Custom hover tooltip
+            type: string
+      - name: legalLinks
+        label: Legal / policy links
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: Link text
+            type: string
+          - name: url
+            label: URL or path
+            type: string
+      - name: copyright
+        label: Copyright line
+        type: string
+
+  - name: seo
+    label: SEO
+    type: file
+    path: content/site/seo.json
+    fields:
+      - name: home
+        label: Home page
+        type: object
+        fields:
+          - name: title
+            type: string
+          - name: description
+            type: text
+      - name: events
+        label: Events page
+        type: object
+        fields:
+          - name: title
+            type: string
+          - name: description
+            type: text
+      - name: programs
+        label: Programs page
+        type: object
+        fields:
+          - name: title
+            type: string
+          - name: description
+            type: text
+      - name: donate
+        label: Donate page
+        type: object
+        fields:
+          - name: title
+            type: string
+          - name: description
+            type: text
+      - name: gallery
+        label: Gallery page
+        type: object
+        fields:
+          - name: title
+            type: string
+          - name: description
+            type: text
+      - name: about
+        label: About page
+        type: object
+        fields:
+          - name: title
+            type: string
+          - name: description
+            type: text
+      - name: booking
+        label: Booking page
+        type: object
+        fields:
+          - name: title
+            type: string
+          - name: description
+            type: text
+      - name: contact
+        label: Contact page
+        type: object
+        fields:
+          - name: title
+            type: string
+          - name: description
+            type: text
+      - name: notFound
+        label: Not found page
+        type: object
+        fields:
+          - name: title
+            type: string
+          - name: description
+            type: text
+
+  - name: home-page
+    label: Home page
+    type: file
+    path: content/pages/home.json
+    fields:
+      - name: hero
+        label: Top banner
+        type: object
         fields:
           - name: heading
-            label: Heading
             type: string
-          - { name: body, label: Text, type: rich-text, options: { format: markdown, media: false } }
-          - { name: backLabel, label: "\"Back home\" link text", type: string }
+          - name: subheading
+            type: text
+          - name: image
+            type: image
+          - name: aspectRatio
+            type: select
+            options:
+              values:
+                - "16/9"
+                - "21/9"
+                - "100vh"
+          - name: objectPosition
+            type: select
+            options:
+              values:
+                - "center"
+                - "left center"
+                - "right center"
+                - "top"
+                - "bottom"
+          - name: textAlign
+            type: select
+            options:
+              values:
+                - left
+                - center
+                - right
+          - name: overlayOpacity
+            type: number
+          - name: buttonLabel
+            type: string
+          - name: secondaryButtonLabel
+            type: string
+      - name: intro
+        label: Introduction
+        type: rich-text
+      - name: upcomingHeading
+        label: Upcoming events heading
+        type: string
+      - name: viewAllLabel
+        label: All events link text
+        type: string
 
-settings:
-  content:
-    merge: true
+  - name: events-page
+    label: Events page
+    type: file
+    path: content/pages/events.json
+    fields:
+      - name: heading
+        type: string
+      - name: intro
+        type: text
+      - name: emptyText
+        type: string
+      - name: pastHeading
+        type: string
+      - name: bookLabel
+        type: string
+      - name: backLabel
+        type: string
+      - name: statusLabels
+        type: object
+        fields:
+          - name: soldOut
+            type: string
+          - name: cancelled
+            type: string
+      - name: miniGallery
+        label: Mini-gallery settings
+        type: object
+        fields:
+          - name: showArrows
+            type: boolean
+          - name: showCounter
+            type: boolean
+          - name: thumbHeight
+            type: number
+
+  - name: programs-page
+    label: Programs page
+    type: file
+    path: content/pages/programs.json
+    fields:
+      - name: heading
+        type: string
+      - name: intro
+        type: text
+      - name: impactHeading
+        type: string
+      - name: impactStats
+        type: object
+        list: true
+        fields:
+          - name: value
+            type: string
+          - name: label
+            type: string
+      - name: programsHeading
+        type: string
+      - name: items
+        type: object
+        list: true
+        fields:
+          - name: title
+            type: string
+          - name: audience
+            type: string
+          - name: description
+            type: text
+          - name: image
+            type: image
+      - name: grantCtaHeading
+        type: string
+      - name: grantCtaBody
+        type: text
+      - name: grantCtaLabel
+        type: string
+      - name: grantCtaUrl
+        type: string
+
+  - name: donate-page
+    label: Donate page
+    type: file
+    path: content/pages/donate.json
+    fields:
+      - name: heading
+        type: string
+      - name: intro
+        type: rich-text
+      - name: primaryCtaLabel
+        type: string
+      - name: donationUrl
+        type: string
+      - name: embedUrl
+        type: string
+      - name: tiersHeading
+        type: string
+      - name: tiers
+        type: object
+        list: true
+        fields:
+          - name: amount
+            type: string
+          - name: label
+            type: string
+          - name: impact
+            type: text
+          - name: url
+            type: string
+      - name: waysToGiveHeading
+        type: string
+      - name: waysToGive
+        type: rich-text
+      - name: nonprofitNote
+        type: text
+
+  - name: gallery-data
+    label: Gallery data
+    type: file
+    path: src/data/gallery.json
+    fields:
+      - name: hudText
+        label: HUD hint text
+        type: string
+      - name: bulkImages
+        label: Bulk upload photos (auto-separated)
+        type: image
+        list: true
+      - name: items
+        label: Gallery items (with optional captions)
+        type: object
+        list: true
+        fields:
+          - name: img
+            label: Image
+            type: image
+          - name: title
+            label: Title (optional)
+            type: string
+          - name: sub
+            label: Subtitle (optional)
+            type: string
+          - name: desc
+            label: Description (optional)
+            type: text
+
+  - name: about-page
+    label: About page
+    type: file
+    path: content/pages/about.json
+    fields:
+      - name: heading
+        type: string
+      - name: mission
+        type: text
+      - name: image
+        type: image
+      - name: body
+        type: rich-text
+      - name: membersHeading
+        type: string
+      - name: membersLayout
+        type: select
+        options:
+          values:
+            - programme
+            - grid
+      - name: members
+        type: object
+        list: true
+        fields:
+          - name: name
+            type: string
+          - name: role
+            type: string
+          - name: bio
+            type: text
+          - name: instagram
+            type: string
+          - name: website
+            type: string
+          - name: photo
+            type: image
+      - name: sponsorsHeading
+        type: string
+      - name: sponsors
+        type: object
+        list: true
+        fields:
+          - name: name
+            type: string
+          - name: logo
+            type: image
+          - name: url
+            type: string
+
+  - name: booking-page
+    label: Booking page
+    type: file
+    path: content/pages/booking.json
+    fields:
+      - name: heading
+        type: string
+      - name: intro
+        type: rich-text
+      - name: approvalNote
+        type: text
+      - name: labels
+        type: object
+        fields:
+          - name: service
+            type: string
+          - name: choose
+            type: string
+          - name: date
+            type: string
+          - name: previousMonth
+            type: string
+          - name: nextMonth
+            type: string
+          - name: startTime
+            type: string
+          - name: duration
+            type: string
+          - name: shorter
+            type: string
+          - name: longer
+            type: string
+          - name: headcount
+            type: string
+          - name: fewerGuests
+            type: string
+          - name: moreGuests
+            type: string
+          - name: location
+            type: string
+          - name: setting
+            type: string
+          - name: name
+            type: string
+          - name: email
+            type: string
+          - name: phone
+            type: string
+          - name: notes
+            type: string
+          - name: submit
+            type: string
+      - name: customFields
+        type: object
+        list: true
+        fields:
+          - name: id
+            type: string
+          - name: label
+            type: string
+          - name: type
+            type: select
+            options:
+              values:
+                - text
+                - textarea
+                - email
+                - tel
+                - number
+                - select
+                - checkbox
+          - name: placeholder
+            type: string
+          - name: helperText
+            type: string
+          - name: options
+            type: text
+          - name: width
+            type: select
+            options:
+              values:
+                - full
+                - half
+          - name: required
+            type: boolean
+      - name: settingOptions
+        type: object
+        fields:
+          - name: indoor
+            type: string
+          - name: outdoor
+            type: string
+          - name: unsure
+            type: string
+      - name: services
+        type: string
+        list: true
+      - name: errors
+        type: object
+        fields:
+          - name: required
+            type: string
+          - name: email
+            type: string
+      - name: notConnectedText
+        type: text
+
+  - name: contact-page
+    label: Contact page
+    type: file
+    path: content/pages/contact.json
+    fields:
+      - name: heading
+        type: string
+      - name: body
+        type: rich-text
+      - name: formMode
+        type: select
+        options:
+          values:
+            - tally
+            - native
+      - name: tallyFormId
+        type: string
+      - name: formTitle
+        type: string
+      - name: submitLabel
+        type: string
+      - name: successMessage
+        type: text
+      - name: fields
+        type: object
+        list: true
+        fields:
+          - name: id
+            type: string
+          - name: label
+            type: string
+          - name: type
+            type: select
+            options:
+              values:
+                - text
+                - email
+                - tel
+                - textarea
+                - select
+          - name: placeholder
+            type: string
+          - name: required
+            type: boolean
+
+  - name: not-found-page
+    label: Not found page
+    type: file
+    path: content/pages/notFound.json
+    fields:
+      - name: heading
+        type: string
+      - name: body
+        type: rich-text
+      - name: backLabel
+        type: string
