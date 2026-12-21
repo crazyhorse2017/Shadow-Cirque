@@ -109,12 +109,45 @@ p { text-wrap: pretty; }
 }
 
 /* Cast list, set like a theatre programme: role, leader dots, name */
-.cast { list-style: none; padding: 0; margin: 0; max-width: 38rem; }
-.cast li { display: flex; align-items: baseline; gap: 0.75rem; padding: 0.5rem 0; }
-.cast-role { color: var(--muted-text); font-style: italic; }
-.leader { flex: 1; min-width: 2rem; border-bottom: 2px dotted color-mix(in srgb, var(--muted-text) 55%, transparent); transform: translateY(-0.3em); }
-.cast-name { display: inline-flex; align-items: center; gap: 0.75rem; font: 500 1.4rem var(--font-display), Georgia, serif; }
-.cast-name img { width: 2.5rem; height: 2.5rem; border-radius: 50%; object-fit: cover; align-self: center; }
+.cast {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  width: min(64rem, calc(100vw - 3rem));
+  max-width: none;
+}
+.cast li {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+}
+.cast-role {
+  color: var(--muted-text);
+  font-style: italic;
+  white-space: nowrap;
+}
+.leader {
+  flex: 1;
+  min-width: 2rem;
+  border-bottom: 2px dotted color-mix(in srgb, var(--muted-text) 55%, transparent);
+  transform: translateY(-0.3em);
+}
+.cast-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font: 500 1.4rem var(--font-display), Georgia, serif;
+  white-space: nowrap;
+}
+.cast-name img {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  align-self: center;
+}
 
 /* Buttons: plain like a ticket, the one solid gold thing on a screen */
 .button, button {
@@ -299,7 +332,9 @@ input[type="radio"]:checked::before { transform: scale(1); }
 @media (max-width: 40rem) {
   .bill-row { grid-template-columns: 3.5rem 1fr; }
   .bill-row > .button, .bill-row > .stamp { grid-column: 2; justify-self: start; margin-top: 0.75rem; }
+  .cast { width: 100%; }
   .cast li { flex-direction: column; gap: 0; }
+  .cast-role, .cast-name { white-space: normal; }
   .leader { display: none; }
   .field-row { grid-template-columns: 1fr; }
   .site-header { padding: 0.9rem 1.25rem; }

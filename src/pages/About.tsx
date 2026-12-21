@@ -114,28 +114,13 @@ export default function About() {
           ) : (
             <ul className="cast">
               {cfg.members.map((m) => (
-                <li key={m.name} style={{ flexWrap: 'wrap' }}>
+                <li key={m.name}>
                   <span className="cast-role">{m.role}</span>
                   <span className="leader" aria-hidden="true" />
                   <span className="cast-name">
                     {m.photo && <img src={m.photo} alt="" />}
                     {m.name}
                   </span>
-                  {(m.bio?.trim() || m.instagram?.trim() || m.website?.trim()) && (
-                    <div style={{ flexBasis: '100%', fontSize: '0.9rem', color: 'var(--muted-text)', marginTop: '0.2rem' }}>
-                      {m.bio?.trim() && <span>{m.bio} </span>}
-                      {m.instagram?.trim() && (
-                        <a href={normalizeInstagram(m.instagram)} target="_blank" rel="noopener noreferrer" style={{ marginRight: '0.75rem' }}>
-                          Instagram
-                        </a>
-                      )}
-                      {m.website?.trim() && (
-                        <a href={m.website} target="_blank" rel="noopener noreferrer">
-                          Website
-                        </a>
-                      )}
-                    </div>
-                  )}
                 </li>
               ))}
             </ul>
