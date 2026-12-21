@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { formatEventDate, settings, events, eventsPage } from '../content'
 import Markdown from '../Markdown'
 import NotFound from './NotFound'
@@ -28,8 +28,8 @@ export default function EventDetails() {
 
   return (
     <article className="prose">
-      <Link
-        to="/events"
+      <a
+        href="/events"
         style={{
           display: 'inline-block',
           position: 'relative',
@@ -38,7 +38,7 @@ export default function EventDetails() {
         }}
       >
         ← {eventsPage.backLabel}
-      </Link>
+      </a>
       {event.image && <img className="wide" src={event.image} alt="" />}
       <h1>{event.title}</h1>
       <p className="muted">
