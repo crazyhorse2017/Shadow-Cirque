@@ -885,22 +885,26 @@ content:
         operations: false
         fields:
           - { name: hudText, label: HUD hint text, type: string, default: "Drag or Scroll to Turn • Click Item to Inspect" }
+          - name: bulkImages
+            label: Bulk upload photos (auto-separated)
+            type: image
+            description: Select multiple photos at once. Each photo automatically becomes its own item in the gallery with no title, subtitle, or description required.
+            options:
+              media: images
+              multiple: true
           - name: items
-            label: Gallery items
+            label: Gallery items (with optional captions)
             type: object
+            description: Add photos here if you want to give them a title, subtitle, or description. All text fields are optional.
             list:
               collapsible:
                 collapsed: true
                 summary: '{fields.title}'
             fields:
-              - { name: title, label: Title, type: string, required: true }
-              - { name: sub, label: Subtitle, type: string }
-              - { name: desc, label: Description, type: text }
-              - name: img
-                label: Image
-                type: image
-                required: true
-                options: { media: images }
+              - { name: img, label: Image, type: image, required: true, options: { media: images } }
+              - { name: title, label: Title (optional), type: string, required: false }
+              - { name: sub, label: Subtitle (optional), type: string, required: false }
+              - { name: desc, label: Description (optional), type: text, required: false }
 
       - name: pageAbout
         label: "Page: About"

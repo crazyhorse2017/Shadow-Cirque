@@ -1,11 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import galleryData from '../data/gallery.json';
 import { useSeo } from '../content';
 
 export interface GalleryItem {
-  title: string;
-  sub: string;
-  desc: string;
+  title?: string;
+  sub?: string;
+  desc?: string;
   img: string;
 }
 
@@ -22,7 +22,8 @@ export interface GalleryTheme {
 }
 
 export interface GalleryProps {
-  items: GalleryItem[];
+  items?: GalleryItem[];
+  bulkImages?: string[];
   hudText?: string;
   theme?: GalleryTheme;
 }
@@ -51,6 +52,39 @@ const SNAP_EASE = 0.14;
 
 function mod(n: number, m: number) {
   return ((n % m) + m) % m;
+}
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function normalizeGalleryData(data: {
+  items?: Array<GalleryItem | string>;
+  bulkImages?: string[];
+}): GalleryItem[] {
+  const detailed = (data.items ?? [])
+    .map((item) =>
+      typeof item === 'string'
+        ? { img: item, title: '', sub: '', desc: '' }
+        : {
+            img: item?.img ?? '',
+            title: item?.title ?? '',
+            sub: item?.sub ?? '',
+            desc: item?.desc ?? '',
+          }
+    )
+    .filter((item) => Boolean(item.img?.trim()));
+
+  const bulk = (data.bulkImages ?? [])
+    .filter((img): img is string => typeof img === 'string' && Boolean(img.trim()))
+    .map((img) => ({ img, title: '', sub: '', desc: '' }));
+
+  return [...detailed, ...bulk];
 }
 
 function getLayoutMetrics(stageWidth: number) {
@@ -93,7 +127,8 @@ function getCardSize(ratio: number, m: ReturnType<typeof getLayoutMetrics>) {
 }
 
 export default function Gallery({
-  items = galleryData.items,
+  items: itemsProp,
+  bulkImages: bulkImagesProp,
   hudText = galleryData.hudText,
   theme = {},
 }: Partial<GalleryProps>) {
@@ -102,6 +137,20 @@ export default function Gallery({
   const ringRef = useRef<HTMLDivElement | null>(null);
   const backdropRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  const rawData = galleryData as {
+    items?: Array<GalleryItem | string>;
+    bulkImages?: string[];
+  };
+
+  const items = useMemo(
+    () =>
+      normalizeGalleryData({
+        items: itemsProp ?? rawData.items,
+        bulkImages: bulkImagesProp ?? rawData.bulkImages,
+      }),
+    [itemsProp, bulkImagesProp, rawData.items, rawData.bulkImages]
+  );
 
   const colors = {
     bg: theme.bg || '#19191A',
@@ -251,12 +300,27 @@ export default function Gallery({
         if (poolItem.currentDataIndex !== dataIndex) {
           poolItem.currentDataIndex = dataIndex;
           const img = poolItem.el.querySelector('img') as HTMLImageElement;
+          const titleText = item.title?.trim() || '';
+          const subText = item.sub?.trim() || '';
           img.src = item.img;
-          img.alt = item.title;
-          const titleEl = poolItem.el.querySelector('.card-title');
-          const subEl = poolItem.el.querySelector('.card-sub');
-          if (titleEl) titleEl.textContent = item.title;
-          if (subEl) subEl.textContent = item.sub || '';
+          img.alt = titleText || subText || `Gallery photo ${dataIndex + 1}`;
+
+          const infoEl = poolItem.el.querySelector('.card-info') as HTMLDivElement | null;
+          const titleEl = poolItem.el.querySelector('.card-title') as HTMLDivElement | null;
+          const subEl = poolItem.el.querySelector('.card-sub') as HTMLDivElement | null;
+
+          if (titleEl) {
+            titleEl.textContent = titleText;
+            titleEl.style.display = titleText ? 'block' : 'none';
+          }
+          if (subEl) {
+            subEl.textContent = subText;
+            subEl.style.display = subText ? 'block' : 'none';
+          }
+          if (infoEl) {
+            infoEl.style.display = titleText || subText ? 'block' : 'none';
+          }
+
           poolItem.el.dataset.index = String(dataIndex);
         }
 
@@ -364,6 +428,11 @@ export default function Gallery({
       const item = items[dataIndex];
       if (!item) return;
 
+      const titleText = item.title?.trim() || '';
+      const subText = item.sub?.trim() || '';
+      const descText = item.desc?.trim() || '';
+      const hasDetails = Boolean(titleText || subText || descText);
+
       const rect = card.getBoundingClientRect();
       const stageRect = stage.getBoundingClientRect();
       const startOpacity = card.style.opacity || '1';
@@ -385,11 +454,16 @@ export default function Gallery({
       clone.style.opacity = startOpacity;
       clone.style.clipPath = `inset(${startClipTop}px ${startClipRight}px ${startClipBottom}px ${startClipLeft}px round 14px)`;
       clone.innerHTML = `
-        <img src="${item.img}" alt="${item.title}" />
-        <div class="lightbox-details">
-          <h2>${item.title}</h2>
-          ${item.desc ? `<p>${item.desc}</p>` : ''}
-        </div>
+        <img src="${escapeHtml(item.img)}" alt="${escapeHtml(titleText || subText || `Gallery photo ${dataIndex + 1}`)}" />
+        ${
+          hasDetails
+            ? `<div class="lightbox-details">
+                ${titleText ? `<h2>${escapeHtml(titleText)}</h2>` : ''}
+                ${subText ? `<div class="lightbox-sub">${escapeHtml(subText)}</div>` : ''}
+                ${descText ? `<p>${escapeHtml(descText)}</p>` : ''}
+              </div>`
+            : ''
+        }
       `;
       document.body.appendChild(clone);
       activeClone = clone;
@@ -818,6 +892,14 @@ export default function Gallery({
           color: var(--color-primary-text);
           font-size: 1.5rem;
           margin-bottom: 6px;
+        }
+
+        .lightbox-sub {
+          font-family: var(--font-body);
+          font-size: 0.9rem;
+          color: var(--color-accent);
+          margin-bottom: 6px;
+          letter-spacing: 0.04em;
         }
 
         .lightbox-details p {
