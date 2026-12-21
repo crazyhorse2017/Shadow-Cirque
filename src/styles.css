@@ -404,6 +404,109 @@ a.back-link {
   animation: cardBorderPulse 1.4s ease-in-out infinite;
 }
 
+/* ============================================================
+   GLASSMORPHISM & PER-LINK NAVBAR HOVER OVERRIDES
+   ============================================================ */
+
+/* Frosted glass navbar when scrollBehavior = "glass" */
+.site-header[data-nav-scroll="glass"] {
+  background: color-mix(in srgb, var(--bg) 58%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid color-mix(in srgb, var(--primary-text) 12%, transparent);
+}
+
+/* Reusable glass button/link base for global or individual overrides */
+.site-header nav a[data-hover="glass-pill"],
+[data-nav-hover="glass-pill"] .site-header nav a,
+.site-header nav a[data-hover="glass-glow"],
+[data-nav-hover="glass-glow"] .site-header nav a {
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: background-color 220ms ease,
+              border-color 220ms ease,
+              box-shadow 220ms ease,
+              backdrop-filter 220ms ease,
+              color 180ms ease;
+}
+
+.site-header nav a[data-hover="glass-pill"]:hover,
+[data-nav-hover="glass-pill"] .site-header nav a:hover {
+  background: color-mix(in srgb, var(--surface) 62%, transparent);
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  border-color: color-mix(in srgb, var(--primary-text) 18%, transparent);
+  color: var(--primary-text);
+}
+
+.site-header nav a[data-hover="glass-glow"]:hover,
+[data-nav-hover="glass-glow"] .site-header nav a:hover {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 28%, transparent);
+  color: var(--spotlight);
+}
+
+/* Per-link hover overrides */
+.site-header nav a[data-hover="pill-backdrop"]:hover {
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  border-radius: 999px;
+}
+
+.site-header nav a[data-hover="bracket-reveal"]::before { content: '[ '; opacity: 0; transition: opacity 180ms ease; }
+.site-header nav a[data-hover="bracket-reveal"]::after  { content: ' ]'; opacity: 0; transition: opacity 180ms ease; }
+.site-header nav a[data-hover="bracket-reveal"]:hover::before,
+.site-header nav a[data-hover="bracket-reveal"]:hover::after { opacity: 1; }
+
+.site-header nav a[data-hover="double-line"] {
+  border-top: 1px solid transparent;
+  border-bottom: 1px solid transparent;
+  transition: border-color 200ms ease, color 180ms ease;
+}
+.site-header nav a[data-hover="double-line"]:hover {
+  border-top-color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.site-header nav a[data-hover="letter-spread"] {
+  transition: letter-spacing 220ms ease, color 180ms ease;
+}
+.site-header nav a[data-hover="letter-spread"]:hover {
+  letter-spacing: 0.08em;
+  color: var(--spotlight);
+}
+
+.site-header nav a[data-hover="dot-below"] { position: relative; }
+.site-header nav a[data-hover="dot-below"]::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  transform: translateX(-50%) scale(0.4);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+.site-header nav a[data-hover="dot-below"]:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+.site-header nav a[data-hover="glow"]:hover {
+  text-shadow: 0 0 12px color-mix(in srgb, var(--spotlight) 65%, transparent);
+  color: var(--spotlight);
+}
+
+.site-header nav a[data-hover="blur-glow"]:hover {
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
 /* Booking form: every control is ours, nothing drawn by the browser */
 .form { display: grid; gap: 1.5rem; max-width: 34rem; }
 .form > button { justify-self: start; }
