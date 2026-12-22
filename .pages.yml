@@ -854,12 +854,28 @@ content:
       - name: hudText
         label: HUD hint text
         type: string
-      - name: bulkImages
-        label: Bulk upload photos (auto-separated)
-        type: image
+      - name: folders
+        label: Folders
+        type: object
         list: true
+        fields:
+          - name: title
+            label: Folder title
+            type: string
+          - name: items
+            label: Photos in this folder
+            type: object
+            list: true
+            fields:
+              - name: img
+                label: Image
+                type: image
+              - name: title
+                label: Title
+                type: string
+                required: true
       - name: items
-        label: Gallery items (with optional captions)
+        label: Gallery items (loose photos)
         type: object
         list: true
         fields:
@@ -867,8 +883,9 @@ content:
             label: Image
             type: image
           - name: title
-            label: Title (optional)
+            label: Title
             type: string
+            required: true
           - name: sub
             label: Subtitle (optional)
             type: string

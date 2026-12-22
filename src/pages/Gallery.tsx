@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import galleryData from '../data/gallery.json';
 import { useSeo } from '../content';
 
@@ -8,6 +8,31 @@ export interface GalleryItem {
   desc?: string;
   img: string;
 }
+
+export interface GalleryFolder {
+  title: string;
+  items?: Array<GalleryItem | string>;
+}
+
+type NormalizedEntry =
+  | {
+      kind: 'photo';
+      img: string;
+      title: string;
+      sub: string;
+      desc: string;
+    }
+  | {
+      kind: 'folder';
+      title: string;
+      items: Array<{
+        kind: 'photo';
+        img: string;
+        title: string;
+        sub: string;
+        desc: string;
+      }>;
+    };
 
 export interface GalleryTheme {
   bg?: string;
@@ -23,7 +48,7 @@ export interface GalleryTheme {
 
 export interface GalleryProps {
   items?: GalleryItem[];
-  bulkImages?: string[];
+  folders?: GalleryFolder[];
   hudText?: string;
   theme?: GalleryTheme;
 }
@@ -63,33 +88,30 @@ function escapeHtml(value: string) {
     .replace(/'/g, '&#39;');
 }
 
-function normalizeGalleryData(data: {
-  items?: Array<GalleryItem | string>;
-  bulkImages?: string[];
-}): GalleryItem[] {
-  const detailed = (data.items ?? [])
-    .map((item) =>
-      typeof item === 'string'
-        ? { img: item, title: '', sub: '', desc: '' }
-        : {
-            img: item?.img ?? '',
-            title: item?.title ?? '',
-            sub: item?.sub ?? '',
-            desc: item?.desc ?? '',
-          }
-    )
-    .filter((item) => Boolean(item.img?.trim()));
+function shuffle<T>(arr: T[]): T[] {
+  const out = [...arr];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
 
-  const bulk = (data.bulkImages ?? [])
-    .filter((img): img is string => typeof img === 'string' && Boolean(img.trim()))
-    .map((img) => ({ img, title: '', sub: '', desc: '' }));
-
-  return [...detailed, ...bulk];
+function normalizePhoto(
+  item: GalleryItem | string
+): { kind: 'photo'; img: string; title: string; sub: string; desc: string } | null {
+  const img = typeof item === 'string' ? item : item?.img ?? '';
+  if (!img.trim()) return null;
+  return {
+    kind: 'photo',
+    img: img.trim(),
+    title: typeof item === 'string' ? '' : item?.title?.trim() ?? '',
+    sub: typeof item === 'string' ? '' : item?.sub?.trim() ?? '',
+    desc: typeof item === 'string' ? '' : item?.desc?.trim() ?? '',
+  };
 }
 
 function getLayoutMetrics(stageWidth: number) {
-  // Desktop (>= 1100px) uses full base size; smaller viewports scale proportionally
-  // so the center card + 2 cards on each side (5 total) always remain visible.
   const targetSpacing = stageWidth / 4.15;
   const scale = Math.min(1, Math.max(0.32, targetSpacing / BASE_CARD_SPACING));
 
@@ -106,7 +128,6 @@ function getLayoutMetrics(stageWidth: number) {
   };
 }
 
-// Computes exact card outer dimensions from an image's natural aspect ratio + 15px padding on all sides
 function getCardSize(ratio: number, m: ReturnType<typeof getLayoutMetrics>) {
   const safeRatio = Number.isFinite(ratio) && ratio > 0 ? ratio : 1;
   const maxInnerW = Math.max(60, m.maxCardWidth - m.cardPad * 2);
@@ -128,8 +149,8 @@ function getCardSize(ratio: number, m: ReturnType<typeof getLayoutMetrics>) {
 
 export default function Gallery({
   items: itemsProp,
-  bulkImages: bulkImagesProp,
-  hudText = galleryData.hudText,
+  folders: foldersProp,
+  hudText = (galleryData as { hudText?: string }).hudText || 'Drag or Scroll to Turn • Click Item to Inspect',
   theme = {},
 }: Partial<GalleryProps>) {
   useSeo('gallery');
@@ -137,20 +158,36 @@ export default function Gallery({
   const ringRef = useRef<HTMLDivElement | null>(null);
   const backdropRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const savedMainSlotRef = useRef(0);
 
   const rawData = galleryData as {
     items?: Array<GalleryItem | string>;
-    bulkImages?: string[];
+    folders?: GalleryFolder[];
   };
 
-  const items = useMemo(
-    () =>
-      normalizeGalleryData({
-        items: itemsProp ?? rawData.items,
-        bulkImages: bulkImagesProp ?? rawData.bulkImages,
-      }),
-    [itemsProp, bulkImagesProp, rawData.items, rawData.bulkImages]
-  );
+  // Mix folders and loose photos randomly once on mount so the order stays stable while spinning
+  const mainEntries = useMemo<NormalizedEntry[]>(() => {
+    const loose = (itemsProp ?? rawData.items ?? [])
+      .map(normalizePhoto)
+      .filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+    const folders: NormalizedEntry[] = (foldersProp ?? rawData.folders ?? [])
+      .filter((f) => f && f.title?.trim())
+      .map((f) => ({
+        kind: 'folder',
+        title: f.title.trim(),
+        items: (f.items ?? [])
+          .map(normalizePhoto)
+          .filter((x): x is NonNullable<typeof x> => Boolean(x)),
+      }));
+
+    return shuffle<NormalizedEntry>([...loose, ...folders]);
+  }, [itemsProp, foldersProp, rawData.items, rawData.folders]);
+
+  const [activeFolder, setActiveFolder] = useState<Extract<NormalizedEntry, { kind: 'folder' }> | null>(null);
+  const [transitionState, setTransitionState] = useState<'idle' | 'entering' | 'exiting'>('idle');
+
+  const activeEntries: NormalizedEntry[] = activeFolder ? activeFolder.items : mainEntries;
 
   const colors = {
     bg: theme.bg || '#19191A',
@@ -164,13 +201,31 @@ export default function Gallery({
     bodyFont: theme.bodyFont || 'Marcellus',
   };
 
+  const openFolderWithAnimation = (folder: Extract<NormalizedEntry, { kind: 'folder' }>) => {
+    if (transitionState !== 'idle') return;
+    setTransitionState('entering');
+    window.setTimeout(() => {
+      setActiveFolder(folder);
+      setTransitionState('idle');
+    }, 280);
+  };
+
+  const closeFolderWithAnimation = () => {
+    if (transitionState !== 'idle' || !activeFolder) return;
+    setTransitionState('exiting');
+    window.setTimeout(() => {
+      setActiveFolder(null);
+      setTransitionState('idle');
+    }, 260);
+  };
+
   useEffect(() => {
     const stage = stageRef.current;
     const ring = ringRef.current;
     const backdrop = backdropRef.current;
     const closeBtn = closeBtnRef.current;
 
-    if (!stage || !ring || !backdrop || !closeBtn || items.length === 0) return;
+    if (!stage || !ring || !backdrop || !closeBtn || activeEntries.length === 0) return;
 
     ring.innerHTML = '';
 
@@ -179,19 +234,22 @@ export default function Gallery({
     stage.style.setProperty('--card-pad', `${metrics.cardPad}px`);
     stage.style.setProperty('--card-scale', String(metrics.scale));
 
-    // Cache natural aspect ratios (width / height) per item index as images load
-    const aspectRatios = items.map(() => 1);
-    items.forEach((item, idx) => {
-      const probe = new Image();
-      probe.onload = () => {
-        if (probe.naturalWidth > 0 && probe.naturalHeight > 0) {
-          aspectRatios[idx] = probe.naturalWidth / probe.naturalHeight;
-        }
-      };
-      probe.src = item.img;
+    // Cache natural aspect ratios per entry (folders default to 0.88 portrait collage ratio)
+    const aspectRatios = activeEntries.map((entry) => (entry.kind === 'folder' ? 0.88 : 1));
+    activeEntries.forEach((entry, idx) => {
+      if (entry.kind === 'photo') {
+        const probe = new Image();
+        probe.onload = () => {
+          if (probe.naturalWidth > 0 && probe.naturalHeight > 0) {
+            aspectRatios[idx] = probe.naturalWidth / probe.naturalHeight;
+          }
+        };
+        probe.src = entry.img;
+      }
     });
 
-    let scrollOffset = 0;
+    // Restore main ring slot when returning from a folder; start folders at slot 0
+    let scrollOffset = activeFolder ? 0 : savedMainSlotRef.current * metrics.cardSpacing;
     let velocity = 0;
     let targetOffset: number | null = null;
     let isDragging = false;
@@ -241,18 +299,61 @@ export default function Gallery({
     for (let i = 0; i < VISIBLE_SLOTS; i++) {
       const el = document.createElement('div');
       el.className = 'card';
-      el.innerHTML = `
-        <img src="" alt="" />
-        <div class="card-info">
-          <div class="card-title"></div>
-          <div class="card-sub"></div>
-        </div>
-      `;
       ring.appendChild(el);
       cardPool.push({ el, currentDataIndex: -1 });
     }
 
-    // Render Loop
+    const bindCardContent = (
+      el: HTMLDivElement,
+      entry: NormalizedEntry,
+      dataIndex: number
+    ) => {
+      if (entry.kind === 'folder') {
+        el.classList.add('card--folder');
+        const previews = entry.items.slice(0, 4);
+        const countClass = `folder-collage--${Math.min(4, previews.length)}`;
+        const imgsHtml =
+          previews.length > 0
+            ? previews
+                .map(
+                  (p, i) =>
+                    `<img src="${escapeHtml(p.img)}" alt="${escapeHtml(
+                      p.title || `${entry.title} preview ${i + 1}`
+                    )}" />`
+                )
+                .join('')
+            : `<div class="folder-empty">Empty folder</div>`;
+
+        el.innerHTML = `
+          <div class="folder-collage ${countClass}">
+            ${imgsHtml}
+          </div>
+          <div class="card-info">
+            <div class="card-title">${escapeHtml(entry.title)}</div>
+          </div>
+        `;
+      } else {
+        el.classList.remove('card--folder');
+        const titleText = entry.title;
+        const subText = entry.sub;
+        const hasInfo = Boolean(titleText || subText);
+        el.innerHTML = `
+          <img src="${escapeHtml(entry.img)}" alt="${escapeHtml(
+            titleText || subText || `Gallery photo ${dataIndex + 1}`
+          )}" />
+          ${
+            hasInfo
+              ? `<div class="card-info">
+                  ${titleText ? `<div class="card-title">${escapeHtml(titleText)}</div>` : ''}
+                  ${subText ? `<div class="card-sub">${escapeHtml(subText)}</div>` : ''}
+                </div>`
+              : ''
+          }
+        `;
+      }
+      el.dataset.index = String(dataIndex);
+    };
+
     const updateGallery = () => {
       const { cardSpacing, hyperbolaA, hyperbolaB } = metrics;
 
@@ -280,9 +381,8 @@ export default function Gallery({
 
       const centerSlot = Math.floor(scrollOffset / cardSpacing);
       const halfSlots = Math.floor(VISIBLE_SLOTS / 2);
-      const frac = scrollOffset / cardSpacing - centerSlot; // 0..1 progress between centerSlot and centerSlot + 1
+      const frac = scrollOffset / cardSpacing - centerSlot;
 
-      // First bind data & compute exact frame dimensions for every visible slot
       const visibleSlots: {
         slotIndex: number;
         poolItem: { el: HTMLDivElement; currentDataIndex: number };
@@ -294,41 +394,18 @@ export default function Gallery({
       for (let i = 0; i < VISIBLE_SLOTS; i++) {
         const slotIndex = centerSlot - halfSlots + i;
         const poolItem = cardPool[mod(slotIndex, VISIBLE_SLOTS)];
-        const dataIndex = mod(slotIndex, items.length);
-        const item = items[dataIndex];
+        const dataIndex = mod(slotIndex, activeEntries.length);
+        const entry = activeEntries[dataIndex];
 
         if (poolItem.currentDataIndex !== dataIndex) {
           poolItem.currentDataIndex = dataIndex;
-          const img = poolItem.el.querySelector('img') as HTMLImageElement;
-          const titleText = item.title?.trim() || '';
-          const subText = item.sub?.trim() || '';
-          img.src = item.img;
-          img.alt = titleText || subText || `Gallery photo ${dataIndex + 1}`;
-
-          const infoEl = poolItem.el.querySelector('.card-info') as HTMLDivElement | null;
-          const titleEl = poolItem.el.querySelector('.card-title') as HTMLDivElement | null;
-          const subEl = poolItem.el.querySelector('.card-sub') as HTMLDivElement | null;
-
-          if (titleEl) {
-            titleEl.textContent = titleText;
-            titleEl.style.display = titleText ? 'block' : 'none';
-          }
-          if (subEl) {
-            subEl.textContent = subText;
-            subEl.style.display = subText ? 'block' : 'none';
-          }
-          if (infoEl) {
-            infoEl.style.display = titleText || subText ? 'block' : 'none';
-          }
-
-          poolItem.el.dataset.index = String(dataIndex);
+          bindCardContent(poolItem.el, entry, dataIndex);
         }
 
         const size = getCardSize(aspectRatios[dataIndex], metrics);
         visibleSlots.push({ slotIndex, poolItem, w: size.w, h: size.h, x: 0 });
       }
 
-      // Accumulate edge-to-edge X positions outward from the active center slot
       const centerIdx = halfSlots;
       const nextIdx = Math.min(VISIBLE_SLOTS - 1, halfSlots + 1);
       const stepToNext =
@@ -352,7 +429,6 @@ export default function Gallery({
           visibleSlots[i].w / 2;
       }
 
-      // Apply size, centering offsets, hyperbolic Z curve, angleY, and opacity
       for (let i = 0; i < VISIBLE_SLOTS; i++) {
         const { poolItem, w, h, x } = visibleSlots[i];
 
@@ -384,7 +460,6 @@ export default function Gallery({
       rafId = requestAnimationFrame(updateGallery);
     };
 
-    // Pointer Drag Controls
     const onPointerDown = (e: PointerEvent) => {
       if (activeClone) return;
       targetOffset = null;
@@ -410,7 +485,6 @@ export default function Gallery({
       isDragging = false;
     };
 
-    // Scroll Wheel Controls
     const onWheel = (e: WheelEvent) => {
       if (activeClone) return;
       e.preventDefault();
@@ -420,17 +494,23 @@ export default function Gallery({
       velocity += delta * WHEEL_SENSITIVITY * 0.15;
     };
 
-    // Click-to-Expand Smooth Full View (FLIP Animation)
     const openLightbox = (card: HTMLDivElement) => {
       if (activeClone) return;
 
       const dataIndex = parseInt(card.dataset.index || '0', 10);
-      const item = items[dataIndex];
-      if (!item) return;
+      const entry = activeEntries[dataIndex];
+      if (!entry) return;
 
-      const titleText = item.title?.trim() || '';
-      const subText = item.sub?.trim() || '';
-      const descText = item.desc?.trim() || '';
+      // If it's a folder card, save our scroll slot and zoom seamlessly into the folder carousel
+      if (entry.kind === 'folder') {
+        savedMainSlotRef.current = Math.round(scrollOffset / metrics.cardSpacing);
+        openFolderWithAnimation(entry);
+        return;
+      }
+
+      const titleText = entry.title;
+      const subText = entry.sub;
+      const descText = entry.desc;
       const hasDetails = Boolean(titleText || subText || descText);
 
       const rect = card.getBoundingClientRect();
@@ -454,7 +534,9 @@ export default function Gallery({
       clone.style.opacity = startOpacity;
       clone.style.clipPath = `inset(${startClipTop}px ${startClipRight}px ${startClipBottom}px ${startClipLeft}px round 14px)`;
       clone.innerHTML = `
-        <img src="${escapeHtml(item.img)}" alt="${escapeHtml(titleText || subText || `Gallery photo ${dataIndex + 1}`)}" />
+        <img src="${escapeHtml(entry.img)}" alt="${escapeHtml(
+          titleText || subText || `Gallery photo ${dataIndex + 1}`
+        )}" />
         ${
           hasDetails
             ? `<div class="lightbox-details">
@@ -490,13 +572,11 @@ export default function Gallery({
 
     const onRingClick = (e: MouseEvent) => {
       if (dragDistance > 6 || activeClone) return;
-
       const card = (e.target as HTMLElement).closest('.card') as HTMLDivElement | null;
       if (!card) return;
       openLightbox(card);
     };
 
-    // Close Lightbox Smoothly Back Into the Ring
     const closeLightbox = () => {
       if (!activeClone || !activeLightboxCard) return;
 
@@ -532,7 +612,6 @@ export default function Gallery({
       }, 500);
     };
 
-    // Keyboard Controls
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       const isTyping =
@@ -543,7 +622,11 @@ export default function Gallery({
           target.isContentEditable);
 
       if (e.key === 'Escape') {
-        closeLightbox();
+        if (activeClone) {
+          closeLightbox();
+        } else if (activeFolder) {
+          closeFolderWithAnimation();
+        }
         return;
       }
 
@@ -645,11 +728,17 @@ export default function Gallery({
         activeClone.remove();
       }
     };
-  }, [items]);
+  }, [activeEntries, activeFolder]);
 
   return (
     <div
-      className="gallery-wrapper"
+      className={`gallery-wrapper ${
+        transitionState === 'entering'
+          ? 'is-entering-folder'
+          : transitionState === 'exiting'
+          ? 'is-exiting-folder'
+          : ''
+      }`}
       style={
         {
           '--color-bg': colors.bg,
@@ -732,6 +821,21 @@ export default function Gallery({
           touch-action: pan-y;
           background: transparent;
           overscroll-behavior: contain;
+          transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+                      opacity 260ms ease,
+                      filter 260ms ease;
+        }
+
+        .gallery-wrapper.is-entering-folder .stage {
+          transform: scale(1.16);
+          opacity: 0;
+          filter: blur(8px);
+        }
+
+        .gallery-wrapper.is-exiting-folder .stage {
+          transform: scale(0.84);
+          opacity: 0;
+          filter: blur(8px);
         }
 
         .stage:active {
@@ -784,6 +888,42 @@ export default function Gallery({
           display: block;
         }
 
+        /* 4-image folder collage grid */
+        .folder-collage {
+          width: 100%;
+          height: 100%;
+          display: grid;
+          gap: 4px;
+          background: var(--color-bg);
+          border-radius: 6px;
+          overflow: hidden;
+        }
+        .folder-collage img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+        }
+        .folder-collage--1 { grid-template-columns: 1fr; }
+        .folder-collage--2 { grid-template-columns: 1fr 1fr; }
+        .folder-collage--3 {
+          grid-template-columns: 1fr 1fr;
+          grid-template-rows: 1fr 1fr;
+        }
+        .folder-collage--3 img:first-child { grid-column: span 2; }
+        .folder-collage--4 {
+          grid-template-columns: 1fr 1fr;
+          grid-template-rows: 1fr 1fr;
+        }
+        .folder-empty {
+          width: 100%;
+          height: 100%;
+          display: grid;
+          place-items: center;
+          color: var(--color-muted-text);
+          font-size: 0.85rem;
+        }
+
         .card-info {
           position: absolute;
           inset: auto 0 0 0;
@@ -806,6 +946,41 @@ export default function Gallery({
           font-size: calc(0.78rem * max(0.52, var(--card-scale)));
           color: var(--color-muted-text);
           margin-top: 2px;
+        }
+
+        .folder-hud-bar {
+          position: absolute;
+          top: 20px;
+          left: 50%;
+          transform: translateX(-50%);
+          z-index: 12;
+          display: inline-flex;
+          align-items: center;
+          gap: 0.65rem;
+          padding: 0.45rem 0.95rem;
+          border-radius: 999px;
+          background: color-mix(in srgb, var(--color-surface) 78%, transparent);
+          border: 1px solid color-mix(in srgb, var(--color-primary-text) 14%, transparent);
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+          font-size: 0.9rem;
+          white-space: nowrap;
+        }
+
+        .folder-back-btn {
+          padding: 0.25rem 0.7rem;
+          border-radius: 999px;
+          background: transparent;
+          color: var(--color-accent);
+          border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+          font: 600 0.82rem var(--font-body);
+          cursor: pointer;
+          overflow: visible;
+          transition: background-color 180ms ease, color 180ms ease;
+        }
+        .folder-back-btn:hover {
+          background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+          color: var(--color-primary-text);
         }
 
         .hud {
@@ -945,11 +1120,31 @@ export default function Gallery({
         }
       `}</style>
 
+      {activeFolder && (
+        <div className="folder-hud-bar">
+          <button
+            type="button"
+            className="folder-back-btn"
+            onClick={closeFolderWithAnimation}
+          >
+            ← Back
+          </button>
+          <span style={{ color: 'var(--color-muted-text)' }}>·</span>
+          <span style={{ fontFamily: 'var(--font-display)', fontWeight: 500 }}>
+            {activeFolder.title}
+          </span>
+        </div>
+      )}
+
       <div className="stage" ref={stageRef}>
         <div className="ring-container" ref={ringRef} />
       </div>
 
-      <div className="hud">{hudText}</div>
+      <div className="hud">
+        {activeFolder
+          ? `${activeFolder.title} • Drag or Scroll to Turn • Esc to Return`
+          : hudText}
+      </div>
 
       <div className="lightbox-backdrop" ref={backdropRef} />
       <button className="close-btn" ref={closeBtnRef} aria-label="Close full view">
