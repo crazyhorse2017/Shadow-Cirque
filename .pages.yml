@@ -854,8 +854,36 @@ content:
       - name: hudText
         label: HUD hint text
         type: string
+      - name: settings
+        label: Curve & Physics settings
+        type: object
+        fields:
+          - name: hyperbolaA
+            label: Hyperbola A (depth vertex scale, px)
+            type: number
+          - name: hyperbolaB
+            label: Hyperbola B (flatness control, px)
+            type: number
+          - name: curveStrength
+            label: Curve strength (Z-pull multiplier)
+            type: number
+          - name: perspective
+            label: Camera perspective (px)
+            type: number
+          - name: cardSpacing
+            label: Card spacing (px)
+            type: number
+          - name: friction
+            label: Friction (0.80–0.99)
+            type: number
+          - name: dragSensitivity
+            label: Drag sensitivity
+            type: number
+          - name: wheelSensitivity
+            label: Wheel sensitivity
+            type: number
       - name: folders
-        label: Folders
+        label: Folders (4-image collage cards)
         type: object
         list: true
         fields:
@@ -871,9 +899,14 @@ content:
                 label: Image
                 type: image
               - name: title
-                label: Title
+                label: Title (optional)
                 type: string
-                required: true
+              - name: sub
+                label: Subtitle (optional)
+                type: string
+              - name: desc
+                label: Description (optional)
+                type: text
       - name: items
         label: Gallery items (loose photos)
         type: object
@@ -883,9 +916,8 @@ content:
             label: Image
             type: image
           - name: title
-            label: Title
+            label: Title (optional)
             type: string
-            required: true
           - name: sub
             label: Subtitle (optional)
             type: string
