@@ -67,6 +67,19 @@ export default function Home() {
     }
   }, [hasHeroImage])
 
+  const scrollPastHero = () => {
+    const next = document.getElementById('home-content')
+    if (next) {
+      next.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    } else if (heroTrackRef.current) {
+      const trackBottom =
+        heroTrackRef.current.getBoundingClientRect().bottom + window.scrollY
+      window.scrollTo({ top: trackBottom, behavior: 'smooth' })
+    } else {
+      window.scrollTo({ top: window.innerHeight * 0.9, behavior: 'smooth' })
+    }
+  }
+
   // Split "Foundation" onto its own second line if present in the heading
   const renderHeading = (heading: string) => {
     const match = heading.match(/^(.*?)\s+(Foundation)$/i)
@@ -87,6 +100,9 @@ export default function Home() {
   const reveal = Math.min(1, progress / 0.65)
   const eased = 1 - Math.pow(1 - reveal, 3) // smooth ease-out
   const textTranslateY = (1 - eased) * 80 // rises 80px from bottom
+
+  // Scroll cue fades out gently once the user starts scrolling
+  const scrollCueOpacity = Math.max(0, 1 - progress / 0.25)
 
   return (
     <>
@@ -209,6 +225,36 @@ export default function Home() {
                 )}
               </div>
             </div>
+
+            {/* Animated clickable scroll indicator */}
+            <button
+              type="button"
+              className="hero-scroll-indicator"
+              aria-label="Scroll past homepage banner"
+              onClick={scrollPastHero}
+              style={{
+                opacity: scrollCueOpacity,
+                pointerEvents: scrollCueOpacity > 0.1 ? 'auto' : 'none',
+                transition:
+                  'opacity 220ms ease, border-color 220ms ease, color 220ms ease, background-color 220ms ease, box-shadow 220ms ease',
+              }}
+            >
+              <span className="hero-scroll-label">Scroll</span>
+              <svg
+                className="hero-scroll-chevron"
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
           </section>
         </div>
       ) : (
@@ -225,10 +271,32 @@ export default function Home() {
               </Link>
             )}
           </div>
+          <button
+            type="button"
+            className="hero-scroll-indicator"
+            aria-label="Scroll past homepage banner"
+            onClick={scrollPastHero}
+          >
+            <span className="hero-scroll-label">Scroll</span>
+            <svg
+              className="hero-scroll-chevron"
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
         </section>
       )}
 
-      <section className="prose">
+      <section id="home-content" className="prose" style={{ scrollMarginTop: '5rem' }}>
         <Markdown>{home.intro}</Markdown>
       </section>
 
