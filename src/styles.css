@@ -662,15 +662,17 @@ input[type="radio"]:checked::before { transform: scale(1); }
 button.hero-scroll-indicator {
   position: absolute;
   bottom: 1.5rem;
-  left: 50%;
-  transform: translateX(-50%);
+  right: clamp(1.25rem, 3vw, 2.5rem);
+  left: auto;
+  transform: none;
   z-index: 4;
   display: inline-flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.5rem 0.95rem 0.4rem;
+  gap: 0.45rem;
+  padding: 0.5rem 0.95rem 0.5rem 1.05rem;
   border-radius: 999px;
+  white-space: nowrap;
   background: color-mix(in srgb, var(--bg) 52%, transparent);
   border: 1px solid color-mix(in srgb, var(--primary-text) 18%, transparent);
   backdrop-filter: blur(10px) saturate(130%);
@@ -687,7 +689,8 @@ button.hero-scroll-indicator {
               border-color 220ms ease,
               color 220ms ease,
               background-color 220ms ease,
-              box-shadow 220ms ease;
+              box-shadow 220ms ease,
+              transform 180ms ease;
 }
 
 button.hero-scroll-indicator:hover {
@@ -698,11 +701,12 @@ button.hero-scroll-indicator:hover {
 }
 
 button.hero-scroll-indicator:active {
-  transform: translateX(-50%) scale(0.97);
+  transform: scale(0.97);
 }
 
 .hero-scroll-chevron {
   display: block;
+  flex-shrink: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -713,11 +717,11 @@ button.hero-scroll-indicator:active {
 
 @keyframes hero-chevron-float {
   0%, 100% {
-    transform: translateY(0);
+    transform: translateY(-1px);
     opacity: 0.75;
   }
   50% {
-    transform: translateY(5px);
+    transform: translateY(2px);
     opacity: 1;
   }
 }
@@ -725,6 +729,7 @@ button.hero-scroll-indicator:active {
 @media (max-width: 40rem) {
   button.hero-scroll-indicator {
     bottom: 1rem;
-    padding: 0.4rem 0.8rem 0.35rem;
+    right: 1rem;
+    padding: 0.42rem 0.8rem 0.42rem 0.9rem;
   }
 }
