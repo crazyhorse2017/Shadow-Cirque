@@ -62,7 +62,7 @@ const BASE_CARD_GAP = 32; // Edge-to-edge gap between adjacent cards
 const BASE_CARD_SPACING = 225; // Reference slot step used for scroll/snap normalization
 const BASE_HYPERBOLA_A = 560;
 const BASE_HYPERBOLA_B = 580;
-const CURVE_STRENGTH = 1.41;
+const CURVE_STRENGTH = 1.05;
 const BASE_PERSPECTIVE = 1100;
 
 const FRICTION = 0.93;
