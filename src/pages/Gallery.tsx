@@ -60,9 +60,9 @@ const BASE_MAX_CARD_WIDTH = 440;
 const BASE_CARD_PAD = 15; // 15px frame padding on all 4 sides around the image
 const BASE_CARD_GAP = 32; // Edge-to-edge gap between adjacent cards
 const BASE_CARD_SPACING = 225; // Reference slot step used for scroll/snap normalization
-const BASE_HYPERBOLA_A = 600;
-const BASE_HYPERBOLA_B = 600;
-const CURVE_STRENGTH = 1.47;
+const BASE_HYPERBOLA_A = 560;
+const BASE_HYPERBOLA_B = 580;
+const CURVE_STRENGTH = 1.41;
 const BASE_PERSPECTIVE = 1100;
 
 const FRICTION = 0.93;
