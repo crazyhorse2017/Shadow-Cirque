@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import galleryData from '../data/gallery.json';
-import { useSeo } from '../content';
+import { theme as siteTheme, useSeo } from '../content';
 
 export interface GalleryItem {
   title?: string;
@@ -189,6 +189,9 @@ export default function Gallery({
 
   const activeEntries: NormalizedEntry[] = activeFolder ? activeFolder.items : mainEntries;
 
+  const navHeight =
+    (siteTheme as { navbar?: { height?: string } }).navbar?.height || '76px';
+
   const colors = {
     bg: theme.bg || '#19191A',
     surface: theme.surface || '#222224',
@@ -235,7 +238,7 @@ export default function Gallery({
     stage.style.setProperty('--card-scale', String(metrics.scale));
 
     // Cache natural aspect ratios per entry (folders default to 0.88 portrait collage ratio)
-    const aspectRatios = activeEntries.map((entry) => (entry.kind === 'folder' ? 0.88 : 1));
+    const aspectRatios: number[] = activeEntries.map((entry) => (entry.kind === 'folder' ? 0.88 : 1));
     activeEntries.forEach((entry, idx) => {
       if (entry.kind === 'photo') {
         const probe = new Image();
@@ -750,6 +753,7 @@ export default function Gallery({
           '--color-accent-text': colors.accentText,
           '--font-display': `'${colors.displayFont}', serif`,
           '--font-body': `'${colors.bodyFont}', serif`,
+          '--nav-height': navHeight,
         } as React.CSSProperties
       }
     >
@@ -950,37 +954,117 @@ export default function Gallery({
 
         .folder-hud-bar {
           position: absolute;
-          top: 20px;
+          top: calc(var(--nav-height, 76px) + 18px);
           left: 50%;
           transform: translateX(-50%);
-          z-index: 12;
+          z-index: 20;
           display: inline-flex;
           align-items: center;
-          gap: 0.65rem;
-          padding: 0.45rem 0.95rem;
-          border-radius: 999px;
-          background: color-mix(in srgb, var(--color-surface) 78%, transparent);
-          border: 1px solid color-mix(in srgb, var(--color-primary-text) 14%, transparent);
-          backdrop-filter: blur(12px);
-          -webkit-backdrop-filter: blur(12px);
-          font-size: 0.9rem;
-          white-space: nowrap;
+          justify-content: center;
+          gap: 0.9rem;
+          max-width: calc(100% - 2rem);
+          padding: 0 0.25rem 0.65rem;
+          border: none;
+          border-radius: 0;
+          background: transparent;
+          box-shadow: none;
+          transition: opacity 220ms ease, transform 220ms ease;
         }
 
-        .folder-back-btn {
-          padding: 0.25rem 0.7rem;
-          border-radius: 999px;
-          background: transparent;
-          color: var(--color-accent);
-          border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
-          font: 600 0.82rem var(--font-body);
-          cursor: pointer;
-          overflow: visible;
-          transition: background-color 180ms ease, color 180ms ease;
+        .folder-hud-bar::after {
+          content: '';
+          position: absolute;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          height: 1px;
+          background: linear-gradient(
+            90deg,
+            transparent,
+            color-mix(in srgb, var(--color-accent) 45%, transparent) 20%,
+            color-mix(in srgb, var(--spotlight, #F5E3B3) 55%, transparent) 50%,
+            color-mix(in srgb, var(--color-accent) 45%, transparent) 80%,
+            transparent
+          );
+          pointer-events: none;
         }
-        .folder-back-btn:hover {
-          background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+
+        .gallery-wrapper.is-exiting-folder .folder-hud-bar {
+          opacity: 0;
+          transform: translateX(-50%) translateY(-6px);
+        }
+
+        .gallery-wrapper button.folder-back-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.4rem;
+          padding: 0.2rem 0.15rem;
+          border: none;
+          border-radius: 0;
+          background: transparent;
+          box-shadow: none;
+          color: var(--color-accent);
+          font-family: var(--font-body);
+          font-size: 0.84rem;
+          font-weight: 400;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          line-height: 1.2;
+          cursor: pointer;
+          flex-shrink: 0;
+          overflow: visible;
+          transition: color 180ms ease;
+        }
+
+        .gallery-wrapper button.folder-back-btn:hover {
+          background: transparent;
+          color: var(--spotlight, var(--color-primary-text));
+        }
+
+        .gallery-wrapper button.folder-back-btn:active {
+          transform: none;
+        }
+
+        .folder-back-arrow {
+          display: inline-block;
+          transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .gallery-wrapper button.folder-back-btn:hover .folder-back-arrow {
+          transform: translateX(-3px);
+        }
+
+        .folder-hud-divider {
+          width: 1px;
+          height: 1.05rem;
+          flex-shrink: 0;
+          background: color-mix(in srgb, var(--color-primary-text) 24%, transparent);
+        }
+
+        .folder-hud-title {
+          font-family: var(--font-display);
+          font-size: clamp(0.95rem, 1.8vw, 1.18rem);
+          font-weight: 500;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
           color: var(--color-primary-text);
+          line-height: 1.2;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        @media (max-width: 480px) {
+          .folder-hud-bar {
+            top: calc(var(--nav-height, 76px) + 12px);
+            gap: 0.65rem;
+            padding-bottom: 0.5rem;
+          }
+
+          .folder-hud-title {
+            font-size: 0.9rem;
+            letter-spacing: 0.08em;
+          }
         }
 
         .hud {
@@ -1127,12 +1211,11 @@ export default function Gallery({
             className="folder-back-btn"
             onClick={closeFolderWithAnimation}
           >
-            ← Back
+            <span className="folder-back-arrow" aria-hidden="true">←</span>
+            <span>Back</span>
           </button>
-          <span style={{ color: 'var(--color-muted-text)' }}>·</span>
-          <span style={{ fontFamily: 'var(--font-display)', fontWeight: 500 }}>
-            {activeFolder.title}
-          </span>
+          <span className="folder-hud-divider" aria-hidden="true" />
+          <span className="folder-hud-title">{activeFolder.title}</span>
         </div>
       )}
 

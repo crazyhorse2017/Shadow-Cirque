@@ -733,3 +733,153 @@ button.hero-scroll-indicator:active {
     padding: 0.42rem 0.8rem 0.42rem 0.9rem;
   }
 }
+
+/* ============================================================
+   HOMEPAGE WALLPAPER HERO & RESPONSIVE SUBJECT FOCAL FRAMING
+   ============================================================ */
+.home-hero-track {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-top: -3rem;
+  height: 220vh;
+}
+
+.home-hero-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.home-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+/* Keep the left-side subject (fire performer at ~25% X) framed across all viewports */
+.home-hero-img--left-focus {
+  object-position: 20% 45%;
+}
+
+.home-hero-mobile-scrim {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--bg) 88%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 52%, transparent) 38%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.home-hero-bottom-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 25%;
+  background: linear-gradient(to bottom, transparent, var(--bg));
+  pointer-events: none;
+}
+
+.home-hero-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.5rem clamp(1.5rem, 6vw, 6rem);
+  will-change: transform, opacity;
+}
+
+.home-hero-heading {
+  font-size: clamp(1.9rem, 3.6vw, 3.25rem);
+  line-height: 1.08;
+  margin: 0 0 0.75rem;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.85);
+}
+
+.home-hero-subheading {
+  max-width: 34ch;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+}
+
+.home-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Tablet portrait & medium viewports */
+@media (max-width: 64rem) {
+  .home-hero-img--left-focus {
+    object-position: 14% 45%;
+  }
+}
+
+/* Narrow tablet & mobile: center revealed title cleanly over the lower blend */
+@media (max-width: 48rem) {
+  .home-hero-mobile-scrim {
+    display: block;
+  }
+
+  .home-hero-overlay {
+    align-items: center !important;
+    justify-content: flex-end;
+    text-align: center !important;
+    padding: 5.5rem 1.25rem clamp(4.25rem, 11svh, 6.5rem);
+  }
+
+  .home-hero-heading {
+    font-size: clamp(1.85rem, 7.2vw, 2.65rem);
+  }
+
+  .home-hero-subheading {
+    margin-inline: auto !important;
+    font-size: 1rem;
+  }
+
+  .home-hero-actions {
+    justify-content: center !important;
+  }
+}
+
+/* Mobile portrait: center the fire performer (~25% X) squarely in the frame */
+@media (max-width: 40rem) {
+  .home-hero-track {
+    margin-top: -2rem;
+    height: 185svh;
+  }
+
+  .home-hero-img--left-focus {
+    object-position: 17% 42%;
+  }
+
+  .home-hero-bottom-fade {
+    height: 28%;
+  }
+}
+
+/* Short landscape phones: keep subject head, flames, and stance balanced */
+@media (max-height: 31.25rem) and (orientation: landscape) {
+  .home-hero-img--left-focus {
+    object-position: 18% 45%;
+  }
+
+  .home-hero-overlay {
+    justify-content: center;
+    padding: 4.5rem clamp(1.25rem, 5vw, 3rem) 1.5rem;
+  }
+}

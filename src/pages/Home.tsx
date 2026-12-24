@@ -23,7 +23,8 @@ export default function Home() {
   const heroCfg = home.hero as HeroConfig
   const hasHeroImage = Boolean(heroCfg.image?.trim())
   const textAlign = heroCfg.textAlign ?? 'right'
-  const objectPosition = heroCfg.objectPosition ?? 'center top'
+  const objectPosition = heroCfg.objectPosition ?? 'left center'
+  const isLeftFocus = objectPosition.trim().toLowerCase().startsWith('left')
   const overlayOpacity = Math.max(0, Math.min(100, heroCfg.overlayOpacity ?? 0)) / 100
   const alignItems =
     textAlign === 'left' ? 'flex-start' : textAlign === 'center' ? 'center' : 'flex-end'
@@ -109,39 +110,14 @@ export default function Home() {
       {hasHeroImage ? (
         <div
           ref={heroTrackRef}
-          style={{
-            position: 'relative',
-            width: '100vw',
-            marginLeft: 'calc(50% - 50vw)',
-            marginTop: '-3rem',
-            height: '220vh',
-          }}
+          className="home-hero-track"
         >
-          <section
-            className="hero"
-            style={{
-              position: 'sticky',
-              top: 0,
-              height: '100svh',
-              width: '100%',
-              padding: 0,
-              margin: 0,
-              borderRadius: 0,
-              overflow: 'hidden',
-              background: 'var(--bg)',
-            }}
-          >
+          <section className="hero home-hero-sticky">
             <img
               src={heroCfg.image}
               alt=""
-              style={{
-                position: 'absolute',
-                inset: 0,
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                objectPosition,
-              }}
+              className={`home-hero-img${isLeftFocus ? ' home-hero-img--left-focus' : ''}`}
+              style={isLeftFocus ? undefined : { objectPosition }}
             />
 
             {overlayOpacity > 0 && (
@@ -156,61 +132,45 @@ export default function Home() {
               />
             )}
 
+            {/* Mobile-only readability scrim that fades in only as the title reveals */}
+            <div
+              aria-hidden="true"
+              className="home-hero-mobile-scrim"
+              style={{ opacity: eased }}
+            />
+
             {/* Bottom edge blend into the main page body */}
             <div
-              style={{
-                position: 'absolute',
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: '25%',
-                background: 'linear-gradient(to bottom, transparent, var(--bg))',
-                pointerEvents: 'none',
-              }}
+              className="home-hero-bottom-fade"
+              aria-hidden="true"
             />
 
             {/* Title + CTA */}
             <div
+              className="home-hero-overlay"
               style={{
-                position: 'absolute',
-                inset: 0,
-                display: 'flex',
-                flexDirection: 'column',
                 alignItems,
-                justifyContent: 'center',
                 textAlign,
-                padding: '1.5rem clamp(1.5rem, 6vw, 6rem)',
                 opacity: eased,
                 transform: `translateY(${textTranslateY}px)`,
-                willChange: 'transform, opacity',
               }}
             >
-              <h1
-                style={{
-                  fontSize: 'clamp(1.9rem, 3.6vw, 3.25rem)',
-                  lineHeight: 1.08,
-                  margin: '0 0 0.75rem',
-                  textShadow: '0 4px 24px rgba(0, 0, 0, 0.85)',
-                }}
-              >
+              <h1 className="home-hero-heading">
                 {renderHeading(heroCfg.heading)}
               </h1>
               {heroCfg.subheading && (
                 <p
+                  className="home-hero-subheading"
                   style={{
-                    maxWidth: '34ch',
                     margin: textAlign === 'center' ? '0 auto 1rem' : '0 0 1rem',
-                    textShadow: '0 2px 12px rgba(0, 0, 0, 0.85)',
                   }}
                 >
                   {heroCfg.subheading}
                 </p>
               )}
               <div
+                className="home-hero-actions"
                 style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: '0.75rem',
                   justifyContent: alignItems,
                   pointerEvents: eased > 0.25 ? 'auto' : 'none',
                 }}
