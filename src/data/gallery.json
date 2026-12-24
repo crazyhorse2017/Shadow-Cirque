@@ -1,34 +1,62 @@
 {
+  "folders": [
+    {
+      "title": "Marquee Photoshoot",
+      "items": [
+        {
+          "img": "/media/DSC06173.jpg"
+        },
+        {
+          "img": "/media/DSC06176.jpg"
+        },
+        {
+          "img": "/media/DSC06182.jpg"
+        },
+        {
+          "img": "/media/DSC06187.jpg"
+        },
+        {
+          "img": "/media/DSC06199.jpg"
+        },
+        {
+          "img": "/media/DSC06206.jpg"
+        },
+        {
+          "img": "/media/DSC06208.jpg"
+        },
+        {
+          "img": "/media/DSC06212.jpg"
+        },
+        {
+          "img": "/media/DSC06212.jpg"
+        },
+        {
+          "img": "/media/DSC06221.jpg"
+        },
+        {
+          "img": "/media/DSC06231.jpg"
+        },
+        {
+          "img": "/media/DSC06234.jpg"
+        },
+        {
+          "img": "/media/DSC06502.jpg"
+        },
+        {
+          "img": "/media/DSC06521.jpg"
+        }
+      ]
+    }
+  ],
   "items": [
     {
-      "img": "/media/whatsapp-image-2026-12-18-at-21-15-36-1.jpeg"
+      "img": "/media/dsc02233.jpg"
     },
     {
-      "img": "/media/gallery-loop-fade-sketch.jpeg"
+      "img": "/media/dsc02204.jpg"
     },
     {
-      "img": "/media/shadow-cirque.jpg"
-    },
-    {
-      "img": "/media/gallery-scroll-sketch.jpeg"
-    },
-    {
-      "img": "/media/whatsapp-image-2026-12-18-at-21-15-36-2.jpeg"
-    },
-    {
-      "img": "/media/scf-logo-final.svg"
-    },
-    {
-      "img": "/media/scf-logo-final-fixed.svg"
-    },
-    {
-      "img": "/media/scf-card-back.png"
-    },
-    {
-      "img": "/media/scf-card-front-v1.png"
-    },
-    {
-      "img": "/media/scf-card-front-v2.png"
+      "img": "/media/dsc02232.jpg"
     }
   ]
 }
