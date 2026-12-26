@@ -90,6 +90,23 @@ content:
       - name: description
         label: Description
         type: rich-text
+      - name: sponsorsHeading
+        label: Sponsors heading (optional)
+        type: string
+      - name: sponsors
+        label: Event sponsors
+        type: object
+        list: true
+        fields:
+          - name: name
+            label: Sponsor name
+            type: string
+          - name: logo
+            label: Sponsor logo
+            type: image
+          - name: url
+            label: Website URL (optional)
+            type: string
       - name: seoTitle
         label: SEO title
         type: string
@@ -749,6 +766,9 @@ content:
       - name: bookLabel
         type: string
       - name: backLabel
+        type: string
+      - name: sponsorsHeading
+        label: Default sponsors heading
         type: string
       - name: statusLabels
         type: object

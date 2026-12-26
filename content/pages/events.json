@@ -5,6 +5,7 @@
   "pastHeading": "Past events",
   "bookLabel": "Buy tickets",
   "backLabel": "All events",
+  "sponsorsHeading": "Event Sponsors",
   "statusLabels": {
     "soldOut": "Sold out",
     "cancelled": "Cancelled"

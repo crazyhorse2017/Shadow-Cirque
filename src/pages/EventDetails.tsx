@@ -6,6 +6,8 @@ import {
   formatEventDate,
   isPastEvent,
   normalizeGallery,
+  normalizeSponsors,
+  normalizeSponsorUrl,
   settings,
   theme,
 } from '../content'
@@ -46,6 +48,11 @@ export default function EventDetails() {
   const [backHovered, setBackHovered] = useState(false)
 
   const gallery = normalizeGallery(event?.gallery)
+  const sponsors = normalizeSponsors(event?.sponsors)
+  const sponsorsHeading =
+    event?.sponsorsHeading?.trim() ||
+    (eventsPage as { sponsorsHeading?: string }).sponsorsHeading?.trim() ||
+    'Event Sponsors'
 
   const miniGalleryCfg = (
     eventsPage as {
@@ -64,6 +71,7 @@ export default function EventDetails() {
           galleryPrev?: string
           galleryNext?: string
           galleryClose?: string
+          externalLink?: string
         }
       }
     }
@@ -272,6 +280,49 @@ export default function EventDetails() {
             </a>
           ) : null}
         </div>
+      )}
+
+      {sponsors.length > 0 && (
+        <section className="event-sponsors" aria-label={sponsorsHeading}>
+          <h2 className="event-sponsors-heading">{sponsorsHeading}</h2>
+          <ul className="event-sponsors-grid">
+            {sponsors.map((sponsor, index) => {
+              const href = normalizeSponsorUrl(sponsor.url)
+              const label = sponsor.name || `Event sponsor ${index + 1}`
+              const content = sponsor.logo ? (
+                <img
+                  src={sponsor.logo}
+                  alt={label}
+                  loading="lazy"
+                  className="event-sponsor-logo"
+                />
+              ) : (
+                <span className="event-sponsor-name">{sponsor.name}</span>
+              )
+
+              return (
+                <li key={`${sponsor.name || ''}-${sponsor.logo || ''}-${index}`}>
+                  {href ? (
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="event-sponsor-item event-sponsor-link"
+                      aria-label={label}
+                      title={sponsor.name || tooltipLabels?.externalLink || 'Visit sponsor website'}
+                    >
+                      {content}
+                    </a>
+                  ) : (
+                    <div className="event-sponsor-item" title={sponsor.name || undefined}>
+                      {content}
+                    </div>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
       )}
 
       <div

@@ -70,6 +70,12 @@ export type EventGalleryItem = {
   caption?: string
 }
 
+export type EventSponsor = {
+  name?: string
+  logo?: string
+  url?: string
+}
+
 export type Event = {
   slug: string
   title: string
@@ -85,6 +91,8 @@ export type Event = {
   ticketUrl: string
   image: string
   gallery?: Array<string | EventGalleryItem>
+  sponsorsHeading?: string
+  sponsors?: Array<string | EventSponsor>
   description: string
   seoTitle?: string
   seoDescription?: string
@@ -96,6 +104,28 @@ export const normalizeGallery = (items?: Array<string | EventGalleryItem>): Even
   return items
     .map((item) => (typeof item === 'string' ? { src: item } : item))
     .filter((item) => Boolean(item?.src?.trim()))
+}
+
+export const normalizeSponsors = (items?: Array<string | EventSponsor>): EventSponsor[] => {
+  if (!items) return []
+  return items
+    .map((item) =>
+      typeof item === 'string'
+        ? { logo: item.trim() }
+        : {
+            name: item?.name?.trim() || '',
+            logo: item?.logo?.trim() || '',
+            url: item?.url?.trim() || '',
+          }
+    )
+    .filter((item) => Boolean(item.logo || item.name))
+}
+
+export const normalizeSponsorUrl = (url?: string): string | undefined => {
+  const trimmed = url?.trim()
+  if (!trimmed) return undefined
+  if (/^(https?:\/\/|mailto:|\/)/i.test(trimmed)) return trimmed
+  return `https://${trimmed}`
 }
 
 const files = import.meta.glob<Omit<Event, 'slug'>>('../content/events/*.json', { eager: true, import: 'default' })
