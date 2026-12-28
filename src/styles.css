@@ -891,7 +891,7 @@ button.hero-scroll-indicator:active {
 }
 
 /* ============================================================
-   EVENT SPONSORS (EventDetails showcase & EventCard compact strip)
+   EVENT SPONSORS (EventDetails list & EventCard inline summary)
    ============================================================ */
 .event-sponsors {
   margin-top: 2.5rem;
@@ -902,39 +902,30 @@ button.hero-scroll-indicator:active {
 .event-sponsors-heading {
   font-size: 1.35rem;
   letter-spacing: 0.04em;
+  color: var(--accent);
   margin: 0 0 1.25rem;
 }
 
-.event-sponsors-grid {
+.event-sponsors-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 0.9rem 1.15rem;
+  border-top: 1px solid var(--border);
 }
 
-.event-sponsors-grid li {
-  display: flex;
+.event-sponsors-list li {
+  border-bottom: 1px solid var(--border);
 }
 
-.event-sponsor-item {
-  display: inline-flex;
+.event-sponsor-row {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  min-width: 7.5rem;
-  min-height: 4.75rem;
-  padding: 0.8rem 1.25rem;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--surface) 78%, transparent);
-  border: 1px solid var(--border);
-  text-decoration: none;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0.5rem;
   color: var(--primary-text);
-  transition: border-color 180ms ease,
-              background-color 180ms ease,
-              transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 220ms ease;
+  text-decoration: none;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 .event-sponsor-link {
@@ -948,86 +939,96 @@ button.hero-scroll-indicator:active {
 }
 
 .event-sponsor-link:hover {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--surface) 95%, var(--accent) 5%);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
   letter-spacing: normal !important;
 }
 
+.event-sponsor-name {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--primary-text);
+  transition: color 180ms ease;
+}
+
+.event-sponsor-link:hover .event-sponsor-name {
+  color: var(--spotlight, var(--accent));
+}
+
+.event-sponsor-leader {
+  flex: 1;
+  min-width: 1.5rem;
+  border-bottom: 1px dotted color-mix(in srgb, var(--muted-text) 38%, transparent);
+  transform: translateY(0.15em);
+}
+
+.event-sponsor-logo-wrap {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 7.25rem;
+  height: 3.25rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  border: 1px solid var(--border);
+  transition: border-color 180ms ease;
+}
+
+.event-sponsor-link:hover .event-sponsor-logo-wrap {
+  border-color: var(--accent);
+}
+
 .event-sponsor-logo {
-  max-height: 52px;
-  max-width: 170px;
+  max-height: 2.5rem;
+  max-width: 6.25rem;
   width: auto;
   height: auto;
   object-fit: contain;
   display: block;
 }
 
-.event-sponsor-name {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 0.98rem;
-  letter-spacing: 0.06em;
-  color: var(--primary-text);
-  text-align: center;
-}
-
 .bill-sponsors {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem 0.75rem;
-  margin-top: 0.65rem;
+  margin-top: 0.5rem !important;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--muted-text);
 }
 
 .bill-sponsors-label {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
+.bill-sponsors-names {
   color: var(--muted-text);
-}
-
-.bill-sponsors-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem 0.7rem;
-}
-
-.bill-sponsor-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.bill-sponsor-logo {
-  max-height: 22px;
-  max-width: 84px;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  opacity: 0.88;
-}
-
-.bill-sponsor-text {
-  font-size: 0.82rem;
-  color: var(--muted-text);
-  font-family: var(--font-display), Georgia, serif;
-  letter-spacing: 0.04em;
 }
 
 @media (max-width: 40rem) {
-  .event-sponsor-item {
-    min-width: 6.5rem;
-    min-height: 4.25rem;
-    padding: 0.7rem 1rem;
+  .event-sponsor-row {
+    gap: 0.75rem;
+    padding: 0.75rem 0.25rem;
+  }
+
+  .event-sponsor-name {
+    font-size: 1.02rem;
+  }
+
+  .event-sponsor-leader {
+    display: none;
+  }
+
+  .event-sponsor-logo-wrap {
+    width: 5.5rem;
+    height: 2.75rem;
   }
 
   .event-sponsor-logo {
-    max-height: 44px;
-    max-width: 140px;
+    max-height: 2.1rem;
+    max-width: 4.5rem;
   }
 }

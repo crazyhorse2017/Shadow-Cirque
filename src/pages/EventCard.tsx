@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { eventDateParts, eventsPage, normalizeSponsors, type Event } from '../content'
+import { eventDateParts, eventsPage, formatSponsorNames, normalizeSponsors, type Event } from '../content'
 
 function isPastEvent(date: string) {
   const now = new Date()
@@ -68,6 +68,11 @@ export default function EventCard({ event }: { event: Event }) {
 
   const { day, month, weekdayTime } = eventDateParts(event.date)
   const sponsors = normalizeSponsors(event.sponsors)
+  const fullSponsorNames = sponsors
+    .map((s) => s.name?.trim())
+    .filter((n): n is string => Boolean(n))
+    .join(', ')
+  const sponsorSummary = formatSponsorNames(sponsors, 30)
 
   return (
     <li className="bill-row">
@@ -79,30 +84,11 @@ export default function EventCard({ event }: { event: Event }) {
         <h3><Link to={`/events/${event.slug}`}>{event.title}</Link></h3>
         <p className="muted">{event.venue}, {event.city}</p>
         <p className="muted">{weekdayTime}</p>
-        {sponsors.length > 0 && (
-          <div className="bill-sponsors" aria-label="Event sponsors">
-            <span className="bill-sponsors-label">Sponsored by</span>
-            <ul className="bill-sponsors-list">
-              {sponsors.map((sponsor, index) => (
-                <li
-                  key={`${sponsor.name || ''}-${sponsor.logo || ''}-${index}`}
-                  className="bill-sponsor-chip"
-                  title={sponsor.name || undefined}
-                >
-                  {sponsor.logo ? (
-                    <img
-                      src={sponsor.logo}
-                      alt={sponsor.name || `Sponsor ${index + 1}`}
-                      loading="lazy"
-                      className="bill-sponsor-logo"
-                    />
-                  ) : (
-                    <span className="bill-sponsor-text">{sponsor.name}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
+        {sponsorSummary && (
+          <p className="bill-sponsors" title={fullSponsorNames}>
+            <span className="bill-sponsors-label">SPONSORED BY: </span>
+            <span className="bill-sponsors-names">{sponsorSummary}</span>
+          </p>
         )}
       </div>
       {event.status !== 'onSale' ? (

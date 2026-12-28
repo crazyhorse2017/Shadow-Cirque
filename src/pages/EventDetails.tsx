@@ -285,37 +285,48 @@ export default function EventDetails() {
       {sponsors.length > 0 && (
         <section className="event-sponsors" aria-label={sponsorsHeading}>
           <h2 className="event-sponsors-heading">{sponsorsHeading}</h2>
-          <ul className="event-sponsors-grid">
+          <ul className="event-sponsors-list">
             {sponsors.map((sponsor, index) => {
               const href = normalizeSponsorUrl(sponsor.url)
-              const label = sponsor.name || `Event sponsor ${index + 1}`
-              const content = sponsor.logo ? (
-                <img
-                  src={sponsor.logo}
-                  alt={label}
-                  loading="lazy"
-                  className="event-sponsor-logo"
-                />
-              ) : (
-                <span className="event-sponsor-name">{sponsor.name}</span>
+              const displayName = sponsor.name?.trim() || ''
+              const altText = displayName || `Event sponsor ${index + 1}`
+              const rowContent = (
+                <>
+                  {displayName && (
+                    <span className="event-sponsor-name">{displayName}</span>
+                  )}
+                  {displayName && sponsor.logo && (
+                    <span className="event-sponsor-leader" aria-hidden="true" />
+                  )}
+                  {sponsor.logo && (
+                    <span className="event-sponsor-logo-wrap">
+                      <img
+                        src={sponsor.logo}
+                        alt={altText}
+                        loading="lazy"
+                        className="event-sponsor-logo"
+                      />
+                    </span>
+                  )}
+                </>
               )
 
               return (
-                <li key={`${sponsor.name || ''}-${sponsor.logo || ''}-${index}`}>
+                <li key={`${displayName}-${sponsor.logo || ''}-${index}`}>
                   {href ? (
                     <a
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="event-sponsor-item event-sponsor-link"
-                      aria-label={label}
-                      title={sponsor.name || tooltipLabels?.externalLink || 'Visit sponsor website'}
+                      className="event-sponsor-row event-sponsor-link"
+                      aria-label={altText}
+                      title={displayName || tooltipLabels?.externalLink || 'Visit sponsor website'}
                     >
-                      {content}
+                      {rowContent}
                     </a>
                   ) : (
-                    <div className="event-sponsor-item" title={sponsor.name || undefined}>
-                      {content}
+                    <div className="event-sponsor-row" title={displayName || undefined}>
+                      {rowContent}
                     </div>
                   )}
                 </li>

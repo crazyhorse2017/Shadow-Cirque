@@ -128,6 +128,22 @@ export const normalizeSponsorUrl = (url?: string): string | undefined => {
   return `https://${trimmed}`
 }
 
+export const formatSponsorNames = (sponsors: EventSponsor[], maxChars = 30): string => {
+  const names = sponsors.map((s) => s.name?.trim()).filter((n): n is string => Boolean(n))
+  if (names.length === 0) return ''
+  const full = names.join(', ')
+  if (full.length <= maxChars) return full
+
+  const budget = Math.max(1, maxChars - 3)
+  let cut = full.slice(0, budget)
+  const lastSep = Math.max(cut.lastIndexOf(','), cut.lastIndexOf(' '))
+  if (lastSep >= Math.floor(budget * 0.5)) {
+    cut = cut.slice(0, lastSep)
+  }
+  cut = cut.replace(/[,\s]+$/, '')
+  return `${cut}...`
+}
+
 const files = import.meta.glob<Omit<Event, 'slug'>>('../content/events/*.json', { eager: true, import: 'default' })
 
 export const events: Event[] = Object.entries(files)
