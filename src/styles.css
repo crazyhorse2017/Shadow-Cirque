@@ -910,11 +910,9 @@ button.hero-scroll-indicator:active {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--border);
-}
-
-.event-sponsors-list li {
-  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
 }
 
 .event-sponsor-row {
@@ -922,10 +920,10 @@ button.hero-scroll-indicator:active {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.85rem 0.5rem;
+  padding: 0.45rem 0;
   color: var(--primary-text);
   text-decoration: none;
-  transition: background-color 180ms ease, color 180ms ease;
+  transition: color 180ms ease;
 }
 
 .event-sponsor-link {
@@ -939,7 +937,6 @@ button.hero-scroll-indicator:active {
 }
 
 .event-sponsor-link:hover {
-  background: color-mix(in srgb, var(--surface) 75%, transparent);
   letter-spacing: normal !important;
 }
 
@@ -959,7 +956,7 @@ button.hero-scroll-indicator:active {
 .event-sponsor-leader {
   flex: 1;
   min-width: 1.5rem;
-  border-bottom: 1px dotted color-mix(in srgb, var(--muted-text) 38%, transparent);
+  border-bottom: 1px dotted color-mix(in srgb, var(--muted-text) 35%, transparent);
   transform: translateY(0.15em);
 }
 
@@ -967,27 +964,24 @@ button.hero-scroll-indicator:active {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 7.25rem;
-  height: 3.25rem;
-  padding: 0.3rem 0.5rem;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
-  border: 1px solid var(--border);
-  transition: border-color 180ms ease;
-}
-
-.event-sponsor-link:hover .event-sponsor-logo-wrap {
-  border-color: var(--accent);
+  justify-content: flex-end;
+  width: 6.5rem;
+  height: 2.75rem;
 }
 
 .event-sponsor-logo {
   max-height: 2.5rem;
-  max-width: 6.25rem;
+  max-width: 6.5rem;
   width: auto;
   height: auto;
+  border-radius: 3px;
   object-fit: contain;
   display: block;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+
+.event-sponsor-link:hover .event-sponsor-logo {
+  transform: scale(1.05);
 }
 
 .bill-sponsors {
@@ -1011,7 +1005,7 @@ button.hero-scroll-indicator:active {
 @media (max-width: 40rem) {
   .event-sponsor-row {
     gap: 0.75rem;
-    padding: 0.75rem 0.25rem;
+    padding: 0.4rem 0;
   }
 
   .event-sponsor-name {
@@ -1023,12 +1017,12 @@ button.hero-scroll-indicator:active {
   }
 
   .event-sponsor-logo-wrap {
-    width: 5.5rem;
-    height: 2.75rem;
+    width: 5rem;
+    height: 2.35rem;
   }
 
   .event-sponsor-logo {
     max-height: 2.1rem;
-    max-width: 4.5rem;
+    max-width: 5rem;
   }
 }
