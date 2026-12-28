@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import galleryData from '../data/gallery.json';
 import { theme as siteTheme, useSeo } from '../content';
+import Markdown from '../Markdown';
 
 export interface GalleryItem {
   title?: string;
@@ -186,6 +188,10 @@ export default function Gallery({
 
   const [activeFolder, setActiveFolder] = useState<Extract<NormalizedEntry, { kind: 'folder' }> | null>(null);
   const [transitionState, setTransitionState] = useState<'idle' | 'entering' | 'exiting'>('idle');
+  const [lightboxDescPortal, setLightboxDescPortal] = useState<{
+    container: HTMLDivElement;
+    markdown: string;
+  } | null>(null);
 
   const activeEntries: NormalizedEntry[] = activeFolder ? activeFolder.items : mainEntries;
 
@@ -545,13 +551,20 @@ export default function Gallery({
             ? `<div class="lightbox-details">
                 ${titleText ? `<h2>${escapeHtml(titleText)}</h2>` : ''}
                 ${subText ? `<div class="lightbox-sub">${escapeHtml(subText)}</div>` : ''}
-                ${descText ? `<p>${escapeHtml(descText)}</p>` : ''}
+                ${descText ? '<div class="lightbox-desc"></div>' : ''}
               </div>`
             : ''
         }
       `;
       document.body.appendChild(clone);
       activeClone = clone;
+
+      const descContainer = clone.querySelector<HTMLDivElement>('.lightbox-desc');
+      if (descContainer && descText) {
+        setLightboxDescPortal({ container: descContainer, markdown: descText });
+      } else {
+        setLightboxDescPortal(null);
+      }
 
       clone.getBoundingClientRect();
 
@@ -610,6 +623,9 @@ export default function Gallery({
       activeLightboxCard = null;
 
       setTimeout(() => {
+        setLightboxDescPortal((prev) =>
+          prev && cloneToRemove.contains(prev.container) ? null : prev
+        );
         cardToRestore.style.visibility = 'visible';
         cloneToRemove.remove();
       }, 500);
@@ -727,6 +743,7 @@ export default function Gallery({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onWindowBlur);
+      setLightboxDescPortal(null);
       if (activeClone) {
         activeClone.remove();
       }
@@ -1134,11 +1151,17 @@ export default function Gallery({
         .lightbox-details {
           position: absolute;
           inset: auto 0 0 0;
-          padding: 28px 32px;
-          background: linear-gradient(to top, rgba(25, 25, 26, 0.94) 30%, transparent);
+          padding: 36px 32px 26px;
+          background: linear-gradient(
+            to top,
+            rgba(25, 25, 26, 0.96) 45%,
+            rgba(25, 25, 26, 0.72) 78%,
+            transparent
+          );
           opacity: 0;
           transform: translateY(12px);
           transition: opacity 0.35s ease 0.2s, transform 0.35s ease 0.2s;
+          pointer-events: auto;
         }
 
         .lightbox-clone.expanded .lightbox-details {
@@ -1147,26 +1170,67 @@ export default function Gallery({
         }
 
         .lightbox-details h2 {
-          font-family: var(--font-display);
-          color: var(--color-primary-text);
+          font-family: var(--font-display), Georgia, serif;
+          color: var(--color-primary-text, var(--primary-text, #FFFDF0));
           font-size: 1.5rem;
-          margin-bottom: 6px;
+          margin: 0 0 6px;
         }
 
         .lightbox-sub {
-          font-family: var(--font-body);
+          font-family: var(--font-body), Georgia, serif;
           font-size: 0.9rem;
-          color: var(--color-accent);
+          color: var(--color-accent, var(--accent, #B88020));
           margin-bottom: 6px;
           letter-spacing: 0.04em;
         }
 
-        .lightbox-details p {
-          font-family: var(--font-body);
+        .lightbox-desc {
+          font-family: var(--font-body), Georgia, serif;
           font-size: 0.95rem;
-          color: var(--color-muted-text);
-          max-width: 600px;
-          line-height: 1.5;
+          color: var(--color-muted-text, var(--muted-text, #ABA89C));
+          max-width: 620px;
+          max-height: 32vh;
+          overflow-y: auto;
+          line-height: 1.55;
+        }
+
+        .lightbox-desc p {
+          margin: 0 0 0.55rem;
+        }
+
+        .lightbox-desc p:last-child,
+        .lightbox-desc ul:last-child,
+        .lightbox-desc ol:last-child,
+        .lightbox-desc blockquote:last-child {
+          margin-bottom: 0;
+        }
+
+        .lightbox-desc a {
+          color: var(--color-accent, var(--accent, #B88020));
+          text-decoration: underline;
+          text-underline-offset: 0.2em;
+          transition: color 160ms ease;
+        }
+
+        .lightbox-desc a:hover {
+          color: var(--spotlight, #F5E3B3);
+        }
+
+        .lightbox-desc strong {
+          color: var(--color-primary-text, var(--primary-text, #FFFDF0));
+        }
+
+        .lightbox-desc ul,
+        .lightbox-desc ol {
+          margin: 0 0 0.55rem;
+          padding-left: 1.25rem;
+        }
+
+        .lightbox-desc blockquote {
+          margin: 0 0 0.55rem;
+          padding-left: 0.85rem;
+          border-left: 2px solid var(--color-accent, var(--accent, #B88020));
+          font-style: italic;
         }
 
         .close-btn {
@@ -1235,6 +1299,11 @@ export default function Gallery({
           <path d="M4 4l10 10M14 4 4 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         </svg>
       </button>
+      {lightboxDescPortal &&
+        createPortal(
+          <Markdown openExternalInNewTab>{lightboxDescPortal.markdown}</Markdown>,
+          lightboxDescPortal.container
+        )}
     </div>
   );
 }
