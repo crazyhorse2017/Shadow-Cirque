@@ -3,18 +3,13 @@
   "brandText": "SCF",
   "tagline": "Lorem ipsum dolor sit amet",
   "logo": "/media/scf-final-logo-fixed-no-outline.svg",
-  "favicon": "/media/scf-logo-final-fixed.svg",
-  "ogImage": "",
-  "announcement": {
-    "enabled": false,
-    "text": "",
-    "linkLabel": "",
-    "linkUrl": "",
-    "dismissible": true
-  },
+  "favicon": "/media/image_e5062a9c.jpg",
   "nonprofit": {
     "statusText": "501(c)(3) Nonprofit Organization",
-    "ein": "",
     "taxNotice": "Donations are tax-deductible to the extent permitted by law."
+  },
+  "announcement": {
+    "enabled": false,
+    "dismissible": true
   }
 }
