@@ -1,11 +1,11 @@
 {
   "siteName": "Shadow Cirque",
   "brandText": "SCF",
-  "tagline": "Lorem ipsum dolor sit amet",
   "logo": "/media/scf-final-logo-fixed-no-outline.svg",
   "favicon": "/media/image_e5062a9c.jpg",
   "nonprofit": {
     "statusText": "501(c)(3) Nonprofit Organization",
+    "ein": "33-4770682",
     "taxNotice": "Donations are tax-deductible to the extent permitted by law."
   },
   "announcement": {
