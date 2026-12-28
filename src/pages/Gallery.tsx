@@ -954,7 +954,7 @@ export default function Gallery({
 
         .folder-hud-bar {
           position: absolute;
-          top: calc(var(--nav-height, 76px) + 18px);
+          top: calc(var(--nav-height, 76px) + 28px);
           left: 50%;
           transform: translateX(-50%);
           z-index: 20;
@@ -1056,7 +1056,7 @@ export default function Gallery({
 
         @media (max-width: 480px) {
           .folder-hud-bar {
-            top: calc(var(--nav-height, 76px) + 12px);
+            top: calc(var(--nav-height, 76px) + 18px);
             gap: 0.65rem;
             padding-bottom: 0.5rem;
           }

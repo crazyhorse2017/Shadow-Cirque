@@ -22,9 +22,13 @@ body {
   color: var(--primary-text);
   -webkit-font-smoothing: antialiased;
 }
+:root {
+  --nav-height: 76px;
+  --main-pad-top: calc(var(--nav-height) + 4rem);
+}
 /* Footer stays at the bottom on short pages. */
 #root { min-height: 100dvh; display: flex; flex-direction: column; }
-main { flex: 1; width: 100%; max-width: 68rem; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+main { flex: 1; width: 100%; max-width: 68rem; margin: 0 auto; padding: var(--main-pad-top) 1.5rem 5rem; }
 main > * + * { margin-top: 4rem; }
 
 /* Full-bleed locked-viewport layout for /gallery (no footer, no vertical scrollbar). */
@@ -48,6 +52,8 @@ p { text-wrap: pretty; }
 .muted { color: var(--muted-text); }
 .prose { max-width: 44rem; }
 .wide { width: 100%; border-radius: 0.5rem; margin: 1.5rem 0; }
+article > .wide:first-child,
+section > .wide:first-child { margin-top: 0; }
 
 /* Keep the EventDetails "← All events" link from clipping its arrow or underline */
 .back-link,
@@ -632,6 +638,7 @@ input[type="radio"]:checked::before { transform: scale(1); }
 }
 
 @media (max-width: 40rem) {
+  :root { --main-pad-top: calc(var(--nav-height) + 2.75rem); }
   .bill-row { grid-template-columns: 3.5rem 1fr; }
   .bill-row > .button, .bill-row > .stamp { grid-column: 2; justify-self: start; margin-top: 0.75rem; }
   .cast { width: 100%; }
@@ -641,7 +648,7 @@ input[type="radio"]:checked::before { transform: scale(1); }
   .field-row { grid-template-columns: 1fr; }
   .site-header { padding: 0.9rem 1.25rem; }
   .site-header nav { gap: 0.25rem 1rem; font-size: 0.95rem; }
-  main { padding: 2rem 1.25rem 4rem; }
+  main { padding: var(--main-pad-top) 1.25rem 4rem; }
   main.gallery-main { padding: 0; }
   .mission { font-size: 1.2rem; }
 }
@@ -741,7 +748,7 @@ button.hero-scroll-indicator:active {
   position: relative;
   width: 100vw;
   margin-left: calc(50% - 50vw);
-  margin-top: -3rem;
+  margin-top: calc(var(--main-pad-top) * -1);
   height: 220vh;
 }
 
@@ -859,7 +866,6 @@ button.hero-scroll-indicator:active {
 /* Mobile portrait: center the fire performer (~25% X) squarely in the frame */
 @media (max-width: 40rem) {
   .home-hero-track {
-    margin-top: -2rem;
     height: 185svh;
   }
 
