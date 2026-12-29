@@ -26,13 +26,13 @@
       "style": "link"
     },
     {
-      "label": "Gallery",
-      "page": "gallery",
-      "style": "cta"
-    },
-    {
       "label": "About",
       "page": "about",
+      "style": "link"
+    },
+    {
+      "label": "Gallery",
+      "page": "gallery",
       "style": "link"
     },
     {
