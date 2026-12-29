@@ -2,30 +2,24 @@
   "heading": "Support the Foundation",
   "intro": "Every contribution directly supports youth circus education, safe training spaces, and community performances across Northern Virginia.",
   "primaryCtaLabel": "Donate via Zeffy (0% fees)",
-  "donationUrl": "",
-  "embedUrl": "",
   "tiersHeading": "How your gift helps",
   "tiers": [
     {
-      "amount": "$25",
+      "amount": "$50",
       "label": "Community Supporter",
-      "impact": "Helps cover training props, chalk, and safety gear for youth workshops.",
-      "url": ""
+      "impact": "Helps cover training props, chalk, and safety gear for youth workshops."
     },
     {
-      "amount": "$75",
+      "amount": "$100",
       "label": "Stage Sponsor",
-      "impact": "Sponsors a student spot in a hands-on circus arts workshop.",
-      "url": ""
+      "impact": "Sponsors a student spot in a hands-on circus arts workshop."
     },
     {
       "amount": "$250",
       "label": "Production Patron",
-      "impact": "Supports live lighting, rigging checks, and artist stipends for community shows.",
-      "url": ""
+      "impact": "Supports live lighting, rigging checks, and artist stipends for community shows."
     }
   ],
   "waysToGiveHeading": "Grants, sponsorships & in-kind gifts",
-  "waysToGive": "Interested in sponsoring a season, making an in-kind equipment donation, or discussing a grant opportunity? Reach out to us at shadowcirque@gmail.com.",
-  "nonprofitNote": ""
+  "waysToGive": "Interested in sponsoring a season, making an in-kind equipment donation, or discussing a grant opportunity? Reach out to us at shadowcirque@gmail.com."
 }
