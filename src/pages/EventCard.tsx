@@ -14,45 +14,17 @@ export default function EventCard({ event }: { event: Event }) {
 
   if (past) {
     return (
-      <li
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'baseline',
-          justifyContent: 'space-between',
-          gap: '0.35rem 1.5rem',
-          padding: '0.9rem 0',
-          borderBottom: '1px solid var(--border)',
-          opacity: 0.72,
-        }}
-      >
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '0.35rem 0.9rem' }}>
-          <Link
-            to={`/events/${event.slug}`}
-            style={{
-              fontFamily: 'var(--font-display), Georgia, serif',
-              fontSize: '1.1rem',
-              color: 'var(--primary-text)',
-              textDecoration: 'none',
-            }}
-          >
+      <li className="past-event-row">
+        <div className="past-event-main">
+          <Link to={`/events/${event.slug}`} className="past-event-title">
             {event.title}
           </Link>
-          <span className="muted" style={{ fontSize: '0.92rem' }}>
+          <span className="muted past-event-venue">
             {event.venue}, {event.city}
           </span>
         </div>
 
-        <time
-          dateTime={event.date}
-          className="muted"
-          style={{
-            fontSize: '0.88rem',
-            letterSpacing: '0.04em',
-            whiteSpace: 'nowrap',
-            fontVariantNumeric: 'lining-nums tabular-nums',
-          }}
-        >
+        <time dateTime={event.date} className="muted past-event-date">
           {formatPastEventDate(event)}
         </time>
       </li>
