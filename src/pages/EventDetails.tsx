@@ -4,6 +4,8 @@ import {
   events,
   eventsPage,
   formatEventDate,
+  formatSingleDateTime,
+  getEventDates,
   isPastEvent,
   normalizeGallery,
   normalizeSponsors,
@@ -112,7 +114,8 @@ export default function EventDetails() {
 
   if (!event) return <NotFound />
 
-  const past = isPastEvent(event.date)
+  const past = isPastEvent(event)
+  const allDates = getEventDates(event)
   const activeItem = lightboxIndex !== null ? gallery[lightboxIndex] : null
 
   const scrollStrip = (direction: -1 | 1) => {
@@ -151,9 +154,22 @@ export default function EventDetails() {
     <article className="prose">
       {event.image && <img className="wide" src={event.image} alt="" />}
       <h1>{event.title}</h1>
-      <p className="muted" style={{ marginBottom: hasMetaBadges ? '0.6rem' : undefined }}>
-        {formatEventDate(event.date)} · {event.venue}, {event.city}
+      <p className="muted" style={{ marginBottom: hasMetaBadges || allDates.length > 1 ? '0.6rem' : undefined }}>
+        {formatEventDate(event)} · {event.venue}, {event.city}
       </p>
+
+      {allDates.length > 1 && (
+        <section className="event-schedule" aria-label="Event dates and showtimes">
+          <h2 className="event-schedule-heading">Dates &amp; Showtimes</h2>
+          <ul className="event-schedule-list">
+            {allDates.map((rawDate, idx) => (
+              <li key={`${rawDate}-${idx}`}>
+                <time dateTime={rawDate}>{formatSingleDateTime(rawDate)}</time>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {hasMetaBadges && (
         <div

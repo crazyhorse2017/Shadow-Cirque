@@ -43,8 +43,25 @@ content:
         label: Pin as featured event
         type: boolean
       - name: date
-        label: Date and showtime
-        type: string
+        label: Start date & time
+        type: date
+        required: true
+        options:
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm"
+      - name: endDate
+        label: End date & time (optional — for multi-day runs)
+        type: date
+        options:
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm"
+      - name: additionalDates
+        label: Additional dates & showtimes (optional — pick each day individually)
+        type: date
+        list: true
+        options:
+          time: true
+          format: "yyyy-MM-dd'T'HH:mm"
       - name: doorsOpen
         label: Doors open (optional)
         type: string

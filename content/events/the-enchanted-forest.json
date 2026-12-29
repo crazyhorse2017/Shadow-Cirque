@@ -1,7 +1,8 @@
 {
   "title": "Midnight Under The Big Top",
   "featured": false,
-  "date": "2025-12-31T20:30-1:00",
+  "date": "2025-12-31T20:30",
+  "endDate": "2026-01-01T01:00",
   "doorsOpen": "20:30",
   "venue": "Turf Valley Resort",
   "city": "Ellicott City, MD",

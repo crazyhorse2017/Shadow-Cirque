@@ -1,23 +1,16 @@
 import { Link } from 'react-router-dom'
-import { eventDateParts, eventsPage, formatSponsorNames, normalizeSponsors, type Event } from '../content'
-
-function isPastEvent(date: string) {
-  const now = new Date()
-  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-  return date.slice(0, 10) < today
-}
-
-function formatPastDate(date: string) {
-  const [y, m, d] = date.split(/[-T:]/).map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
-}
+import {
+  eventDateParts,
+  eventsPage,
+  formatPastEventDate,
+  formatSponsorNames,
+  isPastEvent,
+  normalizeSponsors,
+  type Event,
+} from '../content'
 
 export default function EventCard({ event }: { event: Event }) {
-  const past = isPastEvent(event.date)
+  const past = isPastEvent(event)
 
   if (past) {
     return (
@@ -60,13 +53,13 @@ export default function EventCard({ event }: { event: Event }) {
             fontVariantNumeric: 'lining-nums tabular-nums',
           }}
         >
-          {formatPastDate(event.date)}
+          {formatPastEventDate(event)}
         </time>
       </li>
     )
   }
 
-  const { day, month, weekdayTime } = eventDateParts(event.date)
+  const { day, month, weekdayTime, isRange } = eventDateParts(event)
   const sponsors = normalizeSponsors(event.sponsors)
   const fullSponsorNames = sponsors
     .map((s) => s.name?.trim())
@@ -77,7 +70,7 @@ export default function EventCard({ event }: { event: Event }) {
   return (
     <li className="bill-row">
       <time className="bill-date" dateTime={event.date}>
-        <span className="bill-day">{day}</span>
+        <span className={`bill-day${isRange ? ' bill-day--range' : ''}`}>{day}</span>
         <span className="bill-month">{month}</span>
       </time>
       <div className="bill-what">

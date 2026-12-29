@@ -112,7 +112,35 @@ a.back-link {
 }
 .bill-date { display: grid; justify-items: center; line-height: 1; color: var(--accent); }
 .bill-day { font: 500 2.75rem var(--font-display), Georgia, serif; font-variant-numeric: lining-nums tabular-nums; }
-.bill-month { margin-top: 0.35rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.bill-day--range { font-size: 1.55rem; line-height: 1.15; white-space: nowrap; }
+.bill-month { margin-top: 0.35rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; text-align: center; }
+
+.event-schedule {
+  margin: 1rem 0 1.5rem;
+  padding: 0.9rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 4px);
+  background: rgba(255, 255, 255, 0.02);
+}
+.event-schedule-heading {
+  margin: 0 0 0.5rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.event-schedule-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.event-schedule-list li {
+  font-size: 0.94rem;
+  color: var(--primary-text);
+  font-variant-numeric: lining-nums tabular-nums;
+}
 .bill-what h3 { font-size: 1.5rem; margin: 0 0 0.35rem; }
 .bill-what h3 a { color: var(--primary-text); text-decoration: none; }
 .bill-what h3 a:hover { text-decoration: underline; text-decoration-color: var(--accent); }

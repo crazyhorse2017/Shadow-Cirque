@@ -81,6 +81,8 @@ export type Event = {
   title: string
   featured?: boolean
   date: string
+  endDate?: string
+  additionalDates?: string[]
   doorsOpen?: string
   venue: string
   city: string
@@ -156,43 +158,252 @@ const getTodayKey = () => {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 }
 
-export const isPastEvent = (date: string) => date.slice(0, 10) < getTodayKey()
+const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2}))?/
+
+const parseEventDate = (raw: string): Date | null => {
+  const trimmed = (raw ?? '').trim()
+  if (!trimmed) return null
+  const m = trimmed.match(DATE_RE)
+  if (m) {
+    const [, y, mo, d, h = '0', min = '0'] = m
+    return new Date(Number(y), Number(mo) - 1, Number(d), Number(h), Number(min))
+  }
+  const parsed = new Date(trimmed)
+  return Number.isNaN(parsed.getTime()) ? null : parsed
+}
+
+const hasExplicitTime = (raw: string): boolean => /[T\s]\d{2}:\d{2}/.test((raw ?? '').trim())
+
+const dateKeyOf = (raw: string): string => {
+  const d = parseEventDate(raw)
+  if (!d) return ''
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** Returns all unique individual event date strings (primary + additionalDates), sorted chronologically. */
+export const getEventDates = (event: Pick<Event, 'date' | 'additionalDates'>): string[] => {
+  const seen = new Set<string>()
+  const list: string[] = []
+  for (const raw of [event.date, ...(event.additionalDates ?? [])]) {
+    const trimmed = typeof raw === 'string' ? raw.trim() : ''
+    if (!trimmed || !parseEventDate(trimmed) || seen.has(trimmed)) continue
+    seen.add(trimmed)
+    list.push(trimmed)
+  }
+  return list.sort((a, b) => {
+    const da = parseEventDate(a)?.getTime() ?? 0
+    const db = parseEventDate(b)?.getTime() ?? 0
+    return da - db
+  })
+}
+
+/** Returns the latest calendar day (YYYY-MM-DD) across date, endDate, and additionalDates. */
+export const getEventEndDateKey = (event: Pick<Event, 'date' | 'endDate' | 'additionalDates'>): string => {
+  const keys = [
+    dateKeyOf(event.date),
+    event.endDate ? dateKeyOf(event.endDate) : '',
+    ...(event.additionalDates ?? []).map(dateKeyOf),
+  ].filter(Boolean)
+  if (keys.length === 0) return ''
+  return keys.sort()[keys.length - 1]
+}
+
+export const isPastEvent = (eventOrDate: string | Pick<Event, 'date' | 'endDate' | 'additionalDates'>) => {
+  const lastKey =
+    typeof eventOrDate === 'string' ? dateKeyOf(eventOrDate) : getEventEndDateKey(eventOrDate)
+  if (!lastKey) return false
+  return lastKey < getTodayKey()
+}
 
 export const upcomingEvents = () => {
-  const today = getTodayKey()
   return events
-    .filter((event) => event.date.slice(0, 10) >= today)
+    .filter((event) => !isPastEvent(event))
     .sort((a, b) => {
       if (Boolean(a.featured) !== Boolean(b.featured)) {
         return a.featured ? -1 : 1
       }
-      return a.date.localeCompare(b.date)
+      return (dateKeyOf(a.date) || a.date).localeCompare(dateKeyOf(b.date) || b.date)
     })
 }
 
 export const pastEvents = () => {
-  const today = getTodayKey()
   return events
-    .filter((event) => event.date.slice(0, 10) < today)
-    .reverse()
+    .filter((event) => isPastEvent(event))
+    .sort((a, b) => getEventEndDateKey(b).localeCompare(getEventEndDateKey(a)))
 }
 
-const parseEventDate = (date: string) => {
-  const [y, m, d, h = 0, min = 0] = date.split(/[-T:]/).map(Number)
-  return new Date(y, m - 1, d, h, min)
-}
-
-export const formatEventDate = (date: string) =>
-  parseEventDate(date).toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'short' })
-
-// Pieces for the programme-style date column: "14", "Mar", "Sunday, 8:00 PM".
-export const eventDateParts = (date: string) => {
-  const d = parseEventDate(date)
-  return {
-    day: d.getDate(),
-    month: d.toLocaleString(undefined, { month: 'short' }),
-    weekdayTime: d.toLocaleString(undefined, { weekday: 'long', hour: 'numeric', minute: '2-digit' }),
+export const formatSingleDateTime = (raw: string): string => {
+  const d = parseEventDate(raw)
+  if (!d) return raw
+  if (hasExplicitTime(raw)) {
+    return d.toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'short' })
   }
+  return d.toLocaleDateString(undefined, { dateStyle: 'full' })
+}
+
+const formatShortDate = (d: Date, includeYear = false): string =>
+  d.toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    ...(includeYear ? { year: 'numeric' } : {}),
+  })
+
+const formatTimeOnly = (d: Date): string =>
+  d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+
+const formatDateSpan = (first: Date, last: Date, includeYear = true): string => {
+  const sameYear = first.getFullYear() === last.getFullYear()
+  const sameMonth = sameYear && first.getMonth() === last.getMonth()
+  const sameDay = sameMonth && first.getDate() === last.getDate()
+
+  if (sameDay) return formatShortDate(first, includeYear)
+  if (sameMonth) {
+    const month = first.toLocaleDateString(undefined, { month: 'short' })
+    return includeYear
+      ? `${month} ${first.getDate()}–${last.getDate()}, ${first.getFullYear()}`
+      : `${month} ${first.getDate()}–${last.getDate()}`
+  }
+  if (sameYear) {
+    return includeYear
+      ? `${formatShortDate(first)} – ${formatShortDate(last)}, ${first.getFullYear()}`
+      : `${formatShortDate(first)} – ${formatShortDate(last)}`
+  }
+  return `${formatShortDate(first, true)} – ${formatShortDate(last, true)}`
+}
+
+export const formatEventDate = (
+  eventOrDate: string | Pick<Event, 'date' | 'endDate' | 'additionalDates'>
+): string => {
+  if (typeof eventOrDate === 'string') {
+    return formatSingleDateTime(eventOrDate)
+  }
+
+  const dates = getEventDates(eventOrDate)
+  const firstRaw = dates[0] ?? eventOrDate.date
+  const first = parseEventDate(firstRaw)
+  if (!first) return eventOrDate.date
+
+  const endRaw = eventOrDate.endDate?.trim() || ''
+  const endParsed = endRaw ? parseEventDate(endRaw) : null
+
+  if (dates.length > 1) {
+    const lastDate = parseEventDate(dates[dates.length - 1]) ?? first
+    const span = formatDateSpan(first, lastDate, true)
+    return `${dates.length} dates · ${span}`
+  }
+
+  if (endParsed && endParsed.getTime() > first.getTime()) {
+    const sameDay = dateKeyOf(firstRaw) === dateKeyOf(endRaw)
+    if (sameDay && hasExplicitTime(firstRaw) && hasExplicitTime(endRaw)) {
+      const dayLabel = first.toLocaleDateString(undefined, { dateStyle: 'full' })
+      return `${dayLabel}, ${formatTimeOnly(first)} – ${formatTimeOnly(endParsed)}`
+    }
+    const span = formatDateSpan(first, endParsed, true)
+    if (hasExplicitTime(firstRaw) && hasExplicitTime(endRaw)) {
+      return `${span} · ${formatTimeOnly(first)} – ${formatTimeOnly(endParsed)}`
+    }
+    if (hasExplicitTime(firstRaw)) {
+      return `${span} · ${formatTimeOnly(first)}`
+    }
+    return span
+  }
+
+  return formatSingleDateTime(firstRaw)
+}
+
+export const formatPastEventDate = (
+  event: Pick<Event, 'date' | 'endDate' | 'additionalDates'>
+): string => {
+  const dates = getEventDates(event)
+  const firstRaw = dates[0] ?? event.date
+  const first = parseEventDate(firstRaw)
+  if (!first) return event.date
+
+  const lastKey = getEventEndDateKey(event)
+  const last = lastKey ? parseEventDate(lastKey) : first
+  if (!last || dateKeyOf(firstRaw) === lastKey) {
+    return formatShortDate(first, true)
+  }
+  return formatDateSpan(first, last, true)
+}
+
+// Pieces for the programme-style date column: "14", "Mar", "Sunday, 8:00 PM" (or multi-day span).
+export const eventDateParts = (
+  eventOrDate: string | Pick<Event, 'date' | 'endDate' | 'additionalDates'>
+) => {
+  const event =
+    typeof eventOrDate === 'string'
+      ? { date: eventOrDate, endDate: undefined, additionalDates: undefined }
+      : eventOrDate
+
+  const dates = getEventDates(event)
+  const firstRaw = dates[0] ?? event.date
+  const first = parseEventDate(firstRaw) ?? new Date()
+
+  const endRaw = event.endDate?.trim() || ''
+  const endParsed = endRaw ? parseEventDate(endRaw) : null
+
+  const lastRaw =
+    dates.length > 1
+      ? dates[dates.length - 1]
+      : endParsed && endParsed.getTime() > first.getTime()
+        ? endRaw
+        : firstRaw
+  const last = parseEventDate(lastRaw) ?? first
+
+  const sameMonth = first.getFullYear() === last.getFullYear() && first.getMonth() === last.getMonth()
+  const sameDay = sameMonth && first.getDate() === last.getDate()
+
+  let day: string
+  let month: string
+  let isRange = false
+
+  if (sameDay) {
+    day = String(first.getDate())
+    month = first.toLocaleString(undefined, { month: 'short' })
+  } else if (sameMonth) {
+    day = `${first.getDate()}–${last.getDate()}`
+    month = first.toLocaleString(undefined, { month: 'short' })
+    isRange = true
+  } else {
+    day = `${first.getDate()}–${last.getDate()}`
+    month = `${first.toLocaleString(undefined, { month: 'short' })}–${last.toLocaleString(undefined, { month: 'short' })}`
+    isRange = true
+  }
+
+  let weekdayTime: string
+  if (dates.length > 1) {
+    const times = new Set(
+      dates.map((raw) => {
+        const dt = parseEventDate(raw)
+        return dt && hasExplicitTime(raw) ? formatTimeOnly(dt) : ''
+      }).filter(Boolean)
+    )
+    const span = formatDateSpan(first, last, false)
+    if (times.size === 1) {
+      weekdayTime = `${dates.length} dates · ${span} · ${Array.from(times)[0]}`
+    } else {
+      weekdayTime = `${dates.length} dates · ${span}`
+    }
+  } else if (endParsed && endParsed.getTime() > first.getTime()) {
+    if (sameDay && hasExplicitTime(firstRaw) && hasExplicitTime(endRaw)) {
+      const weekday = first.toLocaleString(undefined, { weekday: 'long' })
+      weekdayTime = `${weekday}, ${formatTimeOnly(first)} – ${formatTimeOnly(endParsed)}`
+    } else {
+      const span = formatDateSpan(first, endParsed, false)
+      weekdayTime = hasExplicitTime(firstRaw) ? `${span} · ${formatTimeOnly(first)}` : span
+    }
+  } else if (hasExplicitTime(firstRaw)) {
+    weekdayTime = first.toLocaleString(undefined, {
+      weekday: 'long',
+      hour: 'numeric',
+      minute: '2-digit',
+    })
+  } else {
+    weekdayTime = first.toLocaleString(undefined, { weekday: 'long' })
+  }
+
+  return { day, month, weekdayTime, isRange }
 }
 
 // Fills {placeholders} the code knows (e.g. {year}); unknown ones are left as typed.
