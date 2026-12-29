@@ -16,8 +16,8 @@
       "style": "link"
     },
     {
-      "label": "About",
-      "page": "about",
+      "label": "Programs",
+      "page": "programs",
       "style": "link"
     },
     {
@@ -31,13 +31,13 @@
       "style": "cta"
     },
     {
-      "label": "Contact",
-      "page": "contact",
+      "label": "About",
+      "page": "about",
       "style": "link"
     },
     {
-      "label": "Programs",
-      "page": "programs",
+      "label": "Contact",
+      "page": "contact",
       "style": "link"
     },
     {
