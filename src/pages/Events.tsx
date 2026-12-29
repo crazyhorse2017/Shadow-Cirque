@@ -25,8 +25,8 @@ export default function Events() {
       </section>
 
       {past.length > 0 && (
-        <section>
-          <h2>{pastHeading}</h2>
+        <section id="past-events" aria-labelledby="past-events-heading" style={{ marginTop: '3.25rem' }}>
+          <h2 id="past-events-heading">{pastHeading}</h2>
           <ol className="bill">
             {past.map((event) => (
               <EventCard key={event.slug} event={event} />

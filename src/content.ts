@@ -208,6 +208,21 @@ export const getEventEndDateKey = (event: Pick<Event, 'date' | 'endDate' | 'addi
   return keys.sort()[keys.length - 1]
 }
 
+const getEventTimestamp = (
+  event: Pick<Event, 'date' | 'endDate' | 'additionalDates'>,
+  edge: 'start' | 'end'
+): number => {
+  const timestamps = [
+    event.date,
+    event.endDate ?? '',
+    ...(event.additionalDates ?? []),
+  ]
+    .map((raw) => parseEventDate(raw)?.getTime())
+    .filter((t): t is number => typeof t === 'number' && !Number.isNaN(t))
+  if (timestamps.length === 0) return 0
+  return edge === 'start' ? Math.min(...timestamps) : Math.max(...timestamps)
+}
+
 export const isPastEvent = (eventOrDate: string | Pick<Event, 'date' | 'endDate' | 'additionalDates'>) => {
   const lastKey =
     typeof eventOrDate === 'string' ? dateKeyOf(eventOrDate) : getEventEndDateKey(eventOrDate)
@@ -222,14 +237,20 @@ export const upcomingEvents = () => {
       if (Boolean(a.featured) !== Boolean(b.featured)) {
         return a.featured ? -1 : 1
       }
-      return (dateKeyOf(a.date) || a.date).localeCompare(dateKeyOf(b.date) || b.date)
+      return getEventTimestamp(a, 'start') - getEventTimestamp(b, 'start')
     })
 }
 
 export const pastEvents = () => {
   return events
     .filter((event) => isPastEvent(event))
-    .sort((a, b) => getEventEndDateKey(b).localeCompare(getEventEndDateKey(a)))
+    .sort((a, b) => {
+      const endDiff = getEventTimestamp(b, 'end') - getEventTimestamp(a, 'end')
+      if (endDiff !== 0) return endDiff
+      const startDiff = getEventTimestamp(b, 'start') - getEventTimestamp(a, 'start')
+      if (startDiff !== 0) return startDiff
+      return a.title.localeCompare(b.title)
+    })
 }
 
 export const formatSingleDateTime = (raw: string): string => {
