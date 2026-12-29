@@ -6,8 +6,23 @@ type MarkdownProps = {
   openExternalInNewTab?: boolean
 }
 
+// Recover raw Markdown links [label](url) if a WYSIWYG editor escaped the brackets or auto-linked the URL.
+function normalizeEscapedLinks(source: string): string {
+  return source
+    .replace(
+      /\\\[([^\]]+)\\\]\(\[[^\]]*\]\(([^)]+)\)\)/g,
+      (_, label: string, url: string) => `[${label.replace(/\\_/g, '_')}](${url})`
+    )
+    .replace(
+      /\\\[([^\]]+)\\\]\(([^)\s]+)\)/g,
+      (_, label: string, url: string) =>
+        `[${label.replace(/\\_/g, '_')}](${url.replace(/\\_/g, '_')})`
+    )
+}
+
 // Site paths (/events) route in-app; everything else opens normally (or in a new tab when requested). Raw HTML is not rendered.
 export default function Markdown({ children, openExternalInNewTab = false }: MarkdownProps) {
+  const content = normalizeEscapedLinks(children)
   return (
     <ReactMarkdown
       components={{
@@ -24,7 +39,7 @@ export default function Markdown({ children, openExternalInNewTab = false }: Mar
         },
       }}
     >
-      {children}
+      {content}
     </ReactMarkdown>
   )
 }

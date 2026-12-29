@@ -926,7 +926,9 @@ content:
                 type: string
               - name: desc
                 label: Description (optional)
-                type: rich-text
+                type: code
+                options:
+                  format: markdown
       - name: items
         label: Gallery items (loose photos)
         type: object
@@ -943,7 +945,9 @@ content:
             type: string
           - name: desc
             label: Description (optional)
-            type: rich-text
+            type: code
+            options:
+              format: markdown
 
   - name: about-page
     label: About page
