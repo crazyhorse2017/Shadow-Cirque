@@ -1,0 +1,62 @@
+{
+  "title": "The Enchanted Forest",
+  "featured": false,
+  "date": "2026-07-25T20:00",
+  "endDate": "2026-08-02T18:00",
+  "doorsOpen": "14:00",
+  "venue": "NextStop Theatre Company",
+  "city": "Herndon, VA",
+  "mapUrl": "https://www.google.com/maps/place/nextstop+theatre+company/data=!4m2!3m1!1s0x89b6480651273fe5:0x744b6959ffc11b89?sa=X&ved=1t:242&ictx=111",
+  "priceRange": "$75",
+  "ageRestriction": "All ages",
+  "status": "soldOut",
+  "image": "/media/Screenshot 2026-12-29 130023.png",
+  "gallery": [
+    "/media/Screenshot 2026-12-29 130112.png",
+    "/media/Screenshot 2026-12-29 130128.png",
+    "/media/Screenshot 2026-12-29 130143.png",
+    "/media/Screenshot 2026-12-29 130159.png",
+    "/media/Screenshot 2026-12-29 130217.png",
+    "/media/Screenshot 2026-12-29 130236.png",
+    "/media/Screenshot 2026-12-29 130248.png",
+    "/media/Screenshot 2026-12-29 130300.png",
+    "/media/Screenshot 2026-12-29 130323.png",
+    "/media/Screenshot 2026-12-29 130340.png",
+    "/media/Screenshot 2026-12-29 130311.png",
+    "/media/Screenshot 2026-12-29 130353.png",
+    "/media/Screenshot 2026-12-29 130405.png"
+  ],
+  "sponsorsHeading": "EVENT SPONSORS",
+  "sponsors": [
+    {
+      "name": "Mati Beauty Studio",
+      "logo": "/media/e38f833213ff7754d4f19548911353b1.png",
+      "url": "https://www.matibeautystudio.com/"
+    },
+    {
+      "name": "C2Air",
+      "logo": "/media/C2Air_Logo_Letters.png",
+      "url": "https://www.c2air.net/"
+    },
+    {
+      "name": "Circus Gear",
+      "logo": "/media/s493413544730172122_p72_i11_w2048.jpeg",
+      "url": "https://www.circusgearstore.com/"
+    },
+    {
+      "name": "A Tisch Photography",
+      "url": "https://www.atischphotography.com/"
+    },
+    {
+      "name": "Appcues",
+      "logo": "/media/images.jpg",
+      "url": "https://www.appcues.com/"
+    },
+    {
+      "name": "AFGAS",
+      "logo": "/media/0c499e08-24f7-40e0-9181-1db66b0ddb21.png",
+      "url": "https://www.afgas.net/"
+    }
+  ],
+  "published": false
+}
