@@ -84,7 +84,7 @@ export default function EventDetails() {
     document.title = event.seoTitle?.trim() || `${event.title} — ${settings.siteName}`
     document
       .querySelector('meta[name="description"]')
-      ?.setAttribute('content', event.seoDescription?.trim() || event.description)
+      ?.setAttribute('content', event.seoDescription?.trim() || event.description || '')
   }, [event])
 
   useEffect(() => {

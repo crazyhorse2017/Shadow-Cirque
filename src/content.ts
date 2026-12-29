@@ -95,7 +95,7 @@ export type Event = {
   gallery?: Array<string | EventGalleryItem>
   sponsorsHeading?: string
   sponsors?: Array<string | EventSponsor>
-  description: string
+  description?: string
   seoTitle?: string
   seoDescription?: string
   published: boolean

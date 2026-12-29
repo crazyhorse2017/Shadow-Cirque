@@ -2,7 +2,7 @@ import ReactMarkdown from 'react-markdown'
 import { Link } from 'react-router-dom'
 
 type MarkdownProps = {
-  children: string
+  children?: string
   openExternalInNewTab?: boolean
 }
 
@@ -22,6 +22,7 @@ function normalizeEscapedLinks(source: string): string {
 
 // Site paths (/events) route in-app; everything else opens normally (or in a new tab when requested). Raw HTML is not rendered.
 export default function Markdown({ children, openExternalInNewTab = false }: MarkdownProps) {
+  if (!children?.trim()) return null
   const content = normalizeEscapedLinks(children)
   return (
     <ReactMarkdown

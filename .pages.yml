@@ -133,6 +133,7 @@ content:
       - name: published
         label: Published
         type: boolean
+        default: true
 
   - name: settings
     label: Site settings
