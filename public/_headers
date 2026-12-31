@@ -1,0 +1,5 @@
+# The editor's live preview runs the site in a sandboxed frame, which counts as another site.
+/assets/*
+  Access-Control-Allow-Origin: *
+/media/*
+  Access-Control-Allow-Origin: *

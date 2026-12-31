@@ -54,7 +54,7 @@ const customPageFiles = import.meta.glob<CustomPage>('../content/custom-pages/*.
   import: 'default',
 })
 
-const makeSlug = (value: string) =>
+export const makeSlug = (value: string) =>
   value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 export const customPages = Object.entries(customPageFiles).map(([path, page]) => ({
