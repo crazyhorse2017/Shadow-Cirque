@@ -28,7 +28,7 @@ export {
   notFound,
 }
 
-// Page ids used by the CMS page pickers (navigation links). Keep in step with .pages.yml.
+// Page ids used by the CMS page pickers (navigation links). Keep in step with public/admin/config.yml and .pages.yml.
 export const pagePaths: Record<string, string> = {
   home: '/',
   events: '/events',

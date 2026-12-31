@@ -1,0 +1,1250 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+
+backend:
+  name: github
+  repo: crazyhorse2017/Shadow-Cirque
+  branch: main
+
+media_folder: /public/media
+public_folder: /media
+
+slug:
+  encoding: ascii
+  clean_accents: true
+
+collections:
+  - name: pages
+    label: Custom pages
+    folder: /content/custom-pages
+    create: true
+    extension: json
+    format: json
+    slug: "{{slug}}"
+    fields:
+      - name: title
+        label: Title
+      - name: slug
+        label: URL slug
+        required: false
+      - name: description
+        label: Description
+        required: false
+      - name: seoTitle
+        label: SEO title
+        required: false
+      - name: seoDescription
+        label: SEO description
+        widget: text
+        required: false
+      - name: body
+        label: Body
+        widget: richtext
+        required: false
+  - name: events
+    label: Events
+    folder: /content/events
+    create: true
+    extension: json
+    format: json
+    slug: "{{slug}}"
+    fields:
+      - name: title
+        label: Event title
+      - name: featured
+        label: Pin as featured event
+        widget: boolean
+        required: false
+      - name: date
+        label: Start date & time
+        widget: datetime
+        format: YYYY-MM-DD[T]HH:mm
+        default: "{{now}}"
+      - name: endDate
+        label: End date & time (optional — for multi-day runs)
+        widget: datetime
+        format: YYYY-MM-DD[T]HH:mm
+        required: false
+      - name: additionalDates
+        label: Additional dates & showtimes (optional — pick each day individually)
+        widget: list
+        required: false
+        field:
+          name: item
+          label: Date & time
+          widget: datetime
+          format: YYYY-MM-DD[T]HH:mm
+      - name: doorsOpen
+        label: Doors open (optional)
+        required: false
+      - name: venue
+        label: Venue
+        required: false
+      - name: city
+        label: City
+        required: false
+      - name: mapUrl
+        label: Venue map link (optional)
+        required: false
+      - name: priceRange
+        label: Price range (optional)
+        required: false
+      - name: ageRestriction
+        label: Age restriction (optional)
+        widget: select
+        options:
+          - ""
+          - All ages
+          - 18+
+          - 21+
+        required: false
+      - name: status
+        label: Ticket status
+        widget: select
+        options:
+          - onSale
+          - soldOut
+          - cancelled
+        required: false
+        default: onSale
+      - name: ticketUrl
+        label: Ticket link
+        required: false
+      - name: image
+        label: Main image
+        widget: image
+        required: false
+      - name: gallery
+        label: Event gallery (extra photos)
+        widget: list
+        required: false
+        field:
+          name: item
+          label: Image
+          widget: image
+      - name: description
+        label: Description
+        widget: richtext
+        required: false
+      - name: sponsorsHeading
+        label: Sponsors heading (optional)
+        required: false
+      - name: sponsors
+        label: Event sponsors
+        widget: list
+        required: false
+        fields:
+          - name: name
+            label: Sponsor name
+            required: false
+          - name: logo
+            label: Sponsor logo
+            widget: image
+            required: false
+          - name: url
+            label: Website URL (optional)
+            required: false
+      - name: seoTitle
+        label: SEO title
+        required: false
+      - name: seoDescription
+        label: SEO description
+        widget: text
+        required: false
+      - name: published
+        label: Published
+        widget: boolean
+        required: false
+        default: true
+
+singletons:
+  - name: settings
+    label: Site settings
+    file: /content/site/settings.json
+    fields:
+      - name: siteName
+        label: Site name
+        required: false
+      - name: brandText
+        label: Logo text
+        required: false
+      - name: tagline
+        label: Tagline
+        required: false
+      - name: logo
+        label: Logo
+        widget: image
+        required: false
+      - name: favicon
+        label: Favicon
+        widget: image
+        required: false
+      - name: ogImage
+        label: Default social share image (Open Graph)
+        widget: image
+        required: false
+      - name: nonprofit
+        label: Nonprofit / 501(c)(3) details
+        widget: object
+        fields:
+          - name: statusText
+            label: Status line
+            required: false
+          - name: ein
+            label: EIN (Tax ID)
+            required: false
+          - name: taxNotice
+            label: Tax-deductibility notice
+            required: false
+      - name: announcement
+        label: Top announcement bar
+        widget: object
+        fields:
+          - name: enabled
+            label: Show announcement bar
+            widget: boolean
+            required: false
+          - name: text
+            label: Message
+            required: false
+          - name: linkLabel
+            label: Link text (optional)
+            required: false
+          - name: linkUrl
+            label: Link URL (optional)
+            required: false
+          - name: dismissible
+            label: Allow visitors to close it
+            widget: boolean
+            required: false
+  - name: theme
+    label: Design, Fonts & Motion
+    file: /content/site/theme.json
+    fields:
+      - name: colors
+        label: Colours
+        widget: list
+        required: false
+        fields:
+          - name: name
+            label: Name
+            required: false
+          - name: value
+            label: Colour
+            required: false
+          - name: description
+            label: Where it's used
+            required: false
+      - name: fonts
+        label: Fonts (54 Google Fonts)
+        widget: list
+        required: false
+        fields:
+          - name: name
+            label: Slot name
+            required: false
+          - name: family
+            label: Font family
+            widget: select
+            options:
+              - Cinzel
+              - Cinzel Decorative
+              - Cormorant Garamond
+              - Cormorant SC
+              - Playfair Display
+              - Playfair Display SC
+              - Bodoni Moda
+              - Fraunces
+              - Prata
+              - Yeseva One
+              - Abril Fatface
+              - Gloock
+              - Marcellus
+              - Marcellus SC
+              - Tenor Sans
+              - Philosopher
+              - EB Garamond
+              - Libre Baskerville
+              - Lora
+              - Merriweather
+              - Spectral
+              - Crimson Pro
+              - Newsreader
+              - Vollkorn
+              - Cardo
+              - Source Serif 4
+              - Alegreya
+              - Bitter
+              - Bebas Neue
+              - Oswald
+              - Anton
+              - Six Caps
+              - Archivo Narrow
+              - Fjalla One
+              - Syne
+              - Unbounded
+              - Inter
+              - Plus Jakarta Sans
+              - DM Sans
+              - Manrope
+              - Outfit
+              - Space Grotesk
+              - Montserrat
+              - Raleway
+              - Jost
+              - Work Sans
+              - Source Sans 3
+              - Lato
+              - Rubik
+              - Figtree
+              - Pinyon Script
+              - Great Vibes
+              - Tangerine
+              - Italianno
+            required: false
+          - name: weights
+            label: Weights
+            required: false
+          - name: description
+            label: Where it's used
+            required: false
+      - name: animations
+        label: Animations & Atmosphere
+        widget: object
+        fields:
+          - name: curtainReveal
+            label: Enable curtain reveal animation
+            widget: boolean
+            required: false
+          - name: floatingEmbers
+            label: Subtle floating embers overlay
+            widget: boolean
+            required: false
+          - name: vignetteIntensity
+            label: Vignette intensity (0–100)
+            widget: number
+            required: false
+          - name: grainOpacity
+            label: Film grain overlay opacity (0–100)
+            widget: number
+            required: false
+          - name: speed
+            label: Global animation speed
+            widget: select
+            options:
+              - instant
+              - crisp
+              - normal
+              - cinematic
+            required: false
+          - name: buttonHover
+            label: Button hover animation
+            widget: select
+            options:
+              - fill-up
+              - sheen
+              - lift
+              - outline-invert
+              - press
+              - spotlight-sweep
+              - border-trace
+              - magnetic-float
+              - double-border
+              - blur-glow
+              - skew-slide
+              - none
+            required: false
+          - name: linkHover
+            label: Inline link hover animation
+            widget: select
+            options:
+              - underline-expand
+              - underline-slide
+              - glow
+              - color-shift
+              - bracket-reveal
+              - double-underline
+              - highlighter-wipe
+              - wavy-underline
+              - letter-spread
+              - dot-indicator
+              - none
+            required: false
+          - name: cardHover
+            label: Event & archive card hover
+            widget: select
+            options:
+              - spotlight
+              - lift
+              - tint
+              - gold-left-bar
+              - corner-brackets
+              - inner-glow
+              - slide-right
+              - scale-subtle
+              - border-pulse
+              - none
+            required: false
+          - name: pageTransition
+            label: Page switch transition
+            widget: select
+            options:
+              - none
+              - fade
+              - slide-up
+            required: false
+          - name: scrollReveal
+            label: Scroll reveal intensity
+            widget: select
+            options:
+              - off
+              - subtle
+              - dramatic
+            required: false
+          - name: respectReducedMotion
+            label: Respect OS reduced-motion setting
+            widget: boolean
+            required: false
+      - name: tooltips
+        label: Hover Tooltips
+        widget: object
+        fields:
+          - name: enabled
+            label: Enable tooltips
+            widget: boolean
+            required: false
+          - name: style
+            label: Tooltip style
+            widget: select
+            options:
+              - programme
+              - minimal
+              - glass
+              - gold
+            required: false
+          - name: placement
+            label: Default placement
+            widget: select
+            options:
+              - top
+              - bottom
+              - left
+              - right
+            required: false
+          - name: delayMs
+            label: Show delay (ms)
+            widget: number
+            required: false
+          - name: showArrow
+            label: Show pointer arrow
+            widget: boolean
+            required: false
+          - name: labels
+            label: Default tooltip text
+            widget: object
+            fields:
+              - name: backToEvents
+                label: Back to events button
+                required: false
+              - name: galleryPrev
+                label: Gallery previous arrow
+                required: false
+              - name: galleryNext
+                label: Gallery next arrow
+                required: false
+              - name: galleryClose
+                label: Lightbox close button
+                required: false
+              - name: externalLink
+                label: External links
+                required: false
+      - name: layout
+        label: Layout & Spacing
+        widget: object
+        fields:
+          - name: maxWidth
+            label: Site max width
+            required: false
+          - name: borderRadius
+            label: Corner roundness
+            required: false
+          - name: footerStyle
+            label: Footer layout
+            widget: select
+            options:
+              - slim
+              - stacked
+              - bordered
+            required: false
+      - name: navbar
+        label: Navigation bar styling
+        widget: object
+        fields:
+          - name: height
+            label: Bar height
+            required: false
+          - name: maxWidth
+            label: Max container width
+            required: false
+          - name: linkPaddingX
+            label: Link horizontal padding
+            required: false
+          - name: linkPaddingY
+            label: Link vertical padding
+            required: false
+          - name: scrollBehavior
+            label: Scroll transition
+            widget: select
+            options:
+              - fade-solid
+              - always-solid
+              - glass
+            required: false
+          - name: hoverEffect
+            label: Link hover effect
+            widget: select
+            options:
+              - glass-pill
+              - glass-glow
+              - curtain-spotlight
+              - underline
+              - glow
+              - pill-backdrop
+              - bracket-reveal
+              - double-line
+              - letter-spread
+              - dot-below
+              - side-fade
+              - none
+            required: false
+          - name: ctaHoverEffect
+            label: Highlighted box hover effect
+            widget: select
+            options:
+              - curtain-fill-up
+              - sheen
+              - spotlight-sweep
+              - border-trace
+              - double-border
+              - blur-glow
+              - none
+            required: false
+          - name: brandHoverEffect
+            label: Brand monogram hover effect
+            widget: select
+            options:
+              - gold-sheen
+              - glow
+              - lift
+              - none
+            required: false
+  - name: navigation
+    label: Navigation
+    file: /content/site/navigation.json
+    fields:
+      - name: brand
+        label: Brand lockup
+        widget: object
+        fields:
+          - name: monogram
+            label: Monogram
+            required: false
+          - name: title
+            label: Main title
+            required: false
+          - name: subtitle
+            label: Subtitle
+            required: false
+      - name: links
+        label: Menu links
+        widget: list
+        required: false
+        fields:
+          - name: label
+            label: Link text
+            required: false
+          - name: page
+            label: Goes to
+            widget: select
+            options:
+              - home
+              - events
+              - programs
+              - donate
+              - gallery
+              - about
+              - booking
+              - contact
+            required: false
+          - name: url
+            label: Custom URL
+            required: false
+          - name: tooltip
+            label: Hover tooltip (optional)
+            required: false
+          - name: style
+            label: Display style
+            widget: select
+            options:
+              - link
+              - cta
+            required: false
+          - name: hoverEffect
+            label: Individual hover effect (optional)
+            widget: select
+            options:
+              - ""
+              - glass-pill
+              - glass-glow
+              - curtain-spotlight
+              - underline
+              - glow
+              - pill-backdrop
+              - bracket-reveal
+              - double-line
+              - letter-spread
+              - dot-below
+              - side-fade
+              - curtain-fill-up
+              - sheen
+              - spotlight-sweep
+              - border-trace
+              - double-border
+              - blur-glow
+              - none
+            required: false
+  - name: footer
+    label: Footer
+    file: /content/site/footer.json
+    fields:
+      - name: text
+        label: Footer text
+        widget: richtext
+        required: false
+      - name: iconSize
+        label: Social icon size
+        widget: select
+        options:
+          - sm
+          - md
+          - lg
+        required: false
+      - name: iconStyle
+        label: Social icon style
+        widget: select
+        options:
+          - minimal
+          - bordered-circle
+          - gold-tint
+        required: false
+      - name: socials
+        label: Social links
+        widget: list
+        required: false
+        fields:
+          - name: label
+            label: Link text
+            required: false
+          - name: url
+            label: Address or email
+            required: false
+          - name: tooltip
+            label: Custom hover tooltip
+            required: false
+      - name: legalLinks
+        label: Legal / policy links
+        widget: list
+        required: false
+        fields:
+          - name: label
+            label: Link text
+            required: false
+          - name: url
+            label: URL or path
+            required: false
+      - name: copyright
+        label: Copyright line
+        required: false
+  - name: seo
+    label: SEO
+    file: /content/site/seo.json
+    fields:
+      - name: home
+        label: Home page
+        widget: object
+        fields:
+          - name: title
+            required: false
+          - name: description
+            widget: text
+            required: false
+      - name: events
+        label: Events page
+        widget: object
+        fields:
+          - name: title
+            required: false
+          - name: description
+            widget: text
+            required: false
+      - name: programs
+        label: Programs page
+        widget: object
+        fields:
+          - name: title
+            required: false
+          - name: description
+            widget: text
+            required: false
+      - name: donate
+        label: Donate page
+        widget: object
+        fields:
+          - name: title
+            required: false
+          - name: description
+            widget: text
+            required: false
+      - name: gallery
+        label: Gallery page
+        widget: object
+        fields:
+          - name: title
+            required: false
+          - name: description
+            widget: text
+            required: false
+      - name: about
+        label: About page
+        widget: object
+        fields:
+          - name: title
+            required: false
+          - name: description
+            widget: text
+            required: false
+      - name: booking
+        label: Booking page
+        widget: object
+        fields:
+          - name: title
+            required: false
+          - name: description
+            widget: text
+            required: false
+      - name: contact
+        label: Contact page
+        widget: object
+        fields:
+          - name: title
+            required: false
+          - name: description
+            widget: text
+            required: false
+      - name: notFound
+        label: Not found page
+        widget: object
+        fields:
+          - name: title
+            required: false
+          - name: description
+            widget: text
+            required: false
+  - name: home-page
+    label: Home page
+    file: /content/pages/home.json
+    fields:
+      - name: hero
+        label: Top banner
+        widget: object
+        fields:
+          - name: heading
+            required: false
+          - name: subheading
+            widget: text
+            required: false
+          - name: image
+            widget: image
+            required: false
+          - name: aspectRatio
+            widget: select
+            options:
+              - 16/9
+              - 21/9
+              - 100vh
+            required: false
+          - name: objectPosition
+            widget: select
+            options:
+              - center
+              - left center
+              - right center
+              - top
+              - bottom
+            required: false
+          - name: textAlign
+            widget: select
+            options:
+              - left
+              - center
+              - right
+            required: false
+          - name: overlayOpacity
+            widget: number
+            required: false
+          - name: buttonLabel
+            required: false
+          - name: secondaryButtonLabel
+            required: false
+      - name: intro
+        label: Introduction
+        widget: richtext
+        required: false
+      - name: upcomingHeading
+        label: Upcoming events heading
+        required: false
+      - name: viewAllLabel
+        label: All events link text
+        required: false
+  - name: events-page
+    label: Events page
+    file: /content/pages/events.json
+    fields:
+      - name: heading
+        required: false
+      - name: intro
+        widget: text
+        required: false
+      - name: emptyText
+        required: false
+      - name: pastHeading
+        required: false
+      - name: bookLabel
+        required: false
+      - name: backLabel
+        required: false
+      - name: sponsorsHeading
+        label: Default sponsors heading
+        required: false
+      - name: statusLabels
+        widget: object
+        fields:
+          - name: soldOut
+            required: false
+          - name: cancelled
+            required: false
+      - name: miniGallery
+        label: Mini-gallery settings
+        widget: object
+        fields:
+          - name: showArrows
+            widget: boolean
+            required: false
+          - name: showCounter
+            widget: boolean
+            required: false
+          - name: thumbHeight
+            widget: number
+            required: false
+  - name: programs-page
+    label: Programs page
+    file: /content/pages/programs.json
+    fields:
+      - name: heading
+        required: false
+      - name: intro
+        widget: text
+        required: false
+      - name: impactHeading
+        required: false
+      - name: impactStats
+        widget: list
+        required: false
+        fields:
+          - name: value
+            required: false
+          - name: label
+            required: false
+      - name: programsHeading
+        required: false
+      - name: items
+        widget: list
+        required: false
+        fields:
+          - name: title
+            required: false
+          - name: audience
+            required: false
+          - name: description
+            widget: text
+            required: false
+          - name: image
+            widget: image
+            required: false
+      - name: grantCtaHeading
+        required: false
+      - name: grantCtaBody
+        widget: text
+        required: false
+      - name: grantCtaLabel
+        required: false
+      - name: grantCtaUrl
+        required: false
+  - name: donate-page
+    label: Donate page
+    file: /content/pages/donate.json
+    fields:
+      - name: heading
+        required: false
+      - name: intro
+        widget: richtext
+        required: false
+      - name: primaryCtaLabel
+        required: false
+      - name: donationUrl
+        required: false
+      - name: embedUrl
+        required: false
+      - name: tiersHeading
+        required: false
+      - name: tiers
+        widget: list
+        required: false
+        fields:
+          - name: amount
+            required: false
+          - name: label
+            required: false
+          - name: impact
+            widget: text
+            required: false
+          - name: url
+            required: false
+      - name: waysToGiveHeading
+        required: false
+      - name: waysToGive
+        widget: richtext
+        required: false
+      - name: nonprofitNote
+        widget: text
+        required: false
+  - name: gallery-data
+    label: Gallery data
+    file: /src/data/gallery.json
+    fields:
+      - name: hudText
+        label: HUD hint text
+        required: false
+      - name: settings
+        label: Curve & Physics settings
+        widget: object
+        required: false
+        fields:
+          - name: hyperbolaA
+            label: Hyperbola A (depth vertex scale, px)
+            widget: number
+            required: false
+          - name: hyperbolaB
+            label: Hyperbola B (flatness control, px)
+            widget: number
+            required: false
+          - name: curveStrength
+            label: Curve strength (Z-pull multiplier)
+            widget: number
+            value_type: float
+            required: false
+          - name: perspective
+            label: Camera perspective (px)
+            widget: number
+            required: false
+          - name: cardSpacing
+            label: Card spacing (px)
+            widget: number
+            required: false
+          - name: friction
+            label: Friction (0.80–0.99)
+            widget: number
+            value_type: float
+            required: false
+          - name: dragSensitivity
+            label: Drag sensitivity
+            widget: number
+            value_type: float
+            required: false
+          - name: wheelSensitivity
+            label: Wheel sensitivity
+            widget: number
+            value_type: float
+            required: false
+      - name: folders
+        label: Folders (4-image collage cards)
+        widget: list
+        required: false
+        fields:
+          - name: title
+            label: Folder title
+            required: false
+          - name: items
+            label: Photos in this folder
+            widget: list
+            required: false
+            fields:
+              - name: img
+                label: Image
+                widget: image
+                required: false
+              - name: title
+                label: Title (optional)
+                required: false
+              - name: sub
+                label: Subtitle (optional)
+                required: false
+              - name: desc
+                label: Description (optional)
+                widget: code
+                default_language: markdown
+                output_code_only: true
+                allow_language_selection: false
+                required: false
+      - name: items
+        label: Gallery items (loose photos)
+        widget: list
+        required: false
+        fields:
+          - name: img
+            label: Image
+            widget: image
+            required: false
+          - name: title
+            label: Title (optional)
+            required: false
+          - name: sub
+            label: Subtitle (optional)
+            required: false
+          - name: desc
+            label: Description (optional)
+            widget: code
+            default_language: markdown
+            output_code_only: true
+            allow_language_selection: false
+            required: false
+  - name: about-page
+    label: About page
+    file: /content/pages/about.json
+    fields:
+      - name: heading
+        required: false
+      - name: mission
+        widget: text
+        required: false
+      - name: image
+        widget: image
+        required: false
+      - name: body
+        widget: richtext
+        required: false
+      - name: membersHeading
+        required: false
+      - name: membersLayout
+        widget: select
+        options:
+          - programme
+          - grid
+        required: false
+      - name: members
+        widget: list
+        required: false
+        fields:
+          - name: name
+            required: false
+          - name: role
+            required: false
+          - name: bio
+            widget: text
+            required: false
+          - name: instagram
+            required: false
+          - name: website
+            required: false
+          - name: photo
+            widget: image
+            required: false
+      - name: sponsorsHeading
+        required: false
+      - name: sponsors
+        widget: list
+        required: false
+        fields:
+          - name: name
+            required: false
+          - name: logo
+            widget: image
+            required: false
+          - name: url
+            required: false
+  - name: booking-page
+    label: Booking page
+    file: /content/pages/booking.json
+    fields:
+      - name: heading
+        required: false
+      - name: intro
+        widget: richtext
+        required: false
+      - name: approvalNote
+        widget: text
+        required: false
+      - name: labels
+        widget: object
+        fields:
+          - name: service
+            required: false
+          - name: choose
+            required: false
+          - name: date
+            required: false
+          - name: previousMonth
+            required: false
+          - name: nextMonth
+            required: false
+          - name: startTime
+            required: false
+          - name: duration
+            required: false
+          - name: shorter
+            required: false
+          - name: longer
+            required: false
+          - name: headcount
+            required: false
+          - name: fewerGuests
+            required: false
+          - name: moreGuests
+            required: false
+          - name: location
+            required: false
+          - name: setting
+            required: false
+          - name: name
+            required: false
+          - name: email
+            required: false
+          - name: phone
+            required: false
+          - name: notes
+            required: false
+          - name: submit
+            required: false
+      - name: customFields
+        widget: list
+        required: false
+        fields:
+          - name: id
+            required: false
+          - name: label
+            required: false
+          - name: type
+            widget: select
+            options:
+              - text
+              - textarea
+              - email
+              - tel
+              - number
+              - select
+              - checkbox
+            required: false
+          - name: placeholder
+            required: false
+          - name: helperText
+            required: false
+          - name: options
+            widget: text
+            required: false
+          - name: width
+            widget: select
+            options:
+              - full
+              - half
+            required: false
+          - name: required
+            widget: boolean
+            required: false
+      - name: settingOptions
+        widget: object
+        fields:
+          - name: indoor
+            required: false
+          - name: outdoor
+            required: false
+          - name: unsure
+            required: false
+      - name: services
+        widget: list
+        required: false
+      - name: errors
+        widget: object
+        fields:
+          - name: required
+            required: false
+          - name: email
+            required: false
+      - name: notConnectedText
+        widget: text
+        required: false
+  - name: contact-page
+    label: Contact page
+    file: /content/pages/contact.json
+    fields:
+      - name: heading
+        required: false
+      - name: body
+        widget: richtext
+        required: false
+      - name: formMode
+        widget: select
+        options:
+          - tally
+          - native
+        required: false
+      - name: tallyFormId
+        required: false
+      - name: formTitle
+        required: false
+      - name: submitLabel
+        required: false
+      - name: successMessage
+        widget: text
+        required: false
+      - name: fields
+        widget: list
+        required: false
+        fields:
+          - name: id
+            required: false
+          - name: label
+            required: false
+          - name: type
+            widget: select
+            options:
+              - text
+              - email
+              - tel
+              - textarea
+              - select
+            required: false
+          - name: placeholder
+            required: false
+          - name: required
+            widget: boolean
+            required: false
+  - name: not-found-page
+    label: Not found page
+    file: /content/pages/notFound.json
+    fields:
+      - name: heading
+        required: false
+      - name: body
+        widget: richtext
+        required: false
+      - name: backLabel
+        required: false
