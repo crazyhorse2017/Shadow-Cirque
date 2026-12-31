@@ -1,5 +1,14 @@
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
 # The editor's live preview runs the site in a sandboxed frame, which counts as another site.
 /assets/*
   Access-Control-Allow-Origin: *
 /media/*
   Access-Control-Allow-Origin: *
+# Strict CSP for Sveltia CMS (/admin/) using Sveltia CMS Additions (https://cms.ralex.page + WebSockets for live entry locks).
+/admin/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' blob: data: https://*.githubusercontent.com; media-src blob:; frame-src 'self' blob:; worker-src blob:; manifest-src blob:; connect-src 'self' blob: data: https://unpkg.com https://api.github.com https://www.githubstatus.com https://cms.ralex.page wss://cms.ralex.page; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests
