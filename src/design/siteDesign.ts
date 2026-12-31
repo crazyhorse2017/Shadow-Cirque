@@ -3,7 +3,7 @@ import {
   browserColors, colorParts, colorStates, hoverKinds, hoverParts, kindOf, motionParts, shapeParts, shapeProps, textParts, textProps,
   type HoverKind, type Part, type Target,
 } from './slots'
-import { design, paletteExtras, siteVars, targets } from './targets'
+import { design, fixedHeader, paletteExtras, siteVars, targets } from './targets'
 
 // Applies the editor's "Design studio" (design.json, imported in targets.ts). An empty setting leaves the site's own style alone.
 
@@ -159,7 +159,9 @@ function pageCss(l: Settings = {}) {
 /** A bar for news and a button back to the top, for sites that have none of their own. */
 function extrasCss(x: Settings = {}) {
   const bar = 'background:var(--sd-accent);'
-  return (safe(x.announcement?.text) ? rule('#sd-bar', `${bar}position:${x.announcement.place === 'bottom' ? 'fixed;inset:auto 0 0' : 'relative'};z-index:9900;display:flex;gap:1em;align-items:center;justify-content:center;padding:10px 16px;text-align:center;font-size:15px`) +
+  const above = fixedHeader && x.announcement?.place !== 'bottom' // A header fixed to the top has to move down for the bar.
+  return (safe(x.announcement?.text) ? rule('#sd-bar', `${bar}position:${x.announcement.place === 'bottom' ? 'fixed;inset:auto 0 0' : above ? 'fixed;inset:0 0 auto' : 'relative'};z-index:9900;display:flex;gap:1em;align-items:center;justify-content:center;padding:10px 16px;text-align:center;font-size:15px`) +
+    (above ? rule(at('header'), 'top:var(--sd-bar,0px)!important') + rule('body', 'padding-top:var(--sd-bar,0px)') : '') +
     rule('#sd-bar a', 'color:inherit;text-decoration:underline') + rule('#sd-bar button', 'all:unset;cursor:pointer;padding:6px 10px;font-size:20px;line-height:1') +
     rule('#sd-bar button:focus-visible', 'outline:2px solid currentColor') : '') +
     (x.backToTop ? rule('#sd-top', `${bar}position:fixed;${x.backToTopSide === 'left' ? 'left' : 'right'}:20px;bottom:20px;z-index:9890;width:44px;height:44px;border:0;border-radius:999px;font-size:20px;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s`) +
@@ -200,6 +202,7 @@ function placeExtras(x: Settings = {}) {
     }
     document.body.prepend(bar)
     makeReadable(bar)
+    new ResizeObserver(() => document.documentElement.style.setProperty('--sd-bar', `${document.getElementById('sd-bar')?.offsetHeight ?? 0}px`)).observe(bar)
   }
   if (x.backToTop) {
     const top = Object.assign(document.createElement('button'), { id: 'sd-top', type: 'button', textContent: '↑', onclick: () => window.scrollTo({ top: 0, behavior: 'smooth' }) })

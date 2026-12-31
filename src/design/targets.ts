@@ -65,6 +65,9 @@ export const siteVars: Record<string, string[]> = {
   fontHeading: ['--font-display'],
 }
 
+/** Whether the header stays fixed to the top of the window, over the page. */
+export const fixedHeader = true
+
 /** What a palette also has to change here, for any palette and for light or dark ones. The menu sits on dark photos. */
 export const paletteExtras = {
   any: '',
