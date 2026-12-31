@@ -41,7 +41,12 @@
       <p>Loading the editor…</p>
       <p class="slow">This is taking longer than usual. Check your connection and reload the page.</p>
     </div>
-    <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+    <!-- Pinned with SRI for supply-chain protection. To upgrade, update both version and hash together. -->
+    <script
+      src="https://unpkg.com/@sveltia/cms@5.28.0/dist/sveltia-cms.js"
+      integrity="sha384-fxEi/hWnGTSvuYPeOlqMK+4EfhNI/+pVj1WVgelMAuDseSZ3gXdO+1f11Uecdrg5"
+      crossorigin="anonymous"
+    ></script>
     <script src="design-fields.js"></script>
   </body>
 </html>
