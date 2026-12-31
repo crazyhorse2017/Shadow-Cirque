@@ -6,6 +6,7 @@ backend:
   branch: main
   auth_type: additions
   base_url: https://cms.ralex.page/t/shadow-cirque
+  api_root: https://cms.ralex.page/t/shadow-cirque/rbac
 app_title: Shadow Cirque editor
 logo:
   src: /media/scf-final-logo-fixed-no-outline.svg
