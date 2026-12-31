@@ -4,7 +4,8 @@ backend:
   name: github
   repo: crazyhorse2017/Shadow-Cirque
   branch: main
-  base_url: https://sveltia-cms-auth.r279.workers.dev
+  auth_type: additions
+  base_url: https://cms.ralex.page/t/shadow-cirque
 app_title: Shadow Cirque editor
 logo:
   src: /media/scf-final-logo-fixed-no-outline.svg
