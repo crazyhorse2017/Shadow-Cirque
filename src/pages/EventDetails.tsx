@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   events,
@@ -10,11 +10,25 @@ import {
   normalizeGallery,
   normalizeSponsors,
   normalizeSponsorUrl,
+  resolveBlockOrder,
   settings,
   theme,
 } from '../content'
+import { CroppedImage } from '../components/CroppedImage'
 import Markdown from '../Markdown'
 import NotFound from './NotFound'
+
+const DEFAULT_EVENT_BLOCK_ORDER = [
+  'image',
+  'header',
+  'schedule',
+  'details',
+  'description',
+  'gallery',
+  'tickets',
+  'sponsors',
+  'back',
+]
 
 function ChevronLeft() {
   return (
@@ -150,15 +164,24 @@ export default function EventDetails() {
   const hasMetaBadges =
     !past && Boolean(event.doorsOpen?.trim() || event.priceRange?.trim() || event.ageRestriction?.trim() || event.mapUrl?.trim())
 
-  return (
-    <article className="prose">
-      {event.image && <img className="wide" src={event.image} alt="" />}
-      <h1>{event.title}</h1>
-      <p className="muted" style={{ marginBottom: hasMetaBadges || allDates.length > 1 ? '0.6rem' : undefined }}>
-        {formatEventDate(event)} · {event.venue}, {event.city}
-      </p>
+  const blockOrder = resolveBlockOrder(event.layoutOrder, DEFAULT_EVENT_BLOCK_ORDER)
 
-      {allDates.length > 1 && (
+  const blocks: Record<string, ReactNode> = {
+    image: event.image ? (
+      <CroppedImage src={event.image} crop={event.imageCrop} defaultAlt={event.title} className="wide" />
+    ) : null,
+
+    header: (
+      <>
+        <h1>{event.title}</h1>
+        <p className="muted" style={{ marginBottom: hasMetaBadges || allDates.length > 1 ? '0.6rem' : undefined }}>
+          {formatEventDate(event)} · {event.venue}, {event.city}
+        </p>
+      </>
+    ),
+
+    schedule:
+      allDates.length > 1 ? (
         <section className="event-schedule" aria-label="Event dates and showtimes">
           <h2 className="event-schedule-heading">Dates &amp; Showtimes</h2>
           <ul className="event-schedule-list">
@@ -169,45 +192,46 @@ export default function EventDetails() {
             ))}
           </ul>
         </section>
-      )}
+      ) : null,
 
-      {hasMetaBadges && (
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            gap: '0.5rem 1.25rem',
-            marginBottom: '1.5rem',
-            fontSize: '0.92rem',
-          }}
-        >
-          {event.doorsOpen?.trim() && (
-            <span className="muted">Doors: {event.doorsOpen}</span>
-          )}
-          {event.priceRange?.trim() && (
-            <span className="muted">Tickets: {event.priceRange}</span>
-          )}
-          {event.ageRestriction?.trim() && (
-            <span className="muted">{event.ageRestriction}</span>
-          )}
-          {event.mapUrl?.trim() && (
-            <a
-              href={event.mapUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Open directions in Google Maps"
-              style={{ color: 'var(--accent)', textDecoration: 'underline', textUnderlineOffset: '3px' }}
-            >
-              Directions ↗
-            </a>
-          )}
-        </div>
-      )}
+    details: hasMetaBadges ? (
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: '0.5rem 1.25rem',
+          marginBottom: '1.5rem',
+          fontSize: '0.92rem',
+        }}
+      >
+        {event.doorsOpen?.trim() && (
+          <span className="muted">Doors: {event.doorsOpen}</span>
+        )}
+        {event.priceRange?.trim() && (
+          <span className="muted">Tickets: {event.priceRange}</span>
+        )}
+        {event.ageRestriction?.trim() && (
+          <span className="muted">{event.ageRestriction}</span>
+        )}
+        {event.mapUrl?.trim() && (
+          <a
+            href={event.mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Open directions in Google Maps"
+            style={{ color: 'var(--accent)', textDecoration: 'underline', textUnderlineOffset: '3px' }}
+          >
+            Directions ↗
+          </a>
+        )}
+      </div>
+    ) : null,
 
-      <Markdown>{event.description}</Markdown>
+    description: <Markdown>{event.description}</Markdown>,
 
-      {gallery.length > 0 && (
+    gallery:
+      gallery.length > 0 ? (
         <section style={{ marginTop: '2.25rem' }} aria-label="Event photos">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
             {showArrows && (
@@ -284,21 +308,22 @@ export default function EventDetails() {
             )}
           </div>
         </section>
-      )}
+      ) : null,
 
-      {!past && (
-        <div style={{ marginTop: '2rem' }}>
-          {event.status !== 'onSale' ? (
-            <span className="stamp">{eventsPage.statusLabels[event.status]}</span>
-          ) : event.ticketUrl ? (
-            <a className="button" href={event.ticketUrl}>
-              {eventsPage.bookLabel}
-            </a>
-          ) : null}
-        </div>
-      )}
+    tickets: !past ? (
+      <div style={{ marginTop: '2rem' }}>
+        {event.status !== 'onSale' ? (
+          <span className="stamp">{eventsPage.statusLabels[event.status]}</span>
+        ) : event.ticketUrl ? (
+          <a className="button" href={event.ticketUrl}>
+            {eventsPage.bookLabel}
+          </a>
+        ) : null}
+      </div>
+    ) : null,
 
-      {sponsors.length > 0 && (
+    sponsors:
+      sponsors.length > 0 ? (
         <section className="event-sponsors" aria-label={sponsorsHeading}>
           <h2 className="event-sponsors-heading">{sponsorsHeading}</h2>
           <ul className="event-sponsors-list">
@@ -350,8 +375,9 @@ export default function EventDetails() {
             })}
           </ul>
         </section>
-      )}
+      ) : null,
 
+    back: (
       <div
         style={{
           marginTop: '2.5rem',
@@ -415,6 +441,14 @@ export default function EventDetails() {
           </span>
         </button>
       </div>
+    ),
+  }
+
+  return (
+    <article className="prose">
+      {blockOrder.map((blockId) => (
+        <Fragment key={blockId}>{blocks[blockId]}</Fragment>
+      ))}
 
       {activeItem && lightboxIndex !== null && (
         <div
