@@ -240,6 +240,7 @@ export function designCss(d: Settings) {
   }
   css += each(shapeParts, d.shape, shapeCss)
   css += backgroundCss(d.background)
+  css += extrasCss(d.extras)
   css += each(hoverParts, d.hover, (part, h) => {
     const effects = hoverCss(at(part), kindOf(part), h)
     const reset = effects && decorated.includes(part)
@@ -259,7 +260,6 @@ export function designCss(d: Settings) {
     css += '\n@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}'
   }
   if (css.includes('--sd-accent')) css = `:root{--sd-accent:${accent ? `var(${accent})` : 'currentColor'}}\n${css}`
-  css += extrasCss(d.extras)
   // The owner's own CSS comes last so it always wins. "</style" would end the tag early.
   return css + String(d.css ?? '').replace(/<\/style/gi, '')
 }
