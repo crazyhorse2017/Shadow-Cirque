@@ -40,9 +40,53 @@ export const pagePaths: Record<string, string> = {
   contact: '/contact',
 }
 
+export type ImageCropConfig = {
+  x?: number
+  y?: number
+  width?: number
+  height?: number
+  naturalRatio?: number
+  aspect?: string
+  size?: 'full' | 'large' | 'medium' | 'compact'
+  align?: 'left' | 'center' | 'right'
+  radius?: 'none' | 'soft' | 'rounded' | 'pill'
+  maxHeight?: number
+  caption?: string
+  alt?: string
+}
+
+export type LayoutBlockItem = {
+  id: string
+  visible?: boolean
+}
+
+export const resolveBlockOrder = (
+  configured: Array<string | LayoutBlockItem> | undefined,
+  defaultOrder: string[]
+): string[] => {
+  if (!Array.isArray(configured) || configured.length === 0) return defaultOrder
+  const allowed = new Set(defaultOrder)
+  const seen = new Set<string>()
+  const visibleIds: string[] = []
+  for (const entry of configured) {
+    const id = typeof entry === 'string' ? entry : entry?.id
+    const vis = typeof entry === 'string' ? true : entry?.visible !== false
+    if (!id || !allowed.has(id) || seen.has(id)) continue
+    seen.add(id)
+    if (vis) visibleIds.push(id)
+  }
+  for (const id of defaultOrder) {
+    if (!seen.has(id)) visibleIds.push(id)
+  }
+  return visibleIds
+}
+
 export type CustomPage = {
   title: string
   slug?: string
+  image?: string
+  imageCrop?: ImageCropConfig
+  layoutOrder?: Array<string | LayoutBlockItem>
   description?: string
   seoTitle?: string
   seoDescription?: string
@@ -92,6 +136,8 @@ export type Event = {
   status: EventStatus
   ticketUrl: string
   image: string
+  imageCrop?: ImageCropConfig
+  layoutOrder?: Array<string | LayoutBlockItem>
   gallery?: Array<string | EventGalleryItem>
   sponsorsHeading?: string
   sponsors?: Array<string | EventSponsor>

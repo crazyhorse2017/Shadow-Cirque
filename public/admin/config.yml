@@ -53,6 +53,15 @@ collections:
           - name: slug
             label: URL slug
             required: false
+          - name: image
+            label: Featured image (optional)
+            widget: image
+            required: false
+          - name: imageCrop
+            label: Crop & Frame Featured Image
+            widget: image-crop
+            sourceField: image
+            required: false
           - name: description
             label: Description
             required: false
@@ -60,6 +69,23 @@ collections:
             label: Body
             widget: richtext
             required: false
+      - name: layout
+        label: Page Order
+        fields:
+          - name: layoutOrder
+            label: Page Section Order & Visibility
+            widget: block-order
+            required: false
+            blocks:
+              - id: header
+                label: Title & Subtitle
+                description: Main page heading and optional subtitle
+              - id: image
+                label: Featured Image
+                description: Cropped / framed featured image
+              - id: body
+                label: Page Body
+                description: Main rich text / Markdown content
       - name: google
         label: Google
         fields:
@@ -115,6 +141,11 @@ collections:
             label: Main image
             widget: image
             required: false
+          - name: imageCrop
+            label: Crop & Frame Main Image
+            widget: image-crop
+            sourceField: image
+            required: false
           - name: description
             label: Description
             widget: richtext
@@ -128,6 +159,41 @@ collections:
             widget: boolean
             required: false
             default: true
+      - name: layout
+        label: Page Order
+        fields:
+          - name: layoutOrder
+            label: Page Section Order & Visibility
+            widget: block-order
+            required: false
+            blocks:
+              - id: image
+                label: Main / Featured Image
+                description: Event poster or hero photo (drag below Description to move it!)
+              - id: header
+                label: Event Title, Date & Venue
+                description: Main heading and date/location line
+              - id: schedule
+                label: Dates & Showtimes
+                description: Multi-date schedule list (shown when additional dates exist)
+              - id: details
+                label: Doors, Tickets, Age & Directions
+                description: Event metadata badges and Google Maps link
+              - id: description
+                label: Description
+                description: Event write-up / rich text body
+              - id: gallery
+                label: Event Photo Gallery
+                description: Scrollable photo strip and lightbox
+              - id: tickets
+                label: Book Tickets Button / Status
+                description: Ticket link button or Sold Out / Cancelled stamp
+              - id: sponsors
+                label: Event Sponsors
+                description: Sponsor names and logos
+              - id: back
+                label: Back to Events Link
+                description: Footer return link to the events list
       - name: date-and-place
         label: Date & place
         fields:

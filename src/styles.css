@@ -51,6 +51,8 @@ h2 { font-size: 1.75rem; margin: 0 0 1.25rem; }
 p { text-wrap: pretty; }
 .muted { color: var(--muted-text); }
 .prose { max-width: 44rem; }
+.prose hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
+.cropped-figure-caption { margin-top: 0.6rem; font-size: 0.88rem; color: var(--muted-text); text-align: center; }
 .wide { width: 100%; border-radius: 0.5rem; margin: 1.5rem 0; }
 article > .wide:first-child,
 section > .wide:first-child { margin-top: 0; }
