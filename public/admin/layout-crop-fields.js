@@ -101,7 +101,14 @@
   const resolveSiblingImagePath = (entry, sourceField) => {
     if (!entry || !sourceField) return '';
     try {
-      const val = entry.getIn ? entry.getIn(['data', sourceField]) : entry?.data?.[sourceField];
+      const parts = String(sourceField).split('.').filter(Boolean);
+      let val;
+      if (entry.getIn) {
+        val = entry.getIn(['data', ...parts]);
+      } else {
+        val = entry?.data;
+        for (const p of parts) val = val?.[p];
+      }
       return typeof val === 'string' ? val.trim() : '';
     } catch {
       return '';
@@ -414,9 +421,7 @@
                       const w = e.currentTarget.naturalWidth;
                       const hgt = e.currentTarget.naturalHeight;
                       setNat({ w, h: hgt });
-                      if (w && hgt && !parsed.naturalRatio) {
-                        onChange({ ...parsed, naturalRatio: round2(w / hgt) });
-                      }
+
                     },
                     onError: () => setLoadErr(true),
                   }),
